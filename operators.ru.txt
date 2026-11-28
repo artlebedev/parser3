@@ -19,6 +19,7 @@
             можно проверить, "не hash ли параметр метода?"
         -f для проверки существования файла на диске,
         -d для проверки существования каталога на диске,
+        -l для проверки существования символической ссылки на диске,
         строка в кавычках или апострофах - строка, без кавычек или апострофов строка до ближайшего whitespace
         числовой литерал бывает 0xABC
         приоритеты:
@@ -28,7 +29,7 @@
             %left "&&"
             %left '<' '>' "<=" ">="   "lt" "gt" "le" "ge"
             %left "==" "!="  "eq" "ne"
-            %left "is" "def" "in" "-f" "-d"
+            %left "is" "def" "in" "-f" "-d" "-l"
             %left '!'
 
             /* bitwise */
@@ -630,9 +631,9 @@ file
         удаляет пустой каталог
     ^file:find[имя файла][{когда не нашли}]
     ^file:list[путь[;шаблон-строка|шаблон-regex]]
-        table с колонками name dir
+        table с колонками name dir symlink
     ^file:list[путь;$.filter[шаблон-строка|шаблон-regex] $.stat(true)]
-        table с колонками name dir size [mca]date
+        table с колонками name dir symlink size [mca]date
     ^file::load[text|binary;big.zip[;domain_press_release_2001_03_01.zip][;опции]]
     ^file::create[text|binary;имя;data]
     ^file::create[text|binary;имя;data[;$.charset[кодировка букв в создаваемом файле] $.content-type[...]]]
@@ -1518,4 +1519,4 @@ MAIN
 если описание метода содержит локальную переменную result в явном виде (есть и неявная переменная)
     то код вывода пробельных литералов не попадает в конечный байт-код
 
-$Id: operators.ru.txt,v 1.275 2026/11/25 23:10:11 moko Exp $
+$Id: operators.ru.txt,v 1.276 2026/11/28 00:00:55 moko Exp $

@@ -19,6 +19,7 @@ operators
             e.g., "is the method parameter not a hash?"
         -f checks if a file exists on disk,
         -d checks if a directory exists on disk,
+        -l checks if a symbolic link exists on disk,
         a quoted string (double or single quotes) is treated as a string, unquoted text is a string until the nearest whitespace
         numeric literals can be in hex format like 0xABC
         priorities:
@@ -28,7 +29,7 @@ operators
             %left "&&"
             %left '<' '>' "<=" ">=" "lt" "gt" "le" "ge"
             %left "==" "!=" "eq" "ne"
-            %left "is" "def" "in" "-f" "-d"
+            %left "is" "def" "in" "-f" "-d" "-l"
             %left '!'
 
             /* bitwise */
@@ -630,9 +631,9 @@ file
         removes the empty directory
     ^file:find[filename][{if not found}]
     ^file:list[path[;pattern-string|pattern-regex]]
-        table with columns name dir
+        table with columns name dir symlink
     ^file:list[path;$.filter[pattern-string|pattern-regex] $.stat(true)]
-        table with columns name dir size [mca]date
+        table with columns name dir symlink size [mca]date
     ^file::load[text|binary;big.zip[;domain_press_release_2001_03_01.zip][;options]]
     ^file::create[text|binary;filename;data]
     ^file::create[text|binary;filename;data[;$.charset[charset of the created file] $.content-type[...]]]
@@ -1518,4 +1519,4 @@ system error types:
 if the method description explicitly contains the local variable result (there is also an implicit variable),
     then the code for outputting whitespace literals does not get into the final bytecode
 
-$Id: operators.txt,v 1.278 2026/11/25 23:10:11 moko Exp $
+$Id: operators.txt,v 1.279 2026/11/28 00:00:55 moko Exp $
