@@ -12,7 +12,7 @@
 // we are using some pcre_internal.h stuff as well
 #include "../lib/pcre/pa_pcre_internal.h"
 
-volatile const char * IDENT_PA_CHARSET_C="$Id: pa_charset.C,v 1.121 2026/11/26 21:25:03 moko Exp $" IDENT_PA_CHARSET_H;
+volatile const char * IDENT_PA_CHARSET_C="$Id: pa_charset.C,v 1.122 2026/11/28 22:13:43 moko Exp $" IDENT_PA_CHARSET_H;
 
 #ifdef XML
 #include "libxml/xmlmemory.h"
@@ -1164,6 +1164,63 @@ static void transcode_pair(HashStringValue::key_type /*akey*/, String::Body& ava
 void Charset::transcode(HashStringString& src, const Charset& source_transcoder, const Charset& dest_transcoder) {
 	Transcode_pair_info info={&source_transcoder, &dest_transcoder};
 	src.for_each_ref<Transcode_pair_info*>(transcode_pair, &info);
+}
+
+/// cyrillic letters out of the alphabetical order in Unicode (U+0400-U+045F, U+0490-U+0491) and the letters they follow
+static const struct { uint letter, after; } sort_after[]={
+	{0x0490, 0x0413}, {0x0491, 0x0433}, // "Ґ ґ" after "Г г"
+	{0x0402, 0x0414}, {0x0452, 0x0434}, // "Ђ ђ" after "Д д"
+	{0x0403, 0x0414}, {0x0453, 0x0434}, // "Ѓ ѓ" after "Д д"
+	{0x0400, 0x0415}, {0x0450, 0x0435}, // "Ѐ ѐ" after "Е е"
+	{0x0401, 0x0415}, {0x0451, 0x0435}, // "Ё ё" after "Е е"
+	{0x0404, 0x0415}, {0x0454, 0x0435}, // "Є є" after "Е е"
+	{0x0405, 0x0417}, {0x0455, 0x0437}, // "Ѕ ѕ" after "З з"
+	{0x040D, 0x0418}, {0x045D, 0x0438}, // "Ѝ ѝ" after "И и"
+	{0x0408, 0x040D}, {0x0458, 0x045D}, // "Ј ј" after "Ѝ ѝ" (macedonian "И Ѝ Ј")
+	{0x0406, 0x0418}, {0x0456, 0x0438}, // "І і" after "И и"
+	{0x0407, 0x0406}, {0x0457, 0x0456}, // "Ї ї" after "І і"
+	{0x0409, 0x041B}, {0x0459, 0x043B}, // "Љ љ" after "Л л"
+	{0x040A, 0x041D}, {0x045A, 0x043D}, // "Њ њ" after "Н н"
+	{0x040B, 0x0422}, {0x045B, 0x0442}, // "Ћ ћ" after "Т т"
+	{0x040C, 0x0422}, {0x045C, 0x0442}, // "Ќ ќ" after "Т т"
+	{0x040E, 0x0423}, {0x045E, 0x0443}, // "Ў ў" after "У у"
+	{0x040F, 0x0427}, {0x045F, 0x0447}  // "Џ џ" after "Ч ч"
+};
+
+static uint sort_weight(uint code) {
+	if(code<0x0410 || code>0x044F) // "А-я" are in order, only the rest is looked up
+		for(size_t i=0; i<sizeof(sort_after)/sizeof(*sort_after); i++)
+			if(sort_after[i].letter==code)
+				return sort_weight(sort_after[i].after)+1; // letters in one alphabet are never after the same one
+	return code*4;
+}
+
+static uint sort_weight(const XMLByte* s) { // s[0] is a lead byte D0-D3
+	if((s[1] & 0xC0)!=0x80)
+		return ((s[0] & 0x1F)<<8)-1; // invalid UTF-8: a lone lead byte goes right before the code points it starts, not weighted as code*4+[0-2]
+	return sort_weight(((s[0] & 0x1F)<<6) | (s[1] & 0x3F));
+}
+
+/// strcmp for UTF-8 using code points order, but with sort_after letters in their alphabetical places
+int Charset::strcmp_utf8(const char* a, const char* b) {
+	const XMLByte *s1=(const XMLByte*)a, *s2=(const XMLByte*)b;
+	while(*s1==*s2 && *s1)
+		s1++, s2++;
+
+	int result=*s1-*s2;
+	if(!result)
+		return 0;
+
+	while(s1>(const XMLByte*)a && ((*s1 & 0xC0)==0x80 || (*s2 & 0xC0)==0x80)) // back to the lead byte, both are checked for invalid UTF-8
+		s1--, s2--;
+
+	// only cyrillic chars [U+0400-U+04FF, lead bytes D0-D3] can be reordered, the rest is compared as bytes
+	if(s1[0]<0xD0 || s1[0]>0xD3 || s2[0]<0xD0 || s2[0]>0xD3)
+		return result;
+
+	uint w1=sort_weight(s1);
+	uint w2=sort_weight(s2);
+	return w1==w2 ? result /* letters after the same one */ : w1<w2 ? -1 : 1;
 }
 
 size_t getUTF8BytePos(const XMLByte* srcBegin, const XMLByte* srcEnd, size_t charPos){

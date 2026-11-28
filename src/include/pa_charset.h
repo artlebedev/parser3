@@ -8,7 +8,7 @@
 #ifndef PA_CHARSET_H
 #define PA_CHARSET_H
 
-#define IDENT_PA_CHARSET_H "$Id: pa_charset.h,v 1.65 2026/11/26 21:25:03 moko Exp $"
+#define IDENT_PA_CHARSET_H "$Id: pa_charset.h,v 1.66 2026/11/28 22:13:43 moko Exp $"
 
 
 #include "pa_exception.h"
@@ -67,6 +67,7 @@ public:
 	static String& transcode(const String& src, const Charset& source_transcoder, const Charset& dest_transcoder);
 	static void transcode(ArrayString& src, const Charset& source_transcoder, const Charset& dest_transcoder);
 	static void transcode(HashStringString& src, const Charset& source_transcoder, const Charset& dest_transcoder);
+	static int strcmp_utf8(const char* a, const char* b);
 
 	static String::C escape(const String::C src, const Charset& source_charset);
 	static String::Body escape(const String::Body src, const Charset& source_charset);

@@ -18,7 +18,7 @@
 #include "pa_vbool.h"
 #include "pa_vmethod_frame.h"
 
-volatile const char * IDENT_HASH_C="$Id: hash.C,v 1.174 2026/04/25 13:38:46 moko Exp $";
+volatile const char * IDENT_HASH_C="$Id: hash.C,v 1.175 2026/11/28 22:13:43 moko Exp $";
 
 // class
 
@@ -489,7 +489,7 @@ struct Hash_seq_item : public PA_Allocated {
 };
 #endif
 static int sort_cmp_string(const void *a, const void *b) {
-	return strcmp(
+	return Charset::strcmp_utf8(
 		static_cast<const Hash_seq_item *>(a)->value.c_str,
 		static_cast<const Hash_seq_item *>(b)->value.c_str
 	);
@@ -539,8 +539,7 @@ static void _sort(Request& r, MethodParams& params){
 			seq[pos].value.d=value.as_expr_result().as_double();
 	}
 
-	// @todo: handle this elsewhere
-	if(r.charsets.source().NAME()=="KOI8-R" && key_values_are_strings)
+	if(!r.charsets.source().isUTF8() && key_values_are_strings) // Charset::strcmp_utf8 requires UTF-8
 		for(pos=0; pos<count; pos++)
 			if(*seq[pos].value.c_str)
 				seq[pos].value.c_str=Charset::transcode(seq[pos].value.c_str, r.charsets.source(), pa_UTF8_charset).cstr();
