@@ -26,7 +26,7 @@
 #include "pa_array.h"
 #include "pa_varray.h"
 
-volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.385 2026/11/28 22:13:43 moko Exp $";
+volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.386 2026/11/29 13:29:18 moko Exp $";
 
 // class
 
@@ -1281,15 +1281,33 @@ static void update_cell(HashStringValue::key_type aname, HashStringValue::value_
 	dest->put_element(String(aname, String::L_CLEAN), avalue); // new not required
 }
 
-inline Table::element_type row_from_string(Request& r, Value &param){
+inline Table::element_type row_from_string(Request& r, MethodParams& params){
+	Value& param=params[0];
 	if(!param.is_string() && !param.get_junction())
 		throw Exception(PARSER_RUNTIME, 0, "row must be string, code or hash");
+
+	char separator[2]="\t";
+	char encloser=0;
+	if(params.count()>1)
+		if(HashStringValue* options=params.as_hash(1)) { // as in ^table::create, but '\n' is not a row delimiter
+			TableControlChars control_chars;
+			if(control_chars.load(*options)!=options->count())
+				throw Exception(PARSER_RUNTIME, 0, CALLED_WITH_INVALID_OPTION);
+			separator[0]=control_chars.separator;
+			encloser=control_chars.encloser;
+		}
 
 	const String& string=r.process_to_string(param);
 
 	// parse cells
 	Table::element_type row=new ArrayString;
-	string.split(*row, 0, "\t", String::L_AS_IS);
+	if(encloser) {
+		StringSplitHelper sdata(string);
+		char *data=sdata.base;
+		while( lsplit_sresult sr=lsplit(&data, separator, encloser, sdata) )
+			*row+=sr.piece;
+	} else
+		string.split(*row, 0, separator, String::L_AS_IS);
 
 	return row;
 }
@@ -1305,7 +1323,7 @@ static void _append(Request& r, MethodParams& params) {
 		table.set_current(table.count()-1);
 		hash->for_each<VTable*>(update_cell, &vtable);
 	} else {
-		table+=row_from_string(r, params[0]);
+		table+=row_from_string(r, params);
 	}
 
 	if(table.count() > pa_array_limit)
@@ -1320,7 +1338,7 @@ static void _insert(Request& r, MethodParams& params) {
 		table.insert(table.current(), new ArrayString());
 		hash->for_each<VTable*>(update_cell, &vtable);
 	} else {
-		table.insert(table.current(), row_from_string(r, params[0]));
+		table.insert(table.current(), row_from_string(r, params));
 	}
 
 	if(table.count() > pa_array_limit)
@@ -1700,11 +1718,11 @@ MTable::MTable(): Methoded("table") {
 	// ^table.foreach[row-num;value]{code}[delim]
 	add_native_method("foreach", Method::CT_DYNAMIC, _foreach, 3, 4);
 
-	// ^table.append{row{tab}data}
-	add_native_method("append", Method::CT_DYNAMIC, _append, 1, 1);
+	// ^table.append{row{tab}data}[options]
+	add_native_method("append", Method::CT_DYNAMIC, _append, 1, 2);
 
-	// ^table.insert{row{tab}data} before current row
-	add_native_method("insert", Method::CT_DYNAMIC, _insert, 1, 1);
+	// ^table.insert{row{tab}data}[options] before current row
+	add_native_method("insert", Method::CT_DYNAMIC, _insert, 1, 2);
 
 	// ^table.delete[] current row
 	add_native_method("delete", Method::CT_DYNAMIC, _delete, 0, 0);
