@@ -1,0 +1,21 @@
+Content-Type: text/html
+Content-Length: 433
+
+[
+{"a":"1\n1x","b":"2","c":"3"},
+{"a":"24|","b":"25"},
+{"a":"22","b":"23"},
+{"a":"4","b":"5","c":"6"},
+{"a":"7;x","b":"8\"y","c":"9"},
+{"a":"10\n11","b":"12"},
+{"a":"\"13\"","b":"14"},
+{"a":"15;16","b":"17"},
+{"a":"18","b":"19"},
+{"a":"20","b":"","c":"21"}
+]
+Exception type: parser.runtime,
+Source: append,
+Comment: called with invalid option
+Exception type: parser.runtime,
+Source: ;;,
+Comment: separator must be one byte character

@@ -1,0 +1,20 @@
+# ^table.append{} and ^table.insert{} accept $.separator and $.encloser as ^table::create does (feature #1085)
+@main[]
+$t[^table::create{a	b	c}]
+^t.append{1
+1x	2	3}
+^t.append{4^;5^;6}[$.separator[^;]]
+^t.append{"7^;x"^;"8""y"^;9}[$.separator[^;] $.encloser["]]
+^t.append{"10
+11"	12}[$.encloser["]]
+^t.append{"13"	14}[$.encloser[]]
+^t.append{^taint[15^;16]^;17}[$.separator[^;]]
+^t.append{18	19}[]
+^t.append[$.a[20] $.c[21]]
+^t.offset(1)
+^t.insert{22|23}[$.separator[|]]
+^t.insert{"24|"|25}[$.separator[|] $.encloser["]]
+^json:string[$t]
+
+^try-catch{^t.append{x}[$.delimiter[^;]]}
+^try-catch{^t.append{x}[$.separator[^;^;]]}
