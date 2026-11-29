@@ -1,0 +1,49 @@
+# string keys are sorted in UTF-8 order [capitals first], cyrillic letters out of order in Unicode are in their alphabetical places (bug #49)
+@main[]
+
+$words[
+	$.[ru, ё after е][жук ёж Елена ель ёлка Жанна еда Ёлка яма]
+	$.[uk, ґ є і ї][їжак ґанок ірис гора єнот емаль иней жаба]
+	$.[be, ё і ў][фара ўзор узор іней ёж ежа зіма йод]
+	$.[sr, ђ ј љ њ ћ џ][џак ћерка шума љубав дан њива ђак јаје лук тата ива чај]
+	$.[mk, ѓ ѕ ј ќ][ќерка ѕвезда ѓубре зима и тато дом ја]
+	$.[mixed scripts][я b ё 1 а A Z Ё]
+]
+
+^words.foreach[lang;w]{${lang}:
+	table: ^sort_table[$w]
+	table desc: ^sort_table[$w;desc]
+	hash: ^sort_hash[$w]
+	array: ^sort_array[$w]
+	windows-1251: ^sort_1251[$w]
+}[^#0A]
+ѐ ѝ, not in windows-1251: ^sort_table[ѝ и ј ѐ е ж]
+
+
+@sort_table[w;order][t]
+$t[^w.split[ ]]
+^t.sort{$t.piece}[^if(def $order){$order}{asc}]
+$result[^t.menu{$t.piece}[ ]]
+
+@sort_hash[w][h;t]
+$h[^hash::create[]]
+$t[^w.split[ ]]
+^t.menu{$h.[$t.piece](1)}
+^h.sort[k;v]{$k}
+$result[^h.foreach[k;v]{$k}[ ]]
+
+@sort_array[w][a]
+$a[^w.split[ ;a]]
+^a.sort[k;v]{$v}
+$result[^a.foreach[k;v]{$v}[ ]]
+
+@sort_1251[w][e;s;t]
+# keys in windows-1251 are transcoded to UTF-8 for comparing; js-escape keeps the letters while the source charset is switched
+$e[^w.js-escape[]]
+$request:charset[windows-1251]
+$s[^string:js-unescape[$e]]
+$t[^s.split[ ]]
+^t.sort{$t.piece}
+$e[^t.menu{^t.piece.js-escape[]}[ ]]
+$request:charset[utf-8]
+$result[^string:js-unescape[$e]]
