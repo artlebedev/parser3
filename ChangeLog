@@ -1,3 +1,88 @@
+2026-11-29  moko
+
+	* operators.ru.txt, operators.txt: documentation updated
+
+	* tests/: 479.html, results/479.processed: tests for
+	  ^table.append{} and ^table.insert{} $.separator and $.encloser
+	  options (related to feature #1085)
+
+	* src/classes/table.C: ^table.append{} and ^table.insert{} now
+	  accept $.separator and $.encloser options as ^table::create does
+	  (implements feature #1085)
+
+	* src/main/: pa_string.C, untaint.C: avoid SAPI::die on unknown
+	  untaint language in corrupted cache file (related to feature
+	  #1153)
+
+	* tests/: 476.html, results/476.processed: test for cyrillic yo
+	  sort added (related to bug #49)
+
+	* src/: classes/array.C, classes/hash.C, classes/table.C,
+	  include/pa_charset.h, main/pa_charset.C: all sort functions now
+	  compare strings in UTF-8 with codepoints-unordered cyrillic
+	  letters (Ё, Є  and others) in their alphabetical places, keys
+	  in other charsets are transcoded to UTF-8 (fixes bug #49)
+
+2026-11-28  moko
+
+	* operators.ru.txt, operators.txt: symlink column and -l symlink
+	  check documented (related to feature #1321)
+
+	* src/: include/pa_file.h, include/pa_opcode.h, main/compile.y,
+	  main/execute.C, main/pa_file.C: -l operator added for sylink
+	  check (implements feature #1321)
+
+	* src/: classes/file.C, include/pa_dir.h, main/pa_dir.C: symlink
+	  column added to ^file:list result, contributed by @Spearance
+	  (impelemnts feature #1321)
+
+2026-11-27  moko
+
+	* tests/: 230.html, 247.html, 247_dos.txt, 247_utf16be_bom.txt,
+	  247_utf16le.txt, 247_utf16le_bom.txt, 344.html, 470.html,
+	  470_latin1.txt, 471.html, results/230.processed,
+	  results/247.processed, results/344.processed,
+	  results/470.processed, results/471.processed: UTF-16 and
+	  ISO-8859-1 tests added (related to feature 935)
+
+	* tests/: 472.html, results/472.processed: websocket is available
+	  in httpd mode only tests (related to feature #1310)
+
+	* tests/: 469.html, results/469.processed: tests for ^math:xxhash
+	  added (related to feature #1314)
+
+	* src/: classes/file.C, classes/string.C, include/pa_charset.h,
+	  include/pa_charsets.h, main/pa_charset.C, main/pa_charsets.C,
+	  main/pa_file.C: ISO-8859-1 is now built in to avoid "unknown
+	  charset" for web-servers 404 pages and alike; UTF-16 files can be
+	  read or written (with BOM or $.charset[UTF-16]) - implements
+	  feature #935)
+
+2026-11-26  moko
+
+	* src/: include/pa_charset.h, main/pa_charset.C: ftranscoder_*
+	  fields removed, transcodeFromUTF8/transcodeToUTF8 called
+	  directly, slot functions are for libxml only (related to feature
+	  935)
+
+	* src/: include/pa_file.h, main/pa_file.C: text files are read in
+	  binary mode : preparing for UTF-16 support (related to feature
+	  #935)
+
+	* operators.ru.txt, operators.txt: ^cache[file][
+	  $.expires(seconds)|[expires date] $.extend(seconds)
+	  ]{code}[{catch code}] documented
+
+	* configure.ac: HAVE_FTRUNCATE check removed: ftruncate is used on
+	  all POSIX (related to feature #1153)
+
+	* src/classes/op.C: ^cache: not outdated expired copy is extended
+	  for $.extend seconds [$MAIN:LIMITS.lock_wait_timeout by default],
+	  so while one request renews the cache, the others get it
+	  meanwhile (implements feature #1153)	 ^cache[file][
+	  $.expires(seconds)|[expires date] $.extend(seconds) ]{code}
+	  options hash added
+
 2026-11-22  moko
 
 	* src/: include/pa_os.h, main/pa_request.C: more accurate to keep
