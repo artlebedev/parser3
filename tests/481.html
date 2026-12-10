@@ -16,6 +16,7 @@ $dir[481_dir]
 11. ^check[^file::exec[$dir/echo1^os[-windows.bat;.sh];;-o "a b" -y;a&echo PASSED]]
 12. ^os{^show[^file::exec[$dir/echo1-windows.bat;;-o "a b" -y]]}{="-o"= status=0}
 13. ^os{^show[^file::exec[$dir/echo1-windows.bat;;"x\"]]}{="x\\"= status=0}
+14. ^os{^show[^file::exec[$dir/echo1-windows.bat;;-o "x\"]]}{="-o ""x\\"""= status=0}
 
 @show[f]
 =^f.text.trim[]= status=$f.status
