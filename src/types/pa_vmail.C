@@ -21,7 +21,7 @@
 #include "pa_uue.h"
 #include "pa_threads.h"
 
-volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.152 2026/11/05 15:05:23 moko Exp $" IDENT_PA_VMAIL_H;
+volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.153 2026/12/10 15:36:25 moko Exp $" IDENT_PA_VMAIL_H;
 
 #ifdef WITH_MAILRECEIVE
 extern "C" {
@@ -69,10 +69,6 @@ static const String charset_name(CHARSET_NAME);
 static const String cid_name(CID_NAME);
 
 static const String content_transfer_encoding_name(CONTENT_TRANSFER_ENCODING_NAME);
-
-// consts
-
-const int MAX_CHARS_IN_HEADER_LINE = (991 - 9 /* Subject: */ - 19 /* =?Windows-1251?Q?...?= */ - 128 /* just in case */) / 3 /* quote-printable */ - 5 /* maximum part of trancated UTF-8 char */;
 
 // VMail
 
@@ -464,15 +460,21 @@ static char *trimBoth(char *s) {
 			--tail;
 			if(isspace((unsigned char)*tail))
 				*tail=0;
+			else
+				break; // the spaces inside are kept
 		} while(tail>s);
 	}
 	// return it
 	return s;
 }
 
-static void extractEmail(String& result, char *email) {
+static int is_8bit(int c) {
+	return c & 0x80;
+}
+
+/// address: domain is converted with idna, local part is UTF-8 [RFC 6532, SMTPUTF8 is up to MTA]
+static const char *extractEmail(char *email, Charset& charset) {
 	email=trimBoth(email);
-	result.append_help_length(email, 0, String::L_TAINTED);
 
 	/*
 		http://www.faqs.org/rfcs/rfc822.html
@@ -497,29 +499,199 @@ static void extractEmail(String& result, char *email) {
 
 	*/
 	const char* exception_type="email.format";
+	const String& source=*new String(email, String::L_TAINTED);
 	if(strpbrk(email, "()<>,;:\\\"[]"/*specials minus @ and . */))
-		throw Exception(exception_type, &result, "email contains bad characters (specials)");
+		throw Exception(exception_type, &source, "email contains bad characters (specials)");
 	if(string_contains_char_which(email, (string_contains_char_which_check)isspace))
-		throw Exception(exception_type, &result, "email contains bad characters (whitespace)");
+		throw Exception(exception_type, &source, "email contains bad characters (whitespace)");
 	if(string_contains_char_which(email, (string_contains_char_which_check)iscntrl))
-		throw Exception(exception_type, &result, "email contains bad characters (control)");
-	if(result.is_empty())
+		throw Exception(exception_type, &source, "email contains bad characters (control)");
+	if(!*email)
 		throw Exception(exception_type, 0, "email is empty");
+
+	char *domain=rsplit(email, '@');
+	if(string_contains_char_which(email, is_8bit) && !charset.isUTF8())
+		email=(char *)Charset::transcode(String::C(email, strlen(email)), charset, pa_UTF8_charset).str;
+	return domain ? pa_strcat(email, "@", pa_idna_encode(domain, charset)) : email;
 }
 
-static const String& extractEmails(const String& string) {
-	char *emails=string.cstrm();
-	String& result=*new String;
-	while(char *email=lsplit(&emails, ',')) {
-		rsplit(email, '>');
-		if(char *in_brackets=lsplit(email, '<'))
-			email=in_brackets;
-		if(!result.is_empty())
-			result<<",";
-		extractEmail(result, email);
+/// skips "quoted string", (comment) or <address>, returns the closing char or the terminating zero
+static char *skip_enclosed(char *s) {
+	if(*s=='<') // address
+		return s+strcspn(s, ">");
+
+	if(*s=='"') { // quoted string
+		for(s++; *s && *s!='"'; s++)
+			if(*s=='\\' && s[1])
+				s++; // quoted-pair
+		return s;
 	}
 
-	return result;
+	// comment, can be nested
+	int depth=1;
+	for(s++; *s; s++)
+		if(*s=='\\' && s[1])
+			s++; // quoted-pair
+		else if(*s=='(')
+			depth++;
+		else if(*s==')' && --depth==0)
+			break;
+	return s;
+}
+
+/// returns the first of the chars outside "quoted strings", (comments) and <addresses> or the terminating zero
+static char *mail_find(char *s, const char *chars) {
+	for(; *s && !strchr(chars, *s); s++)
+		if(*s=='"' || *s=='(' || *s=='<') {
+			s=skip_enclosed(s);
+			if(!*s)
+				break;
+		}
+	return s;
+}
+
+/// display name or comment: kept if ascii, otherwise encoded without quotes [an encoded-word can't be in a quoted-string]
+static const char *mail_display_text(char *text, Charset& charset) {
+	text=trimBoth(text);
+	if(!string_contains_char_which(text, is_8bit))
+		return text;
+
+	char *unquoted=text; // in place, it is not longer
+	bool quoted=false;
+	for(const char *s=text; *s; s++) {
+		if(*s=='"') {
+			quoted=!quoted;
+			continue;
+		}
+		if(*s=='\\' && quoted && s[1])
+			s++; // quoted-pair
+		*unquoted++=*s;
+	}
+	return pa_mail_header_encode(String::C(text, unquoted-text), charset, 0, MAIL_HEADER_WHOLE);
+}
+
+/// [display name] <address> [(comment)] or address [(comment)], the address is appended to envelope if it is given
+static const char *mail_mailbox(char *item, Charset& charset, String* envelope) {
+	const char *name=0; // 0: no angle brackets
+	char *address=item;
+	char *after_address=item; // where the comment is searched
+	char *angle=mail_find(item, "<");
+	if(*angle) {
+		char *close=skip_enclosed(angle);
+		after_address= *close ? close+1 : close;
+		*angle=0;
+		*close=0;
+		name=mail_display_text(item, charset);
+		address=angle+1;
+	}
+
+	const char *comment=0;
+	char *paren=mail_find(after_address, "(");
+	if(*paren) {
+		*skip_enclosed(paren)=0;
+		*paren=0; // ends the address without angle brackets
+		comment=mail_display_text(paren+1, charset);
+	}
+
+	const char *email=extractEmail(address, charset);
+	if(envelope) {
+		if(!envelope->is_empty())
+			*envelope << ",";
+		envelope->append_help_length(email, 0, String::L_TAINTED);
+	}
+
+	String::Body result;
+	if(name) {
+		if(*name)
+			result << name << " ";
+		result << "<" << email << ">";
+	} else
+		result << email;
+	if(comment)
+		result << " (" << comment << ")";
+	return result.cstr();
+}
+
+/// the header text with the length of its last line
+class Mail_header_line {
+	String::Body result;
+	size_t column; // where the last line ends
+public:
+	Mail_header_line(size_t acolumn): column(acolumn){}
+
+	Mail_header_line& operator<<(const char *s){
+		result << s;
+		column+=strlen(s);
+		return *this;
+	}
+
+	void add(char separator, const char *text){
+		if(separator==',')
+			*this << ",";
+		if(separator){
+			if(column+1+strlen(text)>MAIL_HEADER_LINE_SOFT_LIMIT){
+				result << "\n";
+				column=0;
+			}
+			*this << " ";
+		}
+		*this << text;
+	}
+
+	const char *cstr(){ return result.cstr(); }
+};
+
+/**
+	address list header, RFC 5322: [display name] <address> [(comment)], address [(comment)], group: address, ...;
+	display names and comments with 8-bit chars are encoded, ';' outside a group separates as ','.
+	the lines are folded between the addresses, the addresses are appended to envelope if it is given
+*/
+static const char *mail_address_list(String::C text, Charset& charset, size_t column, String* envelope) {
+	char *list=pa_mail_header_strdup(text);
+	Mail_header_line result(column);
+	char separator=0; // nothing before the first item
+	for(char *s=list; ; s++) {
+		char *item=s;
+		s=mail_find(s, ",;:");
+		char delimiter=*s;
+		*s=0;
+		item=trimBoth(item);
+
+		if(delimiter==':') { // group: name: address, ...;
+			result.add(separator, pa_strcat(mail_display_text(item, charset), ":"));
+			separator=' '; // after the group name
+			do {
+				item=++s;
+				s=mail_find(s, ",;");
+				delimiter=*s;
+				*s=0;
+				item=trimBoth(item);
+				if(*item) {
+					result.add(separator, mail_mailbox(item, charset, envelope));
+					separator=',';
+				}
+			} while(delimiter==',');
+			if(delimiter==';') // an unclosed group is kept unclosed
+				result << ";";
+			separator=',';
+		} else if(*item) {
+			result.add(separator, mail_mailbox(item, charset, envelope));
+			separator=',';
+		}
+
+		if(!delimiter)
+			break;
+	}
+
+	return result.cstr();
+}
+
+static bool is_address_header(const String& low_name) {
+	static const char* const names[]={"from", "sender", "reply-to", "to", "cc", "bcc", "disposition-notification-to", 0};
+	for(const char* const* name=names; *name; name++)
+		if(low_name==*name)
+			return true;
+	return false;
 }
 
 #ifndef DOXYGEN
@@ -550,18 +722,6 @@ struct Store_message_element_info {
 	}
 };
 #endif
-
-size_t mail_header_utf8_substring(const char *mail, size_t sub_length, size_t length){
-	int error_offset;
-	if(int error_code=pa_pcre_valid_utf((unsigned char *)mail, sub_length, &error_offset)){
-		if(error_code<PCRE_UTF8_ERR6){ // Missing X byte at the end of the string errors
-			sub_length+=error_code; // adding X bytes
-			return sub_length < length ? sub_length : length;
-		}
-	}
-
-	return sub_length;
-}
 
 static void store_message_element(HashStringValue::key_type raw_element_name, HashStringValue::value_type element_value, Store_message_element_info *info) {
 	const String& low_element_name=String(raw_element_name, String::L_TAINTED).change_case(info->charsets.source(), String::CC_LOWER);
@@ -595,25 +755,8 @@ static void store_message_element(HashStringValue::key_type raw_element_name, Ha
 	}
 
 	// fetch some special headers
-	if(low_element_name=="from")
-		info->from=&extractEmails(element_value->as_string());
 	if(low_element_name==CONTENT_DISPOSITION)
 		info->had_content_disposition=true;
-	if(info->extract_to) { // defined only when SMTP used, see mail.C [collecting info for RCPT to-s]
-		bool is_to=low_element_name=="to" ;
-		bool is_cc=low_element_name=="cc" ;
-		bool is_bcc=low_element_name=="bcc" ;
-		if(is_to||is_cc||is_bcc) {
-			if(!info->to)
-				info->to=new String;
-			else
-				*info->to << ",";
-			*info->to << extractEmails(element_value->as_string());
-		}
-
-		if(is_bcc) // blinding it
-			return;
-	}
 	if(low_element_name=="mime-version")
 		info->mime_version_specified=true;
 
@@ -633,31 +776,27 @@ static void store_message_element(HashStringValue::key_type raw_element_name, Ha
 	const char* source_line_cstr=source_line.cstr();
 	String::C mail=Charset::transcode(String::C(source_line_cstr, source_line.length()), info->charsets.source(), info->charsets.mail());
 
-	String& mail_line=*new String;
-	if(low_element_name=="to" || low_element_name=="cc" || low_element_name=="bcc")
-	{
-		// never wrap address lines, mailer cannot handle wrapped properly
-		mail_line.append_strdup(mail.str, mail.length, String::L_MAIL_HEADER);
-	} else {
-		while(mail.length) {
-			bool too_long=mail.length > MAX_CHARS_IN_HEADER_LINE;
-			size_t length=too_long ? info->charsets.mail().isUTF8() ? mail_header_utf8_substring(mail.str, MAX_CHARS_IN_HEADER_LINE, mail.length) : MAX_CHARS_IN_HEADER_LINE : mail.length;
+	size_t column=raw_element_name.length()+2; // after "Name: "
+	const char* mail_line;
 
-			mail_line.append_strdup(mail.str, length, String::L_MAIL_HEADER);
-
-			mail.length-=length;
-			mail.str+=length;
-
-			if(too_long)
-				mail_line << "\n "; // break header and continue it on next line
+	if(is_address_header(low_element_name)) {
+		String* envelope=0; // addresses for sendmail -f and SMTP RCPT
+		if(low_element_name=="from")
+			info->from=envelope=new String;
+		bool is_bcc=low_element_name=="bcc";
+		if(info->extract_to && (low_element_name=="to" || low_element_name=="cc" || is_bcc)) { // defined only when SMTP used, see mail.C [collecting info for RCPT to-s]
+			if(!info->to)
+				info->to=new String;
+			envelope=info->to;
 		}
-	}
+		mail_line=mail_address_list(mail, info->charsets.mail(), column, envelope);
+		if(info->extract_to && is_bcc) // blinding it
+			return;
+	} else
+		mail_line=pa_mail_header_encode(mail, info->charsets.mail(), column, MAIL_HEADER_FOLD);
 
 	// append header line
-	info->header 
-		<< capitalize(raw_element_name.cstr())
-		<< ": " << mail_line.untaint_cstr(String::L_AS_IS, 0, &info->charsets)
-		<< "\n";
+	info->header << capitalize(raw_element_name.cstr()) << ": " << mail_line << "\n";
 }
 
 static const String& file_value_to_string(Request& r, Value* send_value) {
@@ -701,7 +840,7 @@ static const String& file_value_to_string(Request& r, Value* send_value) {
 	{
 		Request_charsets charsets(r.charsets.source(), r.charsets.mail()/*uri!*/, r.charsets.mail());
 		file_name_cstr=file_name->untaint_and_transcode_cstr(String::L_FILE_SPEC, &charsets);
-		quoted_file_name_cstr=String(file_name_cstr).taint_cstr(String::L_MAIL_HEADER, 0, &charsets);
+		quoted_file_name_cstr=pa_mail_header_encode(String::C(file_name_cstr, strlen(file_name_cstr)), r.charsets.mail(), 0, MAIL_HEADER_WHOLE /* in quotes, not folded */);
 	}
 
 	// Content-Type: application/octet-stream

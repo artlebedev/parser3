@@ -5,7 +5,7 @@
 	Authors: Konstantin Morshnev <moko@design.ru>, Alexandr Petrosian <paf@design.ru>
 */
 
-volatile const char * IDENT_UNTAINT_C="$Id: untaint.C,v 1.184 2026/11/29 13:17:21 moko Exp $";
+volatile const char * IDENT_UNTAINT_C="$Id: untaint.C,v 1.185 2026/12/10 15:36:25 moko Exp $";
 
 
 #include "pa_string.h"
@@ -259,54 +259,6 @@ String& String::append_to(String& dest, Language ilang, bool forced) const {
 	return dest;
 }
 
-/** http://www.ietf.org/rfc/rfc2047.txt
-RFC
-(3) As a replacement for a 'word' entity within a 'phrase', for example,
-    one that precedes an address in a From, To, or Cc header.  The ABNF
-    definition for 'phrase' from RFC 822 thus becomes:
-
-    phrase = 1*( encoded-word / word )
-
-    In this case the set of characters that may be used in a "Q"-encoded
-    'encoded-word' is restricted to: <upper and lower case ASCII
-    letters, decimal digits, "!", "*", "+", "-", "/", "=", and "_"
-    (underscore, ASCII 95.)>.  An 'encoded-word' that appears within a
-    'phrase' MUST be separated from any adjacent 'word', 'text' or
-    'special' by 'linear-white-space'.
-...
-   (2) The 8-bit hexadecimal value 20 (e.g., ISO-8859-1 SPACE) may be
-       represented as "_" (underscore, ASCII 95.).  (This character may
-       not pass through some internetwork mail gateways, but its use
-       will greatly enhance readability of "Q" encoded data with mail
-       readers that do not support this encoding.)  Note that the "_"
-       always represents hexadecimal 20, even if the SPACE character
-       occupies a different code position in the character set in use.
-
-	paf: obviously, 
-		without "=", or one could not differ "=E0" and "russian letter a"
-		and without "_", or in would mean 0x20
-*/
-inline bool mail_header_char_valid_within_Qencoded(char c) {
-	return (pa_isalnum((unsigned char)c) || strchr("!*+-/", c));
-}
-inline bool addr_spec_soon(const char *src) {
-	for(char c; (c=*src); src++)
-		if(c=='<')
-			return true;
-		else if(!(c==' ' || c=='\t'))
-			return false;
-	return false;
-}
-/**
-	RFC 
-	Upper case should be used for hexadecimal digits "A" through "F"
-	The 8-bit hexadecimal value 20 (e.g., ISO-8859-1 SPACE) 
-	may be represented as "_" 
-*/
-inline bool mail_header_nonspace_char(char c) {
-	return c != 0x20;
-}
-
 inline void ec_append(CORD_ec& result, bool& optimize, bool& whitespace, CORD_pos pos, size_t size) {
 	while(size--) {
 		CORD_ec_append(result, CORD_pos_fetch(pos));
@@ -413,41 +365,7 @@ int cstr_to_string_body_block(String::Language to_lang, size_t fragment_length, 
 			// skip source [we use recoded version]
 			pa_CORD_pos_advance(info->pos, mail_size);
 
-			const char* charset_name=info->charsets->mail().NAME().cstr();
-
-			// Subject: Re: parser3: =?koi8-r?Q?=D3=C5=CD=C9=CE=C1=D2?=
-			bool to_quoted_printable=false;
-
-			bool email=false;
-			uchar c;
-			for(const char* src=mail_ptr; c=(uchar)*src; src++) {
-				if(c=='\r' || c=='\n')
-					c=' ';
-				if(to_quoted_printable && (c==',' || c == '"' || addr_spec_soon(src))) {
-					email=c=='<';
-					to_string("?=");
-					to_quoted_printable=false;
-				}
-				//RFC   + An 'encoded-word' MUST NOT appear in any portion of an 'addr-spec'.
-				if(!email && (
-					( !to_quoted_printable && (c & 0x80 || (c == ' ' && src == mail_ptr) ) )  // starting quote-printable-encoding on first 8bit char or leading space (issue #123)
-					|| ( to_quoted_printable && !mail_header_char_valid_within_Qencoded(c) )
-					)) {
-					if(!to_quoted_printable) {
-						to_string("=?");
-						to_string(charset_name);
-						to_string("?Q?");
-						to_quoted_printable=true;
-					}
-					encode(mail_header_nonspace_char, '=', '_'); 
-				} else
-					to_char(c);
-				if(c=='>')
-					email=false;
-			}
-			if(to_quoted_printable) // close
-				to_string("?=");
-		
+			to_string(pa_mail_header_encode(String::C(mail_ptr, mail_size), info->charsets->mail(), 0));
 		} else
 			ec_append(info->result, optimize, whitespace, info->pos, fragment_length);
 		break;

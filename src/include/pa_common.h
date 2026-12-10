@@ -8,7 +8,7 @@
 #ifndef PA_COMMON_H
 #define PA_COMMON_H
 
-#define IDENT_PA_COMMON_H "$Id: pa_common.h,v 1.203 2026/10/18 21:05:35 moko Exp $"
+#define IDENT_PA_COMMON_H "$Id: pa_common.h,v 1.204 2026/12/10 15:36:25 moko Exp $"
 
 #include "pa_string.h"
 #include "pa_hash.h"
@@ -124,6 +124,14 @@ extern const char* hex_digits;
 
 const char *pa_idna_encode(const char *in, Charset &source);
 const char *pa_idna_decode(const char *in, Charset &source);
+
+// RFC 2047: a line with encoded-words is not longer than 76 chars, soft limit: lines are folded at spaces to fit it, but a long word is kept
+#define MAIL_HEADER_LINE_SOFT_LIMIT 76
+// RFC 5322: a line is not longer than 998 chars, hard limit, decreased to 991 for extra safety: a word making the line longer is encoded to be folded
+#define MAIL_HEADER_LINE_HARD_LIMIT 991
+enum Mail_header_encode_options { MAIL_HEADER_DEFAULT=0, MAIL_HEADER_FOLD=1, MAIL_HEADER_WHOLE=2 };
+const char *pa_mail_header_encode(String::C text, Charset& charset, size_t column, Mail_header_encode_options options=MAIL_HEADER_DEFAULT);
+char *pa_mail_header_strdup(String::C text);
 
 unsigned long pa_crc32(const char *in, size_t in_size);
 unsigned long pa_crc32(const String& file_spec);

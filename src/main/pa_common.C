@@ -15,9 +15,10 @@
 #include "pa_stack.h"
 
 #include "pa_idna.h"
+#include "pa_base64.h"
 #include "pa_convert_utf.h"
 
-volatile const char * IDENT_PA_COMMON_C="$Id: pa_common.C,v 1.351 2026/10/18 21:05:35 moko Exp $" IDENT_PA_COMMON_H IDENT_PA_HASH_H IDENT_PA_INLINE_HASH_H IDENT_PA_ARRAY_H IDENT_PA_STACK_H;
+volatile const char * IDENT_PA_COMMON_C="$Id: pa_common.C,v 1.352 2026/12/10 15:36:25 moko Exp $" IDENT_PA_COMMON_H IDENT_PA_HASH_H IDENT_PA_INLINE_HASH_H IDENT_PA_ARRAY_H IDENT_PA_STACK_H;
 
 // defines for globals
 
@@ -576,6 +577,147 @@ const char *pa_idna_decode(const char *in, Charset &asked_charset){
 		result = (char *)Charset::transcode(result, pa_UTF8_charset, asked_charset).cstr();
 
 	return result;
+}
+
+#define MAIL_HEADER_SPACES " \t"
+
+/// skips the spaces and the word after them, returns the word start, as lsplit
+static const char *mail_header_word(const char **s){
+	const char *word=*s+strspn(*s, MAIL_HEADER_SPACES);
+	*s=word+strcspn(word, MAIL_HEADER_SPACES);
+	return word;
+}
+
+/**
+	writes a header text word by word: a word is written as is or added to the text to encode,
+	the lines are folded at the spaces before a word that does not fit the soft limit
+*/
+class Mail_header_writer {
+	Charset& charset;
+	size_t overhead; // the length of =?charset?B??=
+	String::Body result;
+	size_t line_length;
+	bool folding; // the lines are folded at the spaces to fit the soft limit
+	const char *to_encode, *to_encode_end; // the words to encode with the spaces between them [decoders ignore the spaces between encoded-words]
+
+public:
+	Mail_header_writer(Charset& acharset, size_t column, bool afolding): charset(acharset), overhead(strlen(acharset.NAME_CSTR())+7),
+		line_length(column), folding(afolding),
+		to_encode(0), to_encode_end(0){}
+
+	/// a word is encoded if it has 8-bit or control chars or the line with it is longer than the hard limit [unless no folding]
+	bool need_encode(const char *spaces, const char *end){
+		if(folding && line_length+(end-spaces) > MAIL_HEADER_LINE_HARD_LIMIT)
+			return true;
+		for(const char *c=spaces; c<end; c++)
+			if((unsigned char)*c>=0x80 || ((unsigned char)*c<0x20 && *c!='\t')) // 8-bit and control chars
+				return true;
+		return false;
+	}
+
+	/// writes the spaces and the word as is
+	void write_as_is(const char *spaces, const char *word, const char *end){
+		write_encoded();
+		fold(word-spaces, end-word);
+		write(spaces, end-spaces);
+	}
+
+	/// adds the word to the text to encode, the spaces before the encoded are written as is
+	void add_to_encode(const char *spaces, const char *word, const char *end){
+		if(!to_encode){
+			fold(word-spaces, shortest_encoded_word());
+			write(spaces, word-spaces);
+			to_encode=word;
+		}
+		to_encode_end=end;
+	}
+
+	const char *finish(){
+		write_encoded();
+		return result.cstr();
+	}
+
+private:
+	size_t shortest_encoded_word(){
+		return overhead+8; // 6 bytes, 3 after the UTF-8 cut
+	}
+
+	/// the line is folded before the spaces if the word after them does not fit [no spaces before the first word, no word after the trailing spaces: can't be folded]
+	void fold(size_t spaces_length, size_t word_length){
+		if(folding && spaces_length && word_length && line_length+spaces_length+word_length > MAIL_HEADER_LINE_SOFT_LIMIT){
+			result << "\n";
+			line_length=0;
+		}
+	}
+
+	void write(const char *s, size_t length){
+		result.append_strdup_know_length(s, length);
+		line_length+=length;
+	}
+
+	/// writes the text to encode as encoded-words [RFC 2047: =?charset?B?base64?=] separated by a space, the text is cut by length
+	void write_encoded(){
+		for(const char *s=to_encode; s<to_encode_end; ){
+			if(s>to_encode){
+				fold(1, shortest_encoded_word()); // the previous encoded part filled the line, so it is folded [if folding]
+				write(" ", 1);
+			}
+			// RFC 2047: an encoded-word is not longer than 75 chars [the line limit minus the space before it], used even when not folding or can't fold
+			size_t limit=MAIL_HEADER_LINE_SOFT_LIMIT-1;
+
+			if(folding && line_length+shortest_encoded_word() <= MAIL_HEADER_LINE_SOFT_LIMIT)
+				limit=MAIL_HEADER_LINE_SOFT_LIMIT-line_length; // the encoded-word fills the rest of the line if the shortest one fits there
+
+			size_t length=min((limit-overhead)/4*3, (size_t)(to_encode_end-s)); // base64: 4 chars for 3 bytes
+
+			if(charset.isUTF8()) // a char can't be split between encoded-words, invalid UTF-8 is cut anywhere
+				for(int i=0; i<3 && ((unsigned char)s[length] & 0xC0)==0x80; i++)
+					length--;
+
+			const char *base64=pa_base64_encode(s, length, Base64Options(false));
+
+			result << "=?" << charset.NAME_CSTR() << "?B?" << base64 << "?=";
+
+			line_length+=overhead+strlen(base64);
+			s+=length;
+		}
+		to_encode=to_encode_end=0;
+	}
+};
+
+/// copy of a header text with CR and LF replaced by spaces
+char *pa_mail_header_strdup(String::C text){
+	char *result=pa_strdup(text.str, text.length);
+	for(char *c=result; *c; c++)
+		if(*c=='\r' || *c=='\n')
+			*c=' '; // can't start a new header line
+	return result;
+}
+
+/**
+	RFC 2047 encoding of a header text, used in ^mail:send and mail-header language
+	the words with 8-bit or control chars or making the line longer than the hard limit become B(ase64) encoded-words (with spaces included)
+	column: where the text starts in the header line [after "Name: "]
+	MAIL_HEADER_FOLD: the text is folded at spaces to fit MAIL_HEADER_LINE_SOFT_LIMIT, the encoded-words fill the lines
+	MAIL_HEADER_WHOLE: all the text is encoded if it has a char to encode [quoted parameter, display name]
+*/
+const char *pa_mail_header_encode(String::C atext, Charset& charset, size_t column, Mail_header_encode_options options){
+	const char *text=pa_mail_header_strdup(atext);
+	const char *text_end=text+atext.length;
+
+	Mail_header_writer header(charset, column, (options & MAIL_HEADER_FOLD)!=0);
+	if((options & MAIL_HEADER_WHOLE) && header.need_encode(text, text_end))
+		header.add_to_encode(text, text, text_end);
+	else
+		for(const char *s=text; *s; ){
+			const char *spaces=s;
+			const char *word=mail_header_word(&s);
+			if(header.need_encode(spaces, s))
+				header.add_to_encode(spaces, word, s);
+			else
+				header.write_as_is(spaces, word, s);
+		}
+	return header.finish();
 }
 
 int pa_vsnprintf(char* b, size_t size, const char* f, va_list l) {
