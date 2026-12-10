@@ -13,7 +13,7 @@
 #include "pa_exception.h"
 #include "pa_common.h"
 
-volatile const char * IDENT_PA_EXEC_C="$Id: pa_exec.C,v 1.108 2026/10/28 20:22:22 moko Exp $" IDENT_PA_EXEC_H;
+volatile const char * IDENT_PA_EXEC_C="$Id: pa_exec.C,v 1.109 2026/12/10 18:08:13 moko Exp $" IDENT_PA_EXEC_H;
 
 THREAD_LOCAL int pa_exec_active_pid=0;
 
@@ -82,7 +82,6 @@ static DWORD CreateHiddenConsoleProcess(LPCTSTR szCmdLine,
 	// calculating script's directory
 	char dir[MAX_STRING];
 	pa_strncpy(dir, szScriptFileSpec, MAX_STRING);
-	lsplit(dir,' '); // trim arguments
 	rsplit(dir,"/\\"); // trim filename
 	
 	// Create a child process (suspended)
@@ -167,38 +166,114 @@ static void read_pipe(File_read_result& result, HANDLE hOutRead) {
 	}
 }
 
+// nothing to split or interpret for cmd.exe or the program
+static bool arg_safe(const char *arg) {
+	if(!*arg)
+		return false; // empty argument should be passed as ""
+	for(const char *p=arg; *p; p++)
+		if(!((*p>='a' && *p<='z') || (*p>='A' && *p<='Z') || (*p>='0' && *p<='9') || strchr("-_./\\:@+", *p)))
+			return false;
+	return true;
+}
+
+static bool arg_quoted(const char *arg) {
+	size_t length=strlen(arg);
+	return length>=2 && arg[0]=='"' && arg[length-1]=='"' && !memchr(arg+1, '"', length-2);
+}
+
+// cmd.exe expands %var% in .bat and .cmd arguments even in quotes, thus '%' becomes "%%cd:~,%",
+// where "%cd:~,%" is expanded to nothing [an empty substring of the current directory] and %var% is never formed
+static const char* bat_escape(const char *arg) {
+	size_t count=0;
+	for(const char *p=arg; *p; p++)
+		if(*p=='%')
+			count++;
+	if(!count)
+		return arg;
+
+	char *result=(char *)pa_malloc(strlen(arg) + count*7 + 1);
+	char *dest=result;
+	for(const char *p=arg; *p; p++)
+		if(*p=='%'){
+			memcpy(dest, "%%cd:~,%", 8);
+			dest+=8;
+		} else
+			*dest++=*p;
+	*dest='\0';
+	return result;
+}
+
 static const char* arg_quote(const char *arg) {
-	size_t length = strlen(arg);
-	if (length >= 1 && arg[0] == '-')
-		return arg; // avoid options qouting
-	if (length >= 2 && arg[0] == '"' && arg[length - 1] == '"')
-		return arg; // allready qouted
+	if (arg_safe(arg))
+		return arg; // cmd.exe takes everything after /c verbatim, thus quoted "/c" leaves a stray quote
 
-	size_t extra_length = 2; // opening and closing quotes
+	if (arg_quoted(arg))
+		return arg; // quoted by the user, as was required before bug #1239 fixed, but without quotes inside
+	if (arg[0] == '-' && !strpbrk(arg, "&|<>^()%!"))
+		return arg; // options are not quoted as before bug #1239 fixed
+
+	// " is doubled, as cmd.exe does not know \" and thus never leaves the quoted string;
+	// backslashes before " and before the closing quote are doubled, as CRT treats \" as an escaped quote
+	size_t length = 0;
+	size_t backslashes = 0;
 	for(const char *src = arg; *src; src++){
+		length++;
+		if(*src == '\\'){
+			backslashes++;
+			continue;
+		}
 		if(*src == '"')
-			extra_length++;
+			length += backslashes + 1;
+		backslashes = 0;
 	}
+	length += backslashes + 2; // opening and closing quotes
 
-	char *result = (char *)pa_malloc(length + extra_length + 1);
+	char *result = (char *)pa_malloc(length + 1);
 	char *dest = result;
 
 	*dest++ = '"';
 
-	for(const char *src=arg; *src;){
-		char c = *src++;
-		if(c == '"')
-			*dest++ = '"';
+	backslashes = 0;
+	for(const char *src = arg; *src; src++){
+		char c = *src;
+		if(c == '\\'){
+			backslashes++;
+		} else {
+			if(c == '"'){
+				for(; backslashes; backslashes--)
+					*dest++ = '\\';
+				*dest++ = '"';
+			}
+			backslashes = 0;
+		}
 		*dest++ = c;
 	}
+	for(; backslashes; backslashes--)
+		*dest++ = '\\';
 
 	*dest++ = '"';
 	*dest = '\0';
 	return result;
 }
 
+// file names are '/' separated internally, but cmd.exe fails on C:/Windows/System32/cmd.exe
+static const char* exe_quote(const char* file_spec_cstr) {
+	char* result=pa_strdup(file_spec_cstr);
+	for(char* p=result; *p; p++)
+		if(*p=='/')
+			*p='\\';
+	if(arg_safe(result))
+		return result;
+	String string("\"");
+	string << result << "\"";
+	return string.cstr();
+}
+
 static const char* buildCommand(const char* file_spec_cstr, const ArrayString& argv) {
-	const char* result=file_spec_cstr;
+	const char* exe=exe_quote(file_spec_cstr);
+	const char* result=exe;
+	const char* ext=strrchr(file_spec_cstr, '.');
+	bool bat=ext && (!strcasecmp(ext, ".bat") || !strcasecmp(ext, ".cmd")); // run by cmd.exe
 	if(FILE *f=pa_fopen(file_spec_cstr, "r")) {
 		try {
 		char buf[MAX_STRING];
@@ -211,8 +286,9 @@ static const char* buildCommand(const char* file_spec_cstr, const ArrayString& a
 					begin++;
 				if(const char *end=strchr(begin, '\n')) {
 					String string(pa_strdup(begin, end-begin));
-					string << " " << file_spec_cstr;
+					string << " " << exe;
 					result=string.cstr();
+					bat=false; // run by the interpreter
 				}
 			}
 		}
@@ -227,7 +303,7 @@ static const char* buildCommand(const char* file_spec_cstr, const ArrayString& a
 		String string(result);
 		for(size_t i=0; i<argv.count(); i++) {
 			string << " ";
-			string << arg_quote(argv[i]->cstr());
+			string << arg_quote(bat ? bat_escape(argv[i]->cstr()) : argv[i]->cstr());
 		}
 		result=string.cstr();
 	}
