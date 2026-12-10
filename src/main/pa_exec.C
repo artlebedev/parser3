@@ -13,7 +13,7 @@
 #include "pa_exception.h"
 #include "pa_common.h"
 
-volatile const char * IDENT_PA_EXEC_C="$Id: pa_exec.C,v 1.110 2026/12/10 18:26:42 moko Exp $" IDENT_PA_EXEC_H;
+volatile const char * IDENT_PA_EXEC_C="$Id: pa_exec.C,v 1.111 2026/12/10 18:32:32 moko Exp $" IDENT_PA_EXEC_H;
 
 THREAD_LOCAL int pa_exec_active_pid=0;
 
@@ -181,9 +181,9 @@ static bool arg_quoted(const char *arg) {
 	return length>=2 && arg[0]=='"' && arg[length-1]=='"' && !memchr(arg+1, '"', length-2);
 }
 
-// an option without chars for cmd.exe to interpret and with paired quotes
+// an option without chars for cmd.exe to interpret and with paired quotes, without \" [CRT treats it as an escaped quote, cmd.exe as a quote]
 static bool arg_safe_option(const char *arg) {
-	if(arg[0]!='-' || strpbrk(arg, "&|<>^()%!"))
+	if(arg[0]!='-' || strpbrk(arg, "&|<>^()%!") || strstr(arg, "\\\""))
 		return false;
 	bool quoted=false;
 	for(const char *p=arg; *p; p++)
