@@ -18,7 +18,7 @@
 #include "pa_base64.h"
 #include "pa_convert_utf.h"
 
-volatile const char * IDENT_PA_COMMON_C="$Id: pa_common.C,v 1.352 2026/12/10 15:36:25 moko Exp $" IDENT_PA_COMMON_H IDENT_PA_HASH_H IDENT_PA_INLINE_HASH_H IDENT_PA_ARRAY_H IDENT_PA_STACK_H;
+volatile const char * IDENT_PA_COMMON_C="$Id: pa_common.C,v 1.353 2026/12/10 21:21:59 moko Exp $" IDENT_PA_COMMON_H IDENT_PA_HASH_H IDENT_PA_INLINE_HASH_H IDENT_PA_ARRAY_H IDENT_PA_STACK_H;
 
 // defines for globals
 
@@ -473,11 +473,11 @@ const UTF16* pa_utf16_encode(const char* in, Charset& source_charset){
 
 	String::C sIn(in,strlen(in));
 
-	UTF16* utf16=(UTF16*)pa_malloc_atomic(sIn.length*2+2);
-	UTF16* utf16_end=utf16;
-
 	if(!source_charset.isUTF8())
 		sIn=Charset::transcode(sIn, source_charset, pa_UTF8_charset);
+
+	UTF16* utf16=(UTF16*)pa_malloc_atomic(sIn.length*2+2);
+	UTF16* utf16_end=utf16;
 
 	int status=pa_convertUTF8toUTF16((const UTF8**)&sIn.str, (const UTF8*)(sIn.str+sIn.length), &utf16_end, utf16+sIn.length, strictConversion);
 	if(status != conversionOK)
