@@ -33,7 +33,7 @@
 
 #include "pa_sha2.h"
 
-volatile const char * IDENT_PA_SHA2_C="$Id: pa_sha2.c,v 1.4 2026/10/16 13:55:16 moko Exp $" IDENT_PA_SHA2_H;
+volatile const char * IDENT_PA_SHA2_C="$Id: pa_sha2.c,v 1.5 2026/12/10 21:46:00 moko Exp $" IDENT_PA_SHA2_H;
 
 /*
  * ASSERT NOTE:
@@ -563,7 +563,7 @@ void pa_SHA256_Final(sha2_byte digest[], SHA256_CTX* context) {
 			*context->buffer = 0x80;
 		}
 		/* Set the bit count: */
-		*(sha2_word64*)&context->buffer[SHA256_SHORT_BLOCK_LENGTH] = context->bitcount;
+		MEMCPY_BCOPY(&context->buffer[SHA256_SHORT_BLOCK_LENGTH], &context->bitcount, sizeof(sha2_word64));
 
 		/* Final transform: */
 		pa_SHA256_Transform(context, (sha2_word32*)context->buffer);
@@ -880,8 +880,8 @@ void pa_SHA512_Last(SHA512_CTX* context) {
 		*context->buffer = 0x80;
 	}
 	/* Store the length of input data (in bits): */
-	*(sha2_word64*)&context->buffer[SHA512_SHORT_BLOCK_LENGTH] = context->bitcount[1];
-	*(sha2_word64*)&context->buffer[SHA512_SHORT_BLOCK_LENGTH+8] = context->bitcount[0];
+	MEMCPY_BCOPY(&context->buffer[SHA512_SHORT_BLOCK_LENGTH], &context->bitcount[1], sizeof(sha2_word64));
+	MEMCPY_BCOPY(&context->buffer[SHA512_SHORT_BLOCK_LENGTH+8], &context->bitcount[0], sizeof(sha2_word64));
 
 	/* Final transform: */
 	pa_SHA512_Transform(context, (sha2_word64*)context->buffer);
