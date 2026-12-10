@@ -16,10 +16,11 @@
 #include "pa_charset.h"
 #include "pa_uue.h"
 #include "pa_vmail.h"
+#include "pa_varray.h"
 
 #include "smtp.h"
 
-volatile const char * IDENT_MAIL_C="$Id: mail.C,v 1.140 2026/11/05 11:40:32 moko Exp $";
+volatile const char * IDENT_MAIL_C="$Id: mail.C,v 1.141 2026/12/10 22:12:06 moko Exp $";
 
 // defines
 
@@ -64,9 +65,9 @@ static void sendmail(
 			const String& message, 
 			const String* from,
 			const String* to,
-			const String* 
+			Value* 
 #ifndef WIN32
-			 options
+			 voptions
 #endif
 			 ) {
 	const char* exception_type="email.format";
@@ -121,8 +122,9 @@ static void sendmail(
 		*sendmail_command<<" -t -i -f postmaster";
 #endif
 	}
-	if(options)
-		*sendmail_command<<" "<<*options;
+	VArray* options_array=voptions ? dynamic_cast<VArray*>(voptions) : 0; // the arguments can contain spaces
+	if(voptions && !options_array)
+		*sendmail_command<<" "<<voptions->as_string();
 
 	// we know sendmail_command here, should replace "postmaster" with "$from" from message
 	size_t at_postmaster=sendmail_command->pos("postmaster");
@@ -143,6 +145,10 @@ static void sendmail(
 		file_spec=&sendmail_command->mid(0, after_file_spec);
 		sendmail_command->split(argv, after_file_spec+1, " ", String::L_AS_IS);
 	}
+	if(options_array)
+		for(ArrayValue::Iterator i(options_array->array()); i; i.next())
+			if(i.value())
+				argv+=&i.value()->as_string();
 
 	if(!file_executable(*file_spec))
 		throw Exception("email.send",
@@ -181,9 +187,7 @@ static void _send(Request& r, MethodParams& params) {
 	// todo@ check if enough options are specified.
 	// now ^mail:send[^hash::create[]] and ^mail:send[$.print-debug(1)] "work".
 
-	const String* soptions=0;
-	if(Value* voptions=hash->get(MAIL_OPTIONS_NAME))
-		soptions=&voptions->as_string();
+	Value* voptions=hash->get(MAIL_OPTIONS_NAME);
 
 	bool print_debug=false;
 	if(Value* vdebug=hash->get(MAIL_DEBUG_NAME))
@@ -210,7 +214,7 @@ static void _send(Request& r, MethodParams& params) {
 	if(print_debug)
 		r.write(message);
 	else
-		sendmail(vmail_conf, smtp_server_port, message, from, to, soptions);
+		sendmail(vmail_conf, smtp_server_port, message, from, to, voptions);
 }
 
 static void _parse(Request& r, MethodParams& params) {
