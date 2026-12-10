@@ -13,7 +13,7 @@
 #include "pa_exception.h"
 #include "pa_common.h"
 
-volatile const char * IDENT_PA_EXEC_C="$Id: pa_exec.C,v 1.114 2026/12/10 20:20:59 moko Exp $" IDENT_PA_EXEC_H;
+volatile const char * IDENT_PA_EXEC_C="$Id: pa_exec.C,v 1.115 2026/12/10 20:39:47 moko Exp $" IDENT_PA_EXEC_H;
 
 THREAD_LOCAL int pa_exec_active_pid=0;
 
@@ -25,14 +25,10 @@ THREAD_LOCAL int pa_exec_active_pid=0;
 
 const UTF16* pa_utf16_encode(const char* in, Charset& source_charset);
 
-// a new string converted from the source charset, but if not convertible, from the ANSI code page as CreateProcessA did
+// a new string converted from the source charset, a byte which is not UTF-8 becomes '?'
 static wchar_t* to_wide(const char* str) {
-	if(const UTF16* result=pa_utf16_encode(str, pa_thread_request().charsets.source()))
-		return (wchar_t*)result;
-	int size=MultiByteToWideChar(CP_ACP, 0, str, -1, NULL, 0);
-	wchar_t* result=(wchar_t*)pa_malloc_atomic(size*sizeof(wchar_t));
-	MultiByteToWideChar(CP_ACP, 0, str, -1, result, size);
-	return result;
+	Charset& source=pa_thread_request().charsets.source();
+	return (wchar_t*)pa_utf16_encode(source.isUTF8() ? fixUTF8(str) : str, source);
 }
 
 /// this func from http://www.ccas.ru/~posp/popov/spawn.htm
@@ -557,9 +553,10 @@ PA_exec_result pa_exec(bool forced_allow, const String& file_spec, const HashStr
 		// unicode environment block: zero terminated "name=value" pairs and the terminating zero
 		const wchar_t* pairs=to_wide(info.body.cstr()); // the pairs end with \1, it stays \1 in UTF-16
 		size_t length=wcslen(pairs);
-		env_block=(wchar_t*)pa_malloc_atomic((length+2)*sizeof(wchar_t)); // zeroed, thus the block ends with two zeros, even if empty
+		env_block=(wchar_t*)pa_malloc_atomic((length+2)*sizeof(wchar_t));
 		for(size_t i=0; i<length; i++)
 			env_block[i]= pairs[i]==L'\1' ? 0 : pairs[i];
+		env_block[length]=env_block[length+1]=0; // the block ends with two zeros, even if empty
 	}
 	if(DWORD error=CreateHiddenConsoleProcess(cmd, script_spec_cstr, env_block, &pi, &hInWrite, &hOutRead, &hErrRead)) {
 		char szErrorDesc[MAX_STRING];
