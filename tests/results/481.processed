@@ -1,0 +1,13 @@
+Content-Type: text/html
+Content-Length: 380
+
+file::exec arguments quoting under Windows, under Unix cmd.exe results are printed and .bat is emulated (related to bug #1322):
+1. =ok1= status=0
+2. =ok2= status=0
+3. ="safe-1.2:x/y\z@a+b_c"= status=0
+4. ="a&echo PASSED"= status=0
+5. ="-x|echo PASSED"= status=0
+6. ="a b;c,d=e"= status=0
+7. =not passed= status=0
+8. ="%PATH%"= status=0
+9. ="%CMDCMDLINE:~-1%&echo PASSED"= status=0

@@ -1,0 +1,20 @@
+@main[]
+file::exec arguments quoting under Windows, under Unix cmd.exe results are printed and .bat is emulated (related to bug #1322):
+
+$dir[481_dir]
+
+1. ^os{^show[^file::exec[$env:COMSPEC;;/c;echo;ok1]]}{=ok1= status=0}
+2. ^os{^show[^file::exec[$env:COMSPEC;;/d;/c;echo ok2]]}{=ok2= status=0}
+3. ^show[^file::exec[$dir/echo1^os[-windows.bat;.sh];;safe-1.2:x/y\z@a+b_c]]
+4. ^show[^file::exec[$dir/echo1^os[-windows.bat;.sh];;a&echo PASSED]]
+5. ^show[^file::exec[$dir/echo1^os[-windows.bat;.sh];;-x|echo PASSED]]
+6. ^show[^file::exec[$dir/echo1^os[-windows.bat;.sh];;a b^;c,d=e]]
+7. ^check[^file::exec[$dir/echo1^os[-windows.bat;.sh];;"a" & echo PASSED "b"]]
+8. ^show[^file::exec[$dir/echo1^os[-windows.bat;.sh];;%PATH%]]
+9. ^show[^file::exec[$dir/echo1^os[-windows.bat;.sh];;%CMDCMDLINE:~-1%&echo PASSED]]
+
+@show[f]
+=^f.text.trim[]= status=$f.status
+
+@check[f]
+=^if(^f.text.match[^^PASSED][m]){passed}{not passed}= status=$f.status
