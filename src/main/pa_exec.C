@@ -13,7 +13,7 @@
 #include "pa_exception.h"
 #include "pa_common.h"
 
-volatile const char * IDENT_PA_EXEC_C="$Id: pa_exec.C,v 1.112 2026/12/10 18:51:36 moko Exp $" IDENT_PA_EXEC_H;
+volatile const char * IDENT_PA_EXEC_C="$Id: pa_exec.C,v 1.113 2026/12/10 19:38:41 moko Exp $" IDENT_PA_EXEC_H;
 
 THREAD_LOCAL int pa_exec_active_pid=0;
 
@@ -187,8 +187,11 @@ static bool arg_safe_option(const char *arg) {
 		return false;
 	bool quoted=false;
 	for(const char *p=arg; *p; p++)
-		if(*p=='"')
+		if(*p=='"'){
+			if(quoted && p[1]=='"')
+				return false; // "" inside quotes is a quote for ucrt, but closes the quotes for msvcrt.dll and CommandLineToArgvW
 			quoted=!quoted;
+		}
 	return !quoted;
 }
 
@@ -289,7 +292,7 @@ static const char* buildCommand(const char* file_spec_cstr, const ArrayString& a
 	const char* name=strrpbrk(file_spec_cstr, "/\\");
 	name=name ? name+1 : file_spec_cstr;
 	const char* ext=strrchr(name, '.');
-	bool bat=!strcasecmp(name, "cmd.exe") || (ext && (!strcasecmp(ext, ".bat") || !strcasecmp(ext, ".cmd"))); // cmd.exe or run by cmd.exe
+	bool bat=!strcasecmp(name, "cmd.exe") || !strcasecmp(name, "cmd") || (ext && (!strcasecmp(ext, ".bat") || !strcasecmp(ext, ".cmd"))); // cmd.exe [CreateProcess adds .exe] or run by cmd.exe
 	if(FILE *f=pa_fopen(file_spec_cstr, "r")) {
 		try {
 		char buf[MAX_STRING];
