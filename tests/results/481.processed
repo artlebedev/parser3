@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 556
+Content-Length: 634
 
 file::exec arguments quoting under Windows, under Unix cmd.exe results are printed and .bat is emulated (related to bug #1322):
 1. =ok1= status=0
@@ -18,3 +18,6 @@ file::exec arguments quoting under Windows, under Unix cmd.exe results are print
 14. ="-o ""x\\"""= status=0
 15. =not passed= status=0
 16. ="%PATH:~0,3%"= status=0
+17. ="-o"= status=0
+18. ="-a""b""""c d"""= status=0
+19. =not passed= status=0

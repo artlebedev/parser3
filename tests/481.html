@@ -19,6 +19,9 @@ $dir[481_dir]
 14. ^os{^show[^file::exec[$dir/echo1-windows.bat;;-o "x\"]]}{="-o ""x\\"""= status=0}
 15. ^os{^check[^file::exec[$env:COMSPEC;;/c;echo;%CMDCMDLINE:~-1%&echo PASSED]]}{=not passed= status=0}
 16. ^os{^show[^file::exec[$env:COMSPEC;;/c;echo;%PATH:~0,3%]]}{="%PATH:~0,3%"= status=0}
+17. ^os{^show[^file::exec[$dir/echo1-windows.bat;;-o ""]]}{="-o"= status=0}
+18. ^os{^show[^file::exec[$dir/echo1-windows.bat;;-a"b""c d"]]}{="-a""b""""c d"""= status=0}
+19. ^os{^check[^file::exec[^env:COMSPEC.match[\.exe^$][i]{};;/c;echo;%CMDCMDLINE:~-1%&echo PASSED]]}{=not passed= status=0}
 
 @show[f]
 =^f.text.trim[]= status=$f.status
