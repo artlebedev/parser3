@@ -1,0 +1,52 @@
+# mail headers: words with 8-bit chars are B encoded-words of 75 chars max, lines are folded at spaces, domains are converted with idna (bug #123, feature #1158)
+@main[]
+
+^do[addresses;
+	$.from["Иванов, Иван" <иван@почта.рф>]
+	$.to[вася пупкин <moko@артлебедев.рф>, "test\",test" <moko@design.ru>^; <a@b.ru>]
+	$.cc[друзья: c@d.ru, Петя <e@f.ru>^;, g@h.ru (Вася), i@j.ru (John Doe)]
+	$.bcc[undisclosed-recipients:^;]
+	$.reply-to[^for[i](1;5){Получатель номер $i <user${i}@example.com>}[, ]]
+]
+
+^do[subjects;
+	$.subject[Re:Привет, "мир"! (abcжук)]
+	$.x-ascii[^for[i](1;20){word$i}[ ]]
+	$.x-cyrillic[^for[i](1;12){слово$i}[ ]]
+	$.x-mixed[ascii words, then слово and more ascii words, then слово again]
+	$.x-injection[a^#0Ab: c]
+]
+
+^do[long words: the encoded-words fill the lines, a word longer than the soft limit is kept, longer than the hard limit is encoded;
+	$.x-cyrillic-word[^for[i](1;40){ж}]
+	$.x-after-ascii[ascii ^for[i](1;40){ж}]
+	$.x-long-word[a ^for[i](1;100){a} b]
+	$.x-too-long-word[ж ^for[i](1;1000){a} b]
+	$.x-too-long-first[^for[i](1;985){a}]
+]
+
+^do[windows-1251;
+	$.charset[windows-1251]
+	$.from[Отправитель <from@почта.рф>]
+	$.subject[Тема письма]
+	$.file[^file::create[text;имя файла.txt;abc]]
+]
+
+untaint: ^untaint[mail-header]{^taint[Привет, мир!^#0Ax-injected: 1]}
+
+^try-catch{^do[;$.reply-to[Вася Пупкин]]}
+
+@do[title;headers][message]
+$message[
+	$.from[from@parser3test]
+	$.to[to@parser3test]
+	$.text[text]
+	$.print-debug(1)
+]
+^message.add[$headers]
+$title
+<pre>^mail:send[$message]</pre>
+
+@postprocess[text]
+# replace boundary by fixed string
+$result[^text.match[(-{10,})[0-9a-fA-F]+(--)?][g]{${match.1}boundary-value$match.2}]

@@ -1,0 +1,129 @@
+Content-Type: text/html
+Content-Length: 6589
+
+addresses
+<pre>From: =?UTF-8?B?0JjQstCw0L3QvtCyLCDQmNCy0LDQvQ==?= <иван@xn--80a1acny.xn--p1ai>
+To: =?UTF-8?B?0LLQsNGB0Y8g0L/Rg9C/0LrQuNC9?= <moko@xn--80acdhdbb7b5bu.xn--p1ai>,
+ "test\",test" <moko@design.ru>, <a@b.ru>
+Cc: =?UTF-8?B?0LTRgNGD0LfRjNGP?=: c@d.ru, =?UTF-8?B?0J/QtdGC0Y8=?= <e@f.ru>;,
+ g@h.ru (=?UTF-8?B?0JLQsNGB0Y8=?=), i@j.ru (John Doe)
+Bcc: undisclosed-recipients:;
+Reply-To: =?UTF-8?B?0J/QvtC70YPRh9Cw0YLQtdC70Ywg0L3QvtC80LXRgCAx?= <user1@example.com>,
+ =?UTF-8?B?0J/QvtC70YPRh9Cw0YLQtdC70Ywg0L3QvtC80LXRgCAy?= <user2@example.com>,
+ =?UTF-8?B?0J/QvtC70YPRh9Cw0YLQtdC70Ywg0L3QvtC80LXRgCAz?= <user3@example.com>,
+ =?UTF-8?B?0J/QvtC70YPRh9Cw0YLQtdC70Ywg0L3QvtC80LXRgCA0?= <user4@example.com>,
+ =?UTF-8?B?0J/QvtC70YPRh9Cw0YLQtdC70Ywg0L3QvtC80LXRgCA1?= <user5@example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+text</pre>
+subjects
+<pre>From: from@parser3test
+To: to@parser3test
+Subject: =?UTF-8?B?UmU60J/RgNC40LLQtdGCLCAi0LzQuNGAIiEgKGFiY9C20YPQuik=?=
+X-Ascii: word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11
+ word12 word13 word14 word15 word16 word17 word18 word19 word20
+X-Cyrillic: =?UTF-8?B?0YHQu9C+0LLQvjEg0YHQu9C+0LLQvjIg0YHQu9C+0LLQvjMg0YE=?=
+ =?UTF-8?B?0LvQvtCy0L40INGB0LvQvtCy0L41INGB0LvQvtCy0L42INGB0LvQvtCy0L43?=
+ =?UTF-8?B?INGB0LvQvtCy0L44INGB0LvQvtCy0L45INGB0LvQvtCy0L4xMCDRgdC70L4=?=
+ =?UTF-8?B?0LLQvjExINGB0LvQvtCy0L4xMg==?=
+X-Mixed: ascii words, then =?UTF-8?B?0YHQu9C+0LLQvg==?= and more ascii
+ words, then =?UTF-8?B?0YHQu9C+0LLQvg==?= again
+X-Injection: a b: c
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+text</pre>
+long words: the encoded-words fill the lines, a word longer than the soft limit is kept, longer than the hard limit is encoded
+<pre>From: from@parser3test
+To: to@parser3test
+X-Cyrillic-Word: =?UTF-8?B?0LbQttC20LbQttC20LbQttC20LbQttC20LbQttC20LY=?=
+ =?UTF-8?B?0LbQttC20LbQttC20LbQttC20LbQttC20LbQttC20LbQttC20LbQttC20LY=?=
+ =?UTF-8?B?0LbQtg==?=
+X-After-Ascii: ascii =?UTF-8?B?0LbQttC20LbQttC20LbQttC20LbQttC20LbQttC2?=
+ =?UTF-8?B?0LbQttC20LbQttC20LbQttC20LbQttC20LbQttC20LbQttC20LbQttC20LY=?=
+ =?UTF-8?B?0LbQttC2?=
+X-Long-Word: a
+ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+ b
+X-Too-Long-Word: =?UTF-8?B?0LYgYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQ==?= b
+X-Too-Long-First: =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh?=
+ =?UTF-8?B?YWFhYWFhYQ==?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+text</pre>
+windows-1251
+<pre>From: =?WINDOWS-1251?B?zvLv8ODi6PLl6/w=?= <from@xn--80a1acny.xn--p1ai>
+To: to@parser3test
+Subject: =?WINDOWS-1251?B?0uXs4CDv6PH87OA=?=
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="----------boundary-value"
+
+This is a multi-part message in MIME format.
+
+------------boundary-value
+Content-Type: text/plain; charset=WINDOWS-1251
+Content-Transfer-Encoding: 8bit
+
+text
+
+------------boundary-value
+Content-Type: application/octet-stream; name="=?WINDOWS-1251?B?6Oz/IPTg6evgLnR4dA==?="
+Content-Disposition: attachment; filename="=?WINDOWS-1251?B?6Oz/IPTg6evgLnR4dA==?="
+Content-Transfer-Encoding: base64
+
+YWJj
+
+------------boundary-value--
+</pre>
+untaint: =?UTF-8?B?0J/RgNC40LLQtdGCLCDQvNC40YAh?= x-injected: 1
+Exception type: email.format,
+Source: Вася Пупкин,
+Comment: email contains bad characters (whitespace)
