@@ -13,7 +13,7 @@
 #include "pa_exception.h"
 #include "pa_common.h"
 
-volatile const char * IDENT_PA_EXEC_C="$Id: pa_exec.C,v 1.111 2026/12/10 18:32:32 moko Exp $" IDENT_PA_EXEC_H;
+volatile const char * IDENT_PA_EXEC_C="$Id: pa_exec.C,v 1.112 2026/12/10 18:51:36 moko Exp $" IDENT_PA_EXEC_H;
 
 THREAD_LOCAL int pa_exec_active_pid=0;
 
@@ -214,7 +214,9 @@ static const char* bat_escape(const char *arg) {
 	return result;
 }
 
-static const char* arg_quote(const char *arg) {
+static const char* arg_quote(const char *arg, bool bat) {
+	if (bat)
+		arg = bat_escape(arg);
 	if (arg_safe(arg))
 		return arg; // cmd.exe takes everything after /c verbatim, thus quoted "/c" leaves a stray quote
 
@@ -223,7 +225,8 @@ static const char* arg_quote(const char *arg) {
 	if (arg_quoted(arg))
 		arg = pa_strdup(arg + 1, strlen(arg) - 2); // quoted by the user, as was required before bug #1239 fixed, but without quotes inside, is quoted again to double a trailing backslash
 
-	// " is doubled, as cmd.exe does not know \" and thus never leaves the quoted string;
+	// " is doubled for cmd.exe, as it does not know \" and thus never leaves the quoted string,
+	// and is escaped as \" for other programs, as only ucrt reads "" inside quotes as a quote;
 	// backslashes before " and before the closing quote are doubled, as CRT treats \" as an escaped quote
 	size_t length = 0;
 	size_t backslashes = 0;
@@ -253,7 +256,7 @@ static const char* arg_quote(const char *arg) {
 			if(c == '"'){
 				for(; backslashes; backslashes--)
 					*dest++ = '\\';
-				*dest++ = '"';
+				*dest++ = bat ? '"' : '\\';
 			}
 			backslashes = 0;
 		}
@@ -283,8 +286,10 @@ static const char* exe_quote(const char* file_spec_cstr) {
 static const char* buildCommand(const char* file_spec_cstr, const ArrayString& argv) {
 	const char* exe=exe_quote(file_spec_cstr);
 	const char* result=exe;
-	const char* ext=strrchr(file_spec_cstr, '.');
-	bool bat=ext && (!strcasecmp(ext, ".bat") || !strcasecmp(ext, ".cmd")); // run by cmd.exe
+	const char* name=strrpbrk(file_spec_cstr, "/\\");
+	name=name ? name+1 : file_spec_cstr;
+	const char* ext=strrchr(name, '.');
+	bool bat=!strcasecmp(name, "cmd.exe") || (ext && (!strcasecmp(ext, ".bat") || !strcasecmp(ext, ".cmd"))); // cmd.exe or run by cmd.exe
 	if(FILE *f=pa_fopen(file_spec_cstr, "r")) {
 		try {
 		char buf[MAX_STRING];
@@ -314,7 +319,7 @@ static const char* buildCommand(const char* file_spec_cstr, const ArrayString& a
 		String string(result);
 		for(size_t i=0; i<argv.count(); i++) {
 			string << " ";
-			string << arg_quote(bat ? bat_escape(argv[i]->cstr()) : argv[i]->cstr());
+			string << arg_quote(argv[i]->cstr(), bat);
 		}
 		result=string.cstr();
 	}
