@@ -13,7 +13,7 @@
 #include "pa_exception.h"
 #include "pa_common.h"
 
-volatile const char * IDENT_PA_EXEC_C="$Id: pa_exec.C,v 1.115 2026/12/10 20:39:47 moko Exp $" IDENT_PA_EXEC_H;
+volatile const char * IDENT_PA_EXEC_C="$Id: pa_exec.C,v 1.116 2026/12/10 20:55:26 moko Exp $" IDENT_PA_EXEC_H;
 
 THREAD_LOCAL int pa_exec_active_pid=0;
 
@@ -508,8 +508,8 @@ static void read_pipe(File_read_result& result, int file){
 #ifndef DOXYGEN
 struct Append_env_pair_info {
 #ifdef _MSC_VER
-	String::Body& body;
-	Append_env_pair_info(String::Body& abody): body(abody) {}
+	wchar_t **env_ref;
+	size_t length; // of all the pairs with their zeros
 #else
 	char **env_ref;
 #endif
@@ -518,13 +518,14 @@ struct Append_env_pair_info {
 
 static void append_env_pair(HashStringString::key_type key, HashStringString::value_type value,
 		Append_env_pair_info *info) {
-#ifdef _MSC_VER
-	info->body << key << "=" << value;
-	info->body.append_know_length("\1", 1); // placeholder for of zero byte
-#else
 	String::Body body;
 	body << key << "=" << value.cstr();
 
+#ifdef _MSC_VER
+	wchar_t *pair=to_wide(body.cstr());
+	info->length+=wcslen(pair)+1;
+	*(info->env_ref++)=pair;
+#else
 	*(info->env_ref++)=body.cstrm();
 #endif
 }
@@ -547,16 +548,20 @@ PA_exec_result pa_exec(bool forced_allow, const String& file_spec, const HashStr
 	wchar_t* cmd=to_wide(buildCommand(script_spec_cstr, argv));
 	wchar_t* env_block=0;
 	if(env) {
-		String::Body body;
-		Append_env_pair_info info(body);
-		env->for_each<Append_env_pair_info*>(append_env_pair, &info);
+		wchar_t **pairs=new(PointerGC) wchar_t *[env->count()+1/*0*/];
+		Append_env_pair_info info={pairs, 0};
+		env->for_each(append_env_pair, &info);
+		*info.env_ref=0;
+
 		// unicode environment block: zero terminated "name=value" pairs and the terminating zero
-		const wchar_t* pairs=to_wide(info.body.cstr()); // the pairs end with \1, it stays \1 in UTF-16
-		size_t length=wcslen(pairs);
-		env_block=(wchar_t*)pa_malloc_atomic((length+2)*sizeof(wchar_t));
-		for(size_t i=0; i<length; i++)
-			env_block[i]= pairs[i]==L'\1' ? 0 : pairs[i];
-		env_block[length]=env_block[length+1]=0; // the block ends with two zeros, even if empty
+		env_block=(wchar_t*)pa_malloc_atomic((info.length+2)*sizeof(wchar_t));
+		wchar_t *dest=env_block;
+		for(wchar_t **pair=pairs; *pair; pair++){
+			size_t pair_length=wcslen(*pair)+1; // with its zero
+			memcpy(dest, *pair, pair_length*sizeof(wchar_t));
+			dest+=pair_length;
+		}
+		dest[0]=dest[1]=0; // the terminating zero, an empty block needs two
 	}
 	if(DWORD error=CreateHiddenConsoleProcess(cmd, script_spec_cstr, env_block, &pi, &hInWrite, &hOutRead, &hErrRead)) {
 		char szErrorDesc[MAX_STRING];
