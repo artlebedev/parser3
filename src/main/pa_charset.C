@@ -12,7 +12,7 @@
 // we are using some pcre_internal.h stuff as well
 #include "../lib/pcre/pa_pcre_internal.h"
 
-volatile const char * IDENT_PA_CHARSET_C="$Id: pa_charset.C,v 1.122 2026/11/28 22:13:43 moko Exp $" IDENT_PA_CHARSET_H;
+volatile const char * IDENT_PA_CHARSET_C="$Id: pa_charset.C,v 1.123 2026/12/10 21:18:57 moko Exp $" IDENT_PA_CHARSET_H;
 
 #ifdef XML
 #include "libxml/xmlmemory.h"
@@ -989,11 +989,12 @@ const String::C Charset::transcodeToCharset(const String::C src, const Charset& 
 
 		XMLByte* output=dest_body;
 		const XMLByte* input=(XMLByte *)src.str;
-		while(XMLCh c=*input++) {
+		for(const XMLByte* input_end=input+src.length; input<input_end; ) { // by length: src may be not terminated or contain zeros
+			XMLCh c=*input++;
 			XMLCh curVal = tables.fromTable[c];
 			*output++=curVal?
 				xlatOneTo(curVal, dest_charset.tables, '?') // OK
-				:'?'; // use the replacement character
+				:c ? '?' : 0; // use the replacement character, zero is kept
 		}
 
 		dest_body[dest_length]=0; // terminator

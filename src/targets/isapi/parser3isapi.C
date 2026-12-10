@@ -5,7 +5,7 @@
 	Authors: Konstantin Morshnev <moko@design.ru>, Alexandr Petrosian <paf@design.ru>
 */
 
-volatile const char * IDENT_PARSER3ISAPI_C="$Id: parser3isapi.C,v 1.144 2026/10/27 23:05:00 moko Exp $";
+volatile const char * IDENT_PARSER3ISAPI_C="$Id: parser3isapi.C,v 1.145 2026/12/10 21:18:57 moko Exp $";
 
 #ifndef _MSC_VER
 #	error compile ISAPI module with MSVC [no urge for now to make it autoconf-ed (PAF)]
@@ -156,7 +156,7 @@ const char* const *SAPI::Env::get(SAPI_Info& info) {
 	char* all_http_vars=SAPI::Env::get(info, "ALL_HTTP");
 	const int http_var_count=grep_char(all_http_vars, '\n')+1/*\n for theoretical(never saw) this \0*/;
 
-	const char* *result=new(PointerFreeGC) const char*[IIS51var_count+http_var_count+1/*0*/];
+	const char* *result=new(PointerGC) const char*[IIS51var_count+http_var_count+1/*0*/];
 	const char* *cur=result;
 
 	// IIS5.1 vars

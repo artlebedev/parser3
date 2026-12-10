@@ -17,7 +17,7 @@
 #include <direct.h>
 #endif
 
-volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.18 2026/11/27 23:56:54 moko Exp $" IDENT_PA_FILE_H;
+volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.19 2026/12/10 21:18:57 moko Exp $" IDENT_PA_FILE_H;
 
 // a tainted path scheme (file://, http:// or parser://) would be accepted
 //#define IGNORE_FILE_PREFIX_LANGUAGES
@@ -207,6 +207,8 @@ static void file_read_action(struct stat& finfo, int f, const String& file_spec,
 		ssize_t result = read(f, *info.data, to_read_size);
 		if(result<0)
 			throw Exception("file.read", &file_spec, "read failed: %s (%d)", strerror(errno), errno);
+		if(!info.buf)
+			(*info.data)[result]=0; // for text, as for an empty file below
 		*info.data_size = result;
 	} else { // empty file
 		// for both, text and binary: for text we need that terminator, for binary we need nonzero pointer to be able to save such files

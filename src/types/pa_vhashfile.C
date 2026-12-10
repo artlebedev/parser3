@@ -13,7 +13,7 @@
 #include "pa_vhashfile.h"
 #include "pa_vdate.h"
 
-volatile const char * IDENT_PA_VHASHFILE_C="$Id: pa_vhashfile.C,v 1.80 2026/10/09 20:14:28 moko Exp $" IDENT_PA_VHASHFILE_H;
+volatile const char * IDENT_PA_VHASHFILE_C="$Id: pa_vhashfile.C,v 1.81 2026/12/10 21:18:57 moko Exp $" IDENT_PA_VHASHFILE_H;
 
 // consts
 
@@ -110,6 +110,7 @@ pa_sdbm_datum_t VHashfile::serialize_value(const String& string, time_t time_to_
 	Hashfile_value_serialized_prolog& prolog=*reinterpret_cast<Hashfile_value_serialized_prolog*>(result.dptr);
 	char *output_cstr=result.dptr+sizeof(Hashfile_value_serialized_prolog);
 
+	memset(&prolog, 0, sizeof(prolog)); // the struct padding
 	prolog.version=HASHFILE_VALUE_SERIALIZED_VERSION;
 	prolog.time_to_die=time_to_die;
 	if(length) // reported errors on storing empty values to hashfiles, but without details. maybe here [win32, intel:solaris, freebsd were OK...]

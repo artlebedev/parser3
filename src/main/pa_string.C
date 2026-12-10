@@ -12,7 +12,7 @@
 #include "pa_charset.h"
 #include "pa_vregex.h"
 
-volatile const char * IDENT_PA_STRING_C="$Id: pa_string.C,v 1.291 2026/11/29 13:17:21 moko Exp $" IDENT_PA_STRING_H;
+volatile const char * IDENT_PA_STRING_C="$Id: pa_string.C,v 1.292 2026/12/10 21:18:57 moko Exp $" IDENT_PA_STRING_H;
 
 const String String::Empty;
 
@@ -803,7 +803,8 @@ String::Cm String::serialize(size_t prolog_length) const {
 
 	String::Cm result(new(PointerFreeGC) char[buf_length], buf_length);
 
-	// 1: prolog
+	// 1: prolog, filled by the caller, zeroed for the struct padding
+	memset(result.str, 0, prolog_length);
 	char *cur=result.str+prolog_length;
 	// 2: chars.count [WARNING: not cast, addresses must be %4=0 on sparc]
 	memcpy(cur, &body_length, sizeof(body_length));  cur+=sizeof(body_length);

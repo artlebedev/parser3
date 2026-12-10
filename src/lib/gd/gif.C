@@ -17,7 +17,7 @@
 #include "gif.h"
 #include "mtables.h"
 
-volatile const char * IDENT_GIF_C="$Id: gif.C,v 1.14 2026/04/25 13:38:46 moko Exp $" IDENT_GIF_H;
+volatile const char * IDENT_GIF_C="$Id: gif.C,v 1.15 2026/12/10 21:18:57 moko Exp $" IDENT_GIF_H;
 
 //static void BrushApply(int x, int y);
 //static void TileApply(int x, int y);
@@ -31,8 +31,10 @@ void gdImage::Create(int asx, int asy) {
 	polyInts = 0;
 	polyAllocated = 0;
 	lineWidth = 1;
-	for (i=0; (i<asx); i++)
+	for (i=0; (i<asx); i++) {
 		pixels[i] = (unsigned char *) pa_malloc_atomic(asy);
+		memset(pixels[i], 0, asy); // not zeroed, but a truncated GIF leaves the pixels unread
+	}
 	colorsTotal = 0;
 	transparent = (-1);
 	interlace = 0;

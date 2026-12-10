@@ -13,7 +13,7 @@
 #include "pa_exception.h"
 #include "pa_common.h"
 
-volatile const char * IDENT_PA_EXEC_C="$Id: pa_exec.C,v 1.116 2026/12/10 20:55:26 moko Exp $" IDENT_PA_EXEC_H;
+volatile const char * IDENT_PA_EXEC_C="$Id: pa_exec.C,v 1.117 2026/12/10 21:18:57 moko Exp $" IDENT_PA_EXEC_H;
 
 THREAD_LOCAL int pa_exec_active_pid=0;
 
@@ -616,7 +616,7 @@ PA_exec_result pa_exec(bool forced_allow, const String& file_spec, const HashStr
 
 	char **env_cstrs;
 	if(env) {
-		env_cstrs=new(PointerFreeGC) char *[env->count()+1/*0*/];
+		env_cstrs=new(PointerGC) char *[env->count()+1/*0*/];
 		Append_env_pair_info info={env_cstrs}; 
 		env->for_each(append_env_pair, &info);
 		*info.env_ref=0;
