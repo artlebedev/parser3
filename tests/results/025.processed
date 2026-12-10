@@ -1,9 +1,10 @@
 Content-Type: text/html
-Content-Length: 57
+Content-Length: 77
 
 was:<br>
 count=2<br>
 b='2'<br>
 now:<br>
 count=1<br>
-b='' 
+b='' several:<br>
+b=2,d=4
