@@ -22,7 +22,7 @@
 #include "pa_vregex.h"
 #include "pa_charsets.h"
 
-volatile const char * IDENT_STRING_C="$Id: string.C,v 1.271 2026/12/10 21:58:32 moko Exp $";
+volatile const char * IDENT_STRING_C="$Id: string.C,v 1.272 2026/12/10 22:16:17 moko Exp $";
 
 // class
 
@@ -412,18 +412,16 @@ static void _match(Request& r, MethodParams& params) {
 	Value& regexp=params.as_no_junction(0, "regexp must not be code");
 	VRegex* vregex=dynamic_cast<VRegex*>(&regexp);
 
-	// regex-object has its own options, thus ^string.match[$regex]{replacement} and ^string.match[$regex][replacement] are allowed
-	size_t replacement_index=2;
-	if(vregex && params_count>1 && (params[1].get_junction() || params[1].is_defined())) {
-		if(params_count>3) // ^string.match[$regex;options;replacement;default]
-			throw Exception(PARSER_RUNTIME, 0, "you cannot specify regex-object and options together");
-		replacement_index=1;
-	}
+	// regex-object has its own options, thus ^string.match[$regex]{replacement} and ^string.match[$regex]{replacement}{default} are allowed
+	size_t replacement_index=(vregex && params_count>1 && params_count<=3 && params[1].get_junction()) ? 1 : 2;
 
 	Value* options=(params_count>1 && replacement_index==2) ? &params.as_no_junction(1, OPTIONS_MUST_NOT_BE_CODE) : 0;
 	VRegexCleaner vrcleaner;
 
-	if(!vregex){
+	if(vregex){
+		if(options && options->is_defined())
+			throw Exception(PARSER_RUNTIME, 0, "you cannot specify regex-object and options together");
+	} else {
 		vregex=new VRegex(r.charsets.source(), &regexp.as_string(), (options) ? (&options->as_string()) : 0);
 		vregex->study();
 		vrcleaner.vregex=vregex;
