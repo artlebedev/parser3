@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 580
+Content-Length: 664
 
 file::exec non-ASCII arguments and environment (Windows passes them in UTF-16):
 1. ="args" "тест" "при вет" "café" =
@@ -14,3 +14,6 @@ A byte which is not UTF-8 becomes ?, the other arguments and variables are kept:
 4-byte UTF-8 [a surrogate pair in UTF-16]:
 8. ="args" "a😀b" =
 9. =😀=
+\1 in a value is kept, it does not add a variable:
+10. =aHTTP_INJECTED=yes=
+11. ==

@@ -20,3 +20,9 @@ A byte which is not UTF-8 becomes ?, the other arguments and variables are kept:
    =$f.text=
 9. $f[^file::exec[cat^os[-windows].sh; $.HTTP_OK[😀] ;env;HTTP_OK]]
    =$f.text=
+
+\1 in a value is kept, it does not add a variable:
+10. $f[^file::exec[cat^os[-windows].sh; $.HTTP_OK[a^#01HTTP_INJECTED=yes] ;env;HTTP_OK]]
+   =$f.text=
+11. $f[^file::exec[cat^os[-windows].sh; $.HTTP_OK[a^#01HTTP_INJECTED=yes] ;env;HTTP_INJECTED]]
+   =$f.text=
