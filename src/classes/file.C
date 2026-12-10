@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.310 2026/11/27 21:35:11 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.311 2026/12/10 20:20:59 moko Exp $";
 
 // defines
 
@@ -606,8 +606,11 @@ static void _exec_cgi(Request& r, MethodParams& params, bool cgi) {
 
 	// transcode if necessary
 	if(charset) {
+#ifndef _MSC_VER
+		// Windows gets env and argv in UTF-16, converted from the source charset
 		Charset::transcode(env, r.charsets.source(), *charset);
 		Charset::transcode(argv, r.charsets.source(), *charset);
+#endif
 		if(in_is_text_mode)
 			in=Charset::transcode(in, r.charsets.source(), *charset);
 	}

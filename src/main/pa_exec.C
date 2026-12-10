@@ -13,18 +13,32 @@
 #include "pa_exception.h"
 #include "pa_common.h"
 
-volatile const char * IDENT_PA_EXEC_C="$Id: pa_exec.C,v 1.113 2026/12/10 19:38:41 moko Exp $" IDENT_PA_EXEC_H;
+volatile const char * IDENT_PA_EXEC_C="$Id: pa_exec.C,v 1.114 2026/12/10 20:20:59 moko Exp $" IDENT_PA_EXEC_H;
 
 THREAD_LOCAL int pa_exec_active_pid=0;
 
 #ifdef _MSC_VER
 
 #include <windows.h>
+#include "pa_request.h"
+#include "pa_convert_utf.h"
+
+const UTF16* pa_utf16_encode(const char* in, Charset& source_charset);
+
+// a new string converted from the source charset, but if not convertible, from the ANSI code page as CreateProcessA did
+static wchar_t* to_wide(const char* str) {
+	if(const UTF16* result=pa_utf16_encode(str, pa_thread_request().charsets.source()))
+		return (wchar_t*)result;
+	int size=MultiByteToWideChar(CP_ACP, 0, str, -1, NULL, 0);
+	wchar_t* result=(wchar_t*)pa_malloc_atomic(size*sizeof(wchar_t));
+	MultiByteToWideChar(CP_ACP, 0, str, -1, result, size);
+	return result;
+}
 
 /// this func from http://www.ccas.ru/~posp/popov/spawn.htm
-static DWORD CreateHiddenConsoleProcess(LPCTSTR szCmdLine,
+static DWORD CreateHiddenConsoleProcess(wchar_t *szCmdLine,
 					LPCTSTR szScriptFileSpec,
-					char *szEnv,
+					wchar_t *szEnv,
 					PROCESS_INFORMATION* ppi, 
 					LPHANDLE phInWrite,
 					LPHANDLE phOutRead,
@@ -32,7 +46,7 @@ static DWORD CreateHiddenConsoleProcess(LPCTSTR szCmdLine,
 {
 	DWORD result=0;
 	BOOL fCreated;
-	STARTUPINFO si;
+	STARTUPINFOW si;
 	SECURITY_ATTRIBUTES sa={0};
 	HANDLE hInRead;
 	HANDLE hOutWrite;
@@ -85,14 +99,14 @@ static DWORD CreateHiddenConsoleProcess(LPCTSTR szCmdLine,
 	rsplit(dir,"/\\"); // trim filename
 	
 	// Create a child process (suspended)
-	fCreated=CreateProcess(NULL,
-		(LPTSTR)szCmdLine,
+	fCreated=CreateProcessW(NULL,
+		szCmdLine,
 		NULL,
 		NULL,
 		TRUE,
-		CREATE_NO_WINDOW,
+		CREATE_NO_WINDOW | CREATE_UNICODE_ENVIRONMENT,
 		szEnv,
-		dir,
+		to_wide(dir),
 		&si,
 		ppi);
 	if(!fCreated)
@@ -531,19 +545,23 @@ PA_exec_result pa_exec(bool forced_allow, const String& file_spec, const HashStr
 
 	PROCESS_INFORMATION pi;	
 	HANDLE hInWrite, hOutRead, hErrRead;
+
+	// file name, argv and env are in the source charset [not transcoded to $.charset under Windows]
 	const char* script_spec_cstr=file_spec.taint_cstr(String::L_FILE_SPEC);
-	const char* cmd=buildCommand(script_spec_cstr, argv);
-	char* env_cstr=0;
+	wchar_t* cmd=to_wide(buildCommand(script_spec_cstr, argv));
+	wchar_t* env_block=0;
 	if(env) {
 		String::Body body;
 		Append_env_pair_info info(body);
 		env->for_each<Append_env_pair_info*>(append_env_pair, &info);
-		env_cstr=info.body.cstrm();
-		for(char* replacer=env_cstr; *replacer; replacer++)
-			if(*replacer=='\1')
-				*replacer=0;
+		// unicode environment block: zero terminated "name=value" pairs and the terminating zero
+		const wchar_t* pairs=to_wide(info.body.cstr()); // the pairs end with \1, it stays \1 in UTF-16
+		size_t length=wcslen(pairs);
+		env_block=(wchar_t*)pa_malloc_atomic((length+2)*sizeof(wchar_t)); // zeroed, thus the block ends with two zeros, even if empty
+		for(size_t i=0; i<length; i++)
+			env_block[i]= pairs[i]==L'\1' ? 0 : pairs[i];
 	}
-	if(DWORD error=CreateHiddenConsoleProcess(cmd, script_spec_cstr, env_cstr, &pi, &hInWrite, &hOutRead, &hErrRead)) {
+	if(DWORD error=CreateHiddenConsoleProcess(cmd, script_spec_cstr, env_block, &pi, &hInWrite, &hOutRead, &hErrRead)) {
 		char szErrorDesc[MAX_STRING];
 		const char* param="the file you tried to run";
 		size_t error_size=FormatMessage(
