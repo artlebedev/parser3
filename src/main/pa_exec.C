@@ -13,7 +13,7 @@
 #include "pa_exception.h"
 #include "pa_common.h"
 
-volatile const char * IDENT_PA_EXEC_C="$Id: pa_exec.C,v 1.109 2026/12/10 18:08:13 moko Exp $" IDENT_PA_EXEC_H;
+volatile const char * IDENT_PA_EXEC_C="$Id: pa_exec.C,v 1.110 2026/12/10 18:26:42 moko Exp $" IDENT_PA_EXEC_H;
 
 THREAD_LOCAL int pa_exec_active_pid=0;
 
@@ -181,6 +181,17 @@ static bool arg_quoted(const char *arg) {
 	return length>=2 && arg[0]=='"' && arg[length-1]=='"' && !memchr(arg+1, '"', length-2);
 }
 
+// an option without chars for cmd.exe to interpret and with paired quotes
+static bool arg_safe_option(const char *arg) {
+	if(arg[0]!='-' || strpbrk(arg, "&|<>^()%!"))
+		return false;
+	bool quoted=false;
+	for(const char *p=arg; *p; p++)
+		if(*p=='"')
+			quoted=!quoted;
+	return !quoted;
+}
+
 // cmd.exe expands %var% in .bat and .cmd arguments even in quotes, thus '%' becomes "%%cd:~,%",
 // where "%cd:~,%" is expanded to nothing [an empty substring of the current directory] and %var% is never formed
 static const char* bat_escape(const char *arg) {
@@ -207,10 +218,10 @@ static const char* arg_quote(const char *arg) {
 	if (arg_safe(arg))
 		return arg; // cmd.exe takes everything after /c verbatim, thus quoted "/c" leaves a stray quote
 
+	if (arg_safe_option(arg))
+		return arg; // safe options are not quoted as before bug #1239 fixed
 	if (arg_quoted(arg))
-		return arg; // quoted by the user, as was required before bug #1239 fixed, but without quotes inside
-	if (arg[0] == '-' && !strpbrk(arg, "&|<>^()%!"))
-		return arg; // options are not quoted as before bug #1239 fixed
+		arg = pa_strdup(arg + 1, strlen(arg) - 2); // quoted by the user, as was required before bug #1239 fixed, but without quotes inside, is quoted again to double a trailing backslash
 
 	// " is doubled, as cmd.exe does not know \" and thus never leaves the quoted string;
 	// backslashes before " and before the closing quote are doubled, as CRT treats \" as an escaped quote
