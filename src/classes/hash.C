@@ -18,7 +18,7 @@
 #include "pa_vbool.h"
 #include "pa_vmethod_frame.h"
 
-volatile const char * IDENT_HASH_C="$Id: hash.C,v 1.175 2026/11/28 22:13:43 moko Exp $";
+volatile const char * IDENT_HASH_C="$Id: hash.C,v 1.176 2026/12/10 22:03:35 moko Exp $";
 
 // class
 
@@ -396,7 +396,8 @@ static void _count(Request& r, MethodParams&) {
 
 static void _delete(Request& r, MethodParams& params) {
 	if(params.count()>0)
-		GET_SELF(r, VHashBase).hash().remove(params.as_string(0, "key must be string"));
+		for(size_t i=0; i<params.count(); i++)
+			GET_SELF(r, VHashBase).hash().remove(params.as_string(i, "key must be string"));
 	else
 		GET_SELF(r, VHashBase).hash().clear();
 }
@@ -844,7 +845,7 @@ MHash::MHash(): Methoded("hash")
 	add_native_method("intersects", Method::CT_DYNAMIC, _intersects, 1, 1);
 
 	// ^a.delete[key]
-	add_native_method("delete", Method::CT_DYNAMIC, _delete, 0, 1);
+	add_native_method("delete", Method::CT_DYNAMIC, _delete, 0, 10000);
 
 	// ^a.contains[key]
 	add_native_method("contains", Method::CT_DYNAMIC, _contains, 1, 1);
