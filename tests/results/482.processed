@@ -1,0 +1,9 @@
+Content-Type: text/html
+Content-Length: 363
+
+file::exec non-ASCII arguments and environment (Windows passes them in UTF-16):
+1. ="args" "тест" "при вет" "café" =
+2. =значение=
+$.charset is for input and output only, Windows passes arguments and environment in UTF-16 as they are [é is not in windows-1251, binary: cygwin output is UTF-8]:
+3. ="args" "café тест" =
+4. =café тест=

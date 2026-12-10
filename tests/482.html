@@ -1,0 +1,11 @@
+@main[]
+file::exec non-ASCII arguments and environment (Windows passes them in UTF-16):
+
+1. $f[^file::exec[cat^os[-windows].sh; ;args;тест;при вет;café]]
+   =$f.text=
+2. $f[^file::exec[cat^os[-windows].sh; $.HTTP_OK[значение] ;env;HTTP_OK]]
+   =$f.text=
+
+^$.charset is for input and output only, Windows passes arguments and environment in UTF-16 as they are [é is not in windows-1251, binary: cygwin output is UTF-8]:
+3. ^os{$f[^file::exec[binary;cat-windows.sh; $.charset[windows-1251] ;args;café тест]]=$f.text=}{="args" "café тест" =}
+4. ^os{$f[^file::exec[binary;cat-windows.sh; $.charset[windows-1251] $.HTTP_OK[café тест] ;env;HTTP_OK]]=$f.text=}{=café тест=}
