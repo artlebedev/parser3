@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 372
+Content-Length: 365
 
 Exception type: parser.runtime,
 Source: create,
@@ -25,5 +25,5 @@ study size: !=0<br />
 $r.pattern: ^[a-z\d_]+$<br />
 $r.options: gI<br />
 <br />
-s!l!ct s?l?ct none
+s!l!ct none
 <br />
