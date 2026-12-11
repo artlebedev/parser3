@@ -18,7 +18,7 @@
 #include "pa_vbool.h"
 #include "pa_vmethod_frame.h"
 
-volatile const char * IDENT_HASH_C="$Id: hash.C,v 1.176 2026/12/10 22:03:35 moko Exp $";
+volatile const char * IDENT_HASH_C="$Id: hash.C,v 1.177 2026/12/11 15:37:06 moko Exp $";
 
 // class
 
@@ -844,7 +844,7 @@ MHash::MHash(): Methoded("hash")
 	// ^a.intersects[b] = bool
 	add_native_method("intersects", Method::CT_DYNAMIC, _intersects, 1, 1);
 
-	// ^a.delete[key]
+	// ^a.delete[key[;key...]]
 	add_native_method("delete", Method::CT_DYNAMIC, _delete, 0, 10000);
 
 	// ^a.contains[key]

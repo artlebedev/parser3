@@ -12,7 +12,7 @@
 #include "pa_vhashfile.h"
 #include "pa_vhash.h"
 
-volatile const char * IDENT_HASHFILE_C="$Id: hashfile.C,v 1.70 2026/10/09 20:14:28 moko Exp $";
+volatile const char * IDENT_HASHFILE_C="$Id: hashfile.C,v 1.71 2026/12/11 15:37:06 moko Exp $";
 
 // class
 
@@ -69,10 +69,9 @@ static void _delete(Request& r, MethodParams& params) {
 		self.delete_files();
 		return;
 	}
-	// key
-	const String &key=params.as_string(0, "key must be string");
-	// remove
-	self.remove(key);
+	// keys
+	for(size_t i=0; i<params.count(); i++)
+		self.remove(params.as_string(i, "key must be string"));
 }
 
 static void _clear(Request& r, MethodParams&) {
@@ -162,8 +161,8 @@ MHashfile::MHashfile(): Methoded("hashfile") {
 	add_native_method("open", Method::CT_DYNAMIC, _open, 1, 1);
 	// ^hashfile.hash[]
 	add_native_method("hash", Method::CT_DYNAMIC, _hash, 0, 0);
-	// ^hashfile.delete[key]
-	add_native_method("delete", Method::CT_DYNAMIC, _delete, 0, 1);
+	// ^hashfile.delete[key[;key...]]
+	add_native_method("delete", Method::CT_DYNAMIC, _delete, 0, 10000);
 	// ^hashfile.clear[] -- for backward compatibility. use .delete[] instead.
 	add_native_method("clear", Method::CT_DYNAMIC, _clear, 0, 0);
 	// ^hashfile.release[]
