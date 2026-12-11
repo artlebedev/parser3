@@ -21,7 +21,7 @@
 #include "pa_uue.h"
 #include "pa_threads.h"
 
-volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.153 2026/12/10 15:36:25 moko Exp $" IDENT_PA_VMAIL_H;
+volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.154 2026/12/11 23:34:57 moko Exp $" IDENT_PA_VMAIL_H;
 
 #ifdef WITH_MAILRECEIVE
 extern "C" {
@@ -316,7 +316,7 @@ static void MimePart2body(GMimeObject *parent, GMimeObject *part, gpointer data)
 						add_filter(gstream, g_mime_filter_charset_new(charset->get_string()->cstr(), source_charset->NAME_CSTR()));
 					
 					char *content=readStream(gstream, length);
-					putReceived(partHash, VALUE_NAME,new VString(*new String(content)));
+					putReceived(partHash, VALUE_NAME, new VString(content)); // tainted, as headers
 				}
 			}
 		}
