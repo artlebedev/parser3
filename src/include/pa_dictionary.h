@@ -8,7 +8,7 @@
 #ifndef PA_DICTIONARY_H
 #define PA_DICTIONARY_H
 
-#define IDENT_PA_DICTIONARY_H "$Id: pa_dictionary.h,v 1.26 2026/04/25 13:38:46 moko Exp $"
+#define IDENT_PA_DICTIONARY_H "$Id: pa_dictionary.h,v 1.27 2026/12/11 15:50:25 moko Exp $"
 
 #include "pa_table.h"
 
@@ -40,7 +40,7 @@ private:
 	Array<Subst> substs;
 
 private:
-	void append_subst(const String* from, const String* to, const char* exception=0);
+	void append_subst(const String* from, const String* to);
 
 	int starting_line_of[0x100]; int constructor_line;
 

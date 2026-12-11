@@ -8,7 +8,7 @@
 #include "pa_dictionary.h"
 #include "pa_exception.h"
 
-volatile const char * IDENT_PA_DICTIONARY_C="$Id: pa_dictionary.C,v 1.33 2026/04/25 13:38:46 moko Exp $" IDENT_PA_DICTIONARY_H;
+volatile const char * IDENT_PA_DICTIONARY_C="$Id: pa_dictionary.C,v 1.34 2026/12/11 15:50:25 moko Exp $" IDENT_PA_DICTIONARY_H;
 
 Dictionary::Dictionary(Table& atable): substs(atable.count()) {
 	// clear starting_lines
@@ -21,8 +21,7 @@ Dictionary::Dictionary(Table& atable): substs(atable.count()) {
 
 		append_subst(
 			row->get(0),
-			(row->count()>1) ? row->get(1) : 0,
-			"dictionary table 'from' column elements must not be empty"
+			(row->count()>1) ? row->get(1) : 0
 		);
 	}
 }
@@ -32,15 +31,16 @@ Dictionary::Dictionary(const String& from, const String& to): substs(1) {
 	memset(starting_line_of, 0, sizeof(starting_line_of));
 	constructor_line=1;
 
-	append_subst(&from, &to);
+	if(!from.is_empty()) // empty 'from' replaces nothing
+		append_subst(&from, &to);
 }
 
 
-void Dictionary::append_subst(const String* from, const String* to, const char* exception_cstr) {
+void Dictionary::append_subst(const String* from, const String* to) {
 	if(from->is_empty())
 		throw Exception(PARSER_RUNTIME,
 			0,
-			exception_cstr ? exception_cstr : "'from' must not be empty");
+			"dictionary table 'from' column elements must not be empty");
 
 	// record simplier 'from' for quick comparisons in 'starts' extremely-tight-callback
 	substs+=Dictionary::Subst(from->cstr(), (to && !to->is_empty()) ? to : 0);
