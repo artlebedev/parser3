@@ -473,7 +473,7 @@ hashfile
         put value until expires
         expires can be a date, or number of days (0days=forever)
     $hashfile.key retrieve
-    ^hashfile.delete[key] delete key
+    ^hashfile.delete[key[;key...]] delete keys
     ^hashfile.delete[] delete files containing data
     ^hashfile.hash[]
         convert to a regular hash
@@ -520,8 +520,8 @@ array
         returns a new array of the last n elements
     ^array.mid(m;n)
         returns a new array containing n initialized elements starting from position m
-    ^array.delete(index)
-        deletes an array element, leaving an empty spot
+    ^array.delete(index[;index...])
+        deletes array elements, leaving empty spots
     ^array.remove(index)
         deletes an element and shifts subsequent elements to fill the gap
     ^array.push[value]
@@ -1522,4 +1522,4 @@ system error types:
 if the method description explicitly contains the local variable result (there is also an implicit variable),
     then the code for outputting whitespace literals does not get into the final bytecode
 
-$Id: operators.txt,v 1.281 2026/12/10 22:20:55 moko Exp $
+$Id: operators.txt,v 1.282 2026/12/11 15:37:41 moko Exp $
