@@ -15,7 +15,7 @@
 #include "pa_vbool.h"
 #include "pa_os.h"
 
-volatile const char * IDENT_AMQP_C="$Id: amqp.C,v 1.31 2026/10/16 18:59:50 moko Exp $" IDENT_PA_VAMQP_H;
+volatile const char * IDENT_AMQP_C="$Id: amqp.C,v 1.32 2026/12/11 13:26:21 moko Exp $" IDENT_PA_VAMQP_H;
 
 class MAmqp: public Methoded {
 public: // VStateless_class
@@ -304,6 +304,19 @@ static amqp_table_t amqp_build_arguments_table(Request& r, HashStringValue* argu
 // reverse of amqp_build_arguments_table - decodes a broker-provided field table (e.g. message headers) back into a hash.
 static VHash* amqp_table_to_hash(amqp_table_t& table);
 
+// beyond the precise int range is string
+static Value* amqp_int64(int64_t value) {
+	if(value>=PA_WINT_MIN && value<=PA_WINT_MAX)
+		return new VInt(value);
+	return new VString(*new String(pa_itoa(value)));
+}
+
+static Value* amqp_uint64(uint64_t value) {
+	if(value<=(uint64_t)PA_WINT_MAX)
+		return new VInt((pa_wint)value);
+	return new VString(*new String(pa_uitoa(value)));
+}
+
 static Value* amqp_field_to_value(amqp_field_value_t& f) {
 	switch(f.kind){
 		case AMQP_FIELD_KIND_UTF8:
@@ -317,9 +330,9 @@ static Value* amqp_field_to_value(amqp_field_value_t& f) {
 		case AMQP_FIELD_KIND_U16: return new VInt((pa_wint)f.value.u16);
 		case AMQP_FIELD_KIND_I32: return new VInt((pa_wint)f.value.i32);
 		case AMQP_FIELD_KIND_U32: return new VInt((pa_wint)f.value.u32);
-		case AMQP_FIELD_KIND_I64: return new VInt((pa_wint)f.value.i64);
-		case AMQP_FIELD_KIND_U64: return new VInt((pa_wint)f.value.u64);
-		case AMQP_FIELD_KIND_TIMESTAMP: return new VInt((pa_wint)f.value.u64);
+		case AMQP_FIELD_KIND_I64: return amqp_int64(f.value.i64);
+		case AMQP_FIELD_KIND_U64: return amqp_uint64(f.value.u64);
+		case AMQP_FIELD_KIND_TIMESTAMP: return amqp_uint64(f.value.u64);
 		case AMQP_FIELD_KIND_F32: return new VDouble((double)f.value.f32);
 		case AMQP_FIELD_KIND_F64: return new VDouble(f.value.f64);
 		case AMQP_FIELD_KIND_DECIMAL: {
