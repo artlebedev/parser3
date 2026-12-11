@@ -1,5 +1,5 @@
 Content-Type: text/html; charset=UTF-8
-Content-Length: 8307
+Content-Length: 10459
 
 <pre>$str[ab&quot;"cd&amp;&ef] [10]</pre>
 ^str.left[]: error<br />
@@ -290,3 +290,38 @@ $str[о сколько нам открытий чудных...10.11.2005] [42]
 2: '%D0%B9%F0%9F' [2] '%D0%B9%F0%9F' [2] same as mid<br />
 3: '%D0%B9%F0%9F' [2] '%D0%B9%F0%9F' [2] same as mid<br />
 4: '%D0%B9%F0%9F' [2] '%D0%B9%F0%9F' [2] same as mid<br />
+<pre>abcdefghijkl%D0a [13]</pre>
+0: '' [0] '' [0] same as mid<br />
+1: 'a' [1] '%D0a' [1] same as mid<br />
+2: 'ab' [2] 'l%D0a' [2] same as mid<br />
+3: 'abc' [3] 'kl%D0a' [3] same as mid<br />
+4: 'abcd' [4] 'jkl%D0a' [4] same as mid<br />
+5: 'abcde' [5] 'ijkl%D0a' [5] same as mid<br />
+6: 'abcdef' [6] 'hijkl%D0a' [6] same as mid<br />
+7: 'abcdefg' [7] 'ghijkl%D0a' [7] same as mid<br />
+8: 'abcdefgh' [8] 'fghijkl%D0a' [8] same as mid<br />
+9: 'abcdefghi' [9] 'efghijkl%D0a' [9] same as mid<br />
+10: 'abcdefghij' [10] 'defghijkl%D0a' [10] same as mid<br />
+11: 'abcdefghijk' [11] 'cdefghijkl%D0a' [11] same as mid<br />
+12: 'abcdefghijkl' [12] 'bcdefghijkl%D0a' [12] same as mid<br />
+13: 'abcdefghijkl%D0a' [13] 'abcdefghijkl%D0a' [13] same as mid<br />
+14: 'abcdefghijkl%D0a' [13] 'abcdefghijkl%D0a' [13] same as mid<br />
+15: 'abcdefghijkl%D0a' [13] 'abcdefghijkl%D0a' [13] same as mid<br />
+<pre>abcdefghijkl%FC%D0%B9%E2%82%ACa [14]</pre>
+0: '' [0] '' [0] same as mid<br />
+1: 'a' [1] 'a' [1] same as mid<br />
+2: 'ab' [2] '%FC%D0%B9%E2%82%ACa' [2] same as mid<br />
+3: 'abc' [3] 'l%FC%D0%B9%E2%82%ACa' [3] same as mid<br />
+4: 'abcd' [4] 'kl%FC%D0%B9%E2%82%ACa' [4] same as mid<br />
+5: 'abcde' [5] 'jkl%FC%D0%B9%E2%82%ACa' [5] same as mid<br />
+6: 'abcdef' [6] 'ijkl%FC%D0%B9%E2%82%ACa' [6] same as mid<br />
+7: 'abcdefg' [7] 'hijkl%FC%D0%B9%E2%82%ACa' [7] same as mid<br />
+8: 'abcdefgh' [8] 'ghijkl%FC%D0%B9%E2%82%ACa' [8] same as mid<br />
+9: 'abcdefghi' [9] 'fghijkl%FC%D0%B9%E2%82%ACa' [9] same as mid<br />
+10: 'abcdefghij' [10] 'efghijkl%FC%D0%B9%E2%82%ACa' [10] same as mid<br />
+11: 'abcdefghijk' [11] 'defghijkl%FC%D0%B9%E2%82%ACa' [11] same as mid<br />
+12: 'abcdefghijkl' [12] 'cdefghijkl%FC%D0%B9%E2%82%ACa' [12] same as mid<br />
+13: 'abcdefghijkl%FC%D0%B9%E2%82%AC' [13] 'bcdefghijkl%FC%D0%B9%E2%82%ACa' [13] same as mid<br />
+14: 'abcdefghijkl%FC%D0%B9%E2%82%ACa' [14] 'abcdefghijkl%FC%D0%B9%E2%82%ACa' [14] same as mid<br />
+15: 'abcdefghijkl%FC%D0%B9%E2%82%ACa' [14] 'abcdefghijkl%FC%D0%B9%E2%82%ACa' [14] same as mid<br />
+16: 'abcdefghijkl%FC%D0%B9%E2%82%ACa' [14] 'abcdefghijkl%FC%D0%B9%E2%82%ACa' [14] same as mid<br />

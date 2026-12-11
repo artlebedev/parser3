@@ -122,6 +122,9 @@ $str[о сколько нам открытий чудных...10.11.2005]
 ^rem{ *** the last character is cut off by the end of the string: length counts it as a whole *** }
 ^strays[a€^#E2^#80]
 ^strays[й^#F0^#9F]
+^rem{ *** a leading byte takes the following bytes, even not continuation ones, as length counts them *** }
+^strays[abcdefghijkl^#D0a]
+^strays[abcdefghijkl^#FCй€a]
 
 @left[str;num][substr]
 ^try{
