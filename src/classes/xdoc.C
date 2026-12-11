@@ -28,7 +28,7 @@
 #include "xnode.h"
 #include "pa_charsets.h"
 
-volatile const char * IDENT_XDOC_C="$Id: xdoc.C,v 1.208 2026/09/29 02:56:52 moko Exp $";
+volatile const char * IDENT_XDOC_C="$Id: xdoc.C,v 1.209 2026/12/11 18:14:53 moko Exp $";
 
 // defines
 
@@ -402,8 +402,11 @@ static void _load(Request& r, MethodParams& params) {
 	const char* uri_cstr;
 	if(uri->pos("://")==STRING_NOT_FOUND) // disk path
 		uri_cstr=r.full_disk_path(*uri).taint_cstr(String::L_FILE_SPEC);
-	else // xxx:// 
+	else { // xxx://
+		if(uint scheme=path_scheme(*uri))
+			check_path_scheme(scheme, *uri, PA_ALLOW_ALL);
 		uri_cstr=uri->taint_cstr(String::L_AS_IS); // leave as-is for xmlParseFile to handle
+	}
 
 	/// @todo!! add SAFE MODE!!
 	xmlDoc* xmldoc=xmlReadFile(uri_cstr, NULL, XML_PARSE_OPTIONS);
