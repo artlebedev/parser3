@@ -1,7 +1,10 @@
 Content-Type: text/html
-Content-Length: 91
+Content-Length: 263
 
 type=test<br>
 source=this is the cause of error<br>
 lineno=2<br>
 comment=comment value<br>
+source is tainted=&lt;i&gt;clean source&lt;/i&gt;<br>
+comment is tainted=&lt;i&gt;clean comment&lt;/i&gt;<br>
+source in hash is tainted=&lt;i&gt;clean source&lt;/i&gt;<br>

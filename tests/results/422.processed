@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 1196
+Content-Length: 1396
 
 Parser3 with wide int (int53)
 2000000000: 2000000000 2000000000 77359400
@@ -32,3 +32,8 @@ Comment: 9007199254740991 is out of regular int range
 11. double.as_int overflow, no exception : Exception type: date.range,
 Source: year,
 Comment: year '2147483647' is out of range 0..9999
+12. bit operations are clipped, \ -1: 9007199254740991 -9007199254740991 9007199254740991 7
+13. mod -1: 0
+14. ~ -5000000001 5000000000
+15. inc/dec with fractions (the step is truncated): 5 5 4 5
+-5 -5

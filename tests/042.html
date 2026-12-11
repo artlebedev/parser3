@@ -11,3 +11,13 @@
 		comment=$exception.comment<br>
 	}
 }
+
+^try{
+	^throw[test;<i>clean source</i>;<i>clean comment</i>]
+}{
+	$exception.handled(1)
+	source is tainted=$exception.source<br>
+	comment is tainted=$exception.comment<br>
+# foreach builds the exception hash: the fields are created there, not by the field read above
+	^exception.foreach[k;v]{^if($k eq source){source in hash is tainted=$v<br>}}
+}

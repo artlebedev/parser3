@@ -48,5 +48,16 @@ n:$n (clipped 0x^n.format[%x])
 10. wide int.as_int overflow, exception : ^try-catch{ $d.year($math:int_max) }
 11. double.as_int overflow, no exception : ^try-catch{ $d.year($math:int_max+1) }
 
+12. bit operations are clipped, \ -1: ^eval(1 << 53) ^eval(1 << 63) ^eval((1 << 63) \ -1) ^eval(-7 \ -1)
+
+13. $m(1 << 63)
+   mod -1: ^m.mod(-1) $m
+
+14. ~ ^eval(~5000000000)[%d] ^eval(~-5000000001)[%d]
+
+15. $k(5) $k(^k.int[])
+   inc/dec with fractions (the step is truncated): ^k.dec(0.5)$k ^k.inc(-0.5)$k ^k.dec(1.9)$k ^k.inc(1.9)$k
+   $k(-5) $k(^k.int[]) ^k.inc(0.5)$k ^k.dec(-0.5)$k
+
 @show[n]
 ${n}: ^n.format[%d] ^n.format[%u] ^n.format[%x]
