@@ -8,7 +8,7 @@
 #ifndef PA_VINT_H
 #define PA_VINT_H
 
-#define IDENT_PA_VINT_H "$Id: pa_vint.h,v 1.66 2026/04/25 13:38:46 moko Exp $"
+#define IDENT_PA_VINT_H "$Id: pa_vint.h,v 1.67 2026/12/11 12:53:42 moko Exp $"
 
 // include
 
@@ -51,7 +51,8 @@ public: // Value
 
 public: // usage
 
-	VInt(pa_wint ainteger): finteger(ainteger) {}
+	// clipped as in clip2wint: bit operations results beyond int53 too (the minimal int64 would trap in x \ -1)
+	VInt(pa_wint ainteger): finteger(ainteger < PA_WINT_MIN ? PA_WINT_MIN : (ainteger > PA_WINT_MAX ? PA_WINT_MAX : ainteger)) {}
 
 	pa_wint get_int() { return finteger; }
 	void set_int(pa_wint ainteger) { finteger=ainteger; }
