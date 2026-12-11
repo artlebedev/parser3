@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 311
+Content-Length: 305
 
 'ccc- bbb&amp;'
 <hr />
@@ -15,7 +15,7 @@ Content-Length: 311
 <hr />
 ''
 <hr />
-Exception: 'from' must not be empty
+'шило&amp; рыло&amp;'
 <hr />
 Exception: dictionary table 'from' column elements must not be empty
 <hr />
