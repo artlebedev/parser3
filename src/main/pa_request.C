@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.477 2026/12/11 15:30:40 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.478 2026/12/11 23:22:27 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -297,7 +297,7 @@ static void load_charset(HashStringValue::key_type akey, HashStringValue::value_
 #define CONF_OPTION(config, name, code, exception_name)		\
 	if(config)						\
 		if(Value* option=config->get_element(name)) {	\
-			if(option->is_evaluated_expr()) {	\
+			if(option->is_evaluated_expr() || (option->is_string() && !option->get_string()->is_empty())) {	\
 				code;				\
 			} else					\
 				throw Exception(PARSER_RUNTIME, 0, "$MAIN:" exception_name, name.cstr()); \

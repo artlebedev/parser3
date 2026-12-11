@@ -8,7 +8,7 @@
 #ifndef CLASSES_H
 #define CLASSES_H
 
-#define IDENT_CLASSES_H "$Id: classes.h,v 1.49 2026/05/28 14:33:49 moko Exp $"
+#define IDENT_CLASSES_H "$Id: classes.h,v 1.50 2026/12/11 23:22:26 moko Exp $"
 
 // include
 
@@ -54,8 +54,6 @@ public:
 public: // Methoded for_each-es
 	/// @see Methoded::configure_admin
 	void configure_admin(Request& r);
-	/// @see Methoded::configure_user
-	void configure_user(Request& r);
 	/// @see Methoded::register_directly_used
 	void register_directly_used(Request& r);
 };
