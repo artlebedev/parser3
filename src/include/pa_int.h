@@ -8,7 +8,7 @@
 #ifndef PA_INT_H
 #define PA_INT_H
 
-#define IDENT_PA_INT_H "$Id: pa_int.h,v 1.7 2026/09/15 20:48:14 moko Exp $"
+#define IDENT_PA_INT_H "$Id: pa_int.h,v 1.8 2026/12/11 18:28:31 moko Exp $"
 
 // includes
 
@@ -51,23 +51,20 @@ template<typename T> char* pa_itoa(T n){
 	char* pos=buf + MAX_NUMBER;
 	*pos='\0';
 
-	bool negative=n < 0;
-	if (n < 0){
-		n=-n;
-	}
-
-	do {
-		*(--pos)=(char)(n % base) + '0';
-		n/=base;
-	} while (n > 0);
-
-	if (negative) {
-		*(--pos) = '-';
+	if (n < 0) { // digits of the negative number, as -n overflows for the minimal value
+		do {
+			*(--pos)=(char)('0' - n % base);
+			n/=base;
+		} while (n < 0);
+		*(--pos)='-';
+	} else {
+		do {
+			*(--pos)=(char)('0' + n % base);
+			n/=base;
+		} while (n > 0);
 	}
 	return pa_strdup(pos, buf + MAX_NUMBER - pos);
 }
-
-char* pa_itoa(int); // custom to support INT_MIN
 
 template<typename T> char* pa_uitoa(T n, T base=10){
 	char buf[MAX_NUMBER + 1];
