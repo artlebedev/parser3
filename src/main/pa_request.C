@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.475 2026/11/21 23:38:25 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.476 2026/12/11 13:43:12 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -1210,7 +1210,7 @@ Value* VException::get_element(const String& name) {
 		if(SYMBOLS_EQ(name,TYPE_SYMBOL))
 			return fexception.type(true) ? new VString(*new String(fexception.type())) : 0;
 		if(SYMBOLS_EQ(name,SOURCE_SYMBOL))
-			return problem_source ? new VString(*problem_source) : 0;
+			return problem_source ? new VString(*new String(*problem_source, String::L_TAINTED)) : 0;
 		if(SYMBOLS_EQ(name,COMMENT_SYMBOL))
 			return fexception.comment(true) ? new VString(fexception.comment()) : 0;
 		if(SYMBOLS_EQ(name,FILE_SYMBOL))
@@ -1242,7 +1242,7 @@ HashStringValue& VException::hash() {
 	if(const char* type=fexception.type(true))
 		result.put(Symbols::TYPE_SYMBOL, new VString(*new String(type)));
 	if(problem_source)
-		result.put(Symbols::SOURCE_SYMBOL, new VString(*problem_source));
+		result.put(Symbols::SOURCE_SYMBOL, new VString(*new String(*problem_source, String::L_TAINTED)));
 	if(origin.file_no) {
 		result.put(Symbols::FILE_SYMBOL, new VString(ffile));
 		result.put(Symbols::LINENO_SYMBOL, new VInt(1+origin.line));
