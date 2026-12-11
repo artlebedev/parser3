@@ -8,7 +8,7 @@
 #include "pa_charsets.h"
 #include "pa_convert_utf.h"
 
-volatile const char * IDENT_PA_CHARSETS_C="$Id: pa_charsets.C,v 1.31 2026/11/26 21:25:03 moko Exp $" IDENT_PA_CHARSETS_H;
+volatile const char * IDENT_PA_CHARSETS_C="$Id: pa_charsets.C,v 1.32 2026/12/11 15:26:50 moko Exp $" IDENT_PA_CHARSETS_H;
 
 // defines for globals
 
@@ -126,8 +126,9 @@ String::C Charsets::encodeUTF16(const String::C src, bool bom){
 void Charsets::load_charset(Request_charsets& charsets, String::Body ANAME, const String& afile_spec) {
 	ANAME=String::Body(str_upper(ANAME.cstr(), ANAME.length()));
 	//we know that charset?
-	if(HashString<value_type>::get(ANAME))
-		return; // don't load it then
+	Charset* known=HashString<value_type>::get(ANAME);
+	if(known && known != &latin1_charset)
+		return; // don't load it then, but built-in is replaced
 
 	put(ANAME, new Charset(&charsets, ANAME, &afile_spec));
 }
