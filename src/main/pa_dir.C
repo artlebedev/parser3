@@ -12,7 +12,7 @@
 #include "pa_request.h"
 #include "pa_convert_utf.h"
 
-volatile const char * IDENT_PA_DIR_C="$Id: pa_dir.C,v 1.43 2026/11/27 21:35:11 moko Exp $" IDENT_PA_DIR_H;
+volatile const char * IDENT_PA_DIR_C="$Id: pa_dir.C,v 1.44 2026/12/11 15:20:01 moko Exp $" IDENT_PA_DIR_H;
 
 #ifdef _MSC_VER
 
@@ -126,7 +126,7 @@ void ffblk::stat_file() {
 
 bool ffblk::is_dir(bool stat) {
 #ifdef HAVE_STRUCT_DIRENT_D_TYPE
-	if(!stat && _d_type != DT_UNKNOWN && _d_type != DT_LNK)
+	if(!stat && _d_type != DT_UNKNOWN)
 		return _d_type == DT_DIR;
 #endif
 	stat_file();
