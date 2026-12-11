@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.476 2026/12/11 13:43:12 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.477 2026/12/11 15:30:40 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -281,7 +281,8 @@ VStateless_class& Request::get_class_ref(const String& name){
 bool Request::add_class(const char* atype, VStateless_class *aclass){
 	if(!classes().put_dont_replace(String::Body(atype), aclass))
 		return true;
-	if(!allow_class_replace && strcmp(atype, VARRAY_TYPE))
+	// the classes added later than the users' classes of the same name could be written
+	if(!allow_class_replace && strcmp(atype, VARRAY_TYPE) && strcmp(atype, "redis") && strcmp(atype, "amqp") && strcmp(atype, "websocket"))
 		return false;
 	classes().remove(String::Body(atype));
 	classes().put(atype, aclass);
