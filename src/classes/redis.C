@@ -14,7 +14,7 @@
 #include "pa_vbool.h"
 #include "pa_vfile.h"
 
-volatile const char * IDENT_REDIS_C="$Id: redis.C,v 1.7 2026/10/09 21:10:38 moko Exp $" IDENT_PA_VREDIS_H;
+volatile const char * IDENT_REDIS_C="$Id: redis.C,v 1.8 2026/12/12 23:14:41 moko Exp $" IDENT_PA_VREDIS_H;
 
 // defines
 
@@ -269,6 +269,9 @@ static void redis_command(Request& r, MethodParams& params, const String& comman
 
 	redisReply* reply=self.command((int)argv.count(), argv.ptr(0), lengths.ptr(0));
 	Temp_redis_reply temp_reply(reply);
+
+	if(argv.count()==2 && strcasecmp(command_cstr, "SELECT")==0 && reply->type==REDIS_REPLY_STATUS && strcmp(reply->str, "OK")==0)
+		self.fdb=atoi(pa_strdup(argv.get(1), lengths.get(1))); // selected again on reconnect, QUEUED in MULTI is not
 
 	r.write(*reply_value(*reply, as_file, command));
 }
