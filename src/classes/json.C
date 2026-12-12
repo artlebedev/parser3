@@ -20,7 +20,7 @@
 #include "pa_vxdoc.h"
 #endif
 
-volatile const char * IDENT_JSON_C="$Id: json.C,v 1.72 2026/10/25 18:28:39 moko Exp $";
+volatile const char * IDENT_JSON_C="$Id: json.C,v 1.73 2026/12/12 13:48:06 moko Exp $";
 
 // class
 
@@ -39,9 +39,19 @@ DECLARE_CLASS_VAR(json, new MJson);
 THREAD_LOCAL bool handle_array_default=true; // thread local: can be changed anytime
 
 // methods
+
+/// distinct[all]: fast next numbers of the duplicated keys of one object
+struct Json_numbers : public PA_Allocated {
+	VHashBase* object;
+	HashString<uint> next; // no key yet: 2
+
+	Json_numbers(VHashBase* aobject): object(aobject) {}
+};
+
 struct Json : public PA_Allocated {
 	Stack<VHashBase*> stack;
 	Stack<String*> key_stack;
+	Array<Json_numbers*> numbers; // distinct[all]: by the stack depth
 
 	String* key;
 	Value* result;
@@ -68,6 +78,17 @@ struct Json : public PA_Allocated {
 		else if (value == "all") distinct = D_ALL;
 		else return false;
 		return true;
+	}
+
+	/// the next numbers of the keys of the object on the top of the stack
+	HashString<uint>& next_numbers(VHashBase* top){
+		size_t depth=stack.count()-1;
+		while (numbers.count()<=depth)
+			numbers+=NULL;
+		Json_numbers* result=numbers.get(depth);
+		if (!result || result->object!=top) // the next object at this depth
+			numbers.put(depth, result=new Json_numbers(top));
+		return result->next;
 	}
 
 	bool set_handle_array(const String &value){
@@ -127,18 +148,12 @@ static void set_json_value(Json *json, Value *value){
 				break;
 			case Json::D_ALL:
 				if (top->hash().put_dont_replace(*json->key, value)){
-					// linear counting every time takes quadratic time, thus binary search; one of 2..count+1 is free for sure
-					uint lo=2, hi=top->hash().count()+1;
-					while(lo<hi){
-						uint mid=lo+(hi-lo)/2;
-						if(top->hash().get(numbered_key(*json->key, mid)))
-							lo=mid+1;
-						else
-							hi=mid;
-					}
-					// the found number is free, unless the numbered keys have gaps
-					for(uint i=lo;;i++)
+					// the first free number from 2, keys are only added, thus it goes on from the last one
+					HashString<uint>& next=json->next_numbers(top);
+					uint i=next.get(*json->key);
+					for(i=i ? i : 2;;i++)
 						if (!top->hash().put_dont_replace(numbered_key(*json->key, i), value)) break;
+					next.put(*json->key, i+1);
 				}
 				break;
 		}
