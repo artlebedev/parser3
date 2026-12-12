@@ -22,7 +22,7 @@
 #include "pa_varray.h"
 #include "pa_wwrapper.h"
 
-volatile const char * IDENT_EXECUTE_C="$Id: execute.C,v 1.437 2026/12/11 12:53:42 moko Exp $" IDENT_PA_OPCODE_H IDENT_PA_OPERATION_H IDENT_PA_VCODE_FRAME_H IDENT_PA_WWRAPPER_H;
+volatile const char * IDENT_EXECUTE_C="$Id: execute.C,v 1.438 2026/12/12 15:45:10 moko Exp $" IDENT_PA_OPCODE_H IDENT_PA_OPERATION_H IDENT_PA_VCODE_FRAME_H IDENT_PA_WWRAPPER_H;
 
 //#define DEBUG_EXECUTE
 
@@ -1038,18 +1038,14 @@ void Request::execute(ArrayOperation& ops) {
 		case OP::OP_BIN_SL:
 			{
 				Value& b=stack.pop().value();  Value& a=stack.pop().value();
-				Value& value=*new VInt(
-					a.as_wint() <<
-					b.as_wint());
+				Value& value=*new VInt( (pa_wint)((pa_uwint)a.as_wint() << (b.as_wint() & (sizeof(pa_wint)*8-1)) )); // &: no shift count out of the width, unsigned: no signed overflow
 				stack.push(value);
 				break;
 			}
 		case OP::OP_BIN_SR:
 			{
 				Value& b=stack.pop().value();  Value& a=stack.pop().value();
-				Value& value=*new VInt(
-					a.as_wint() >>
-					b.as_wint());
+				Value& value=*new VInt( a.as_wint() >> (b.as_wint() & (sizeof(pa_wint)*8-1)) );
 				stack.push(value);
 				break;
 			}
