@@ -8,7 +8,7 @@
 #ifndef PA_VREDIS_H
 #define PA_VREDIS_H
 
-#define IDENT_PA_VREDIS_H "$Id: pa_vredis.h,v 1.4 2026/10/12 21:59:21 moko Exp $"
+#define IDENT_PA_VREDIS_H "$Id: pa_vredis.h,v 1.5 2026/12/12 03:26:47 moko Exp $"
 
 #include "classes.h"
 #include "pa_vstateless_object.h"
@@ -161,7 +161,12 @@ private:
 			pa_sleep(fauto_reconnect, 0);
 			if(redisReconnect(fcontext) != REDIS_OK)
 				throw Exception("redis", 0, "reconnect failed: %s", fcontext->errstr);
-			handshake();
+			try {
+				handshake();
+			} catch(...) {
+				fcontext->err=REDIS_ERR_OTHER; // wrong db or not authenticated: stays broken, reconnects again next time
+				throw;
+			}
 		}
 		return fcontext;
 	}
