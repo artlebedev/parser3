@@ -7,7 +7,7 @@
 
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_CODE_CACHE_C="$Id: pa_code_cache.C,v 1.1 2026/10/05 17:50:18 moko Exp $" IDENT_PA_CODE_CACHE_H;
+volatile const char * IDENT_PA_CODE_CACHE_C="$Id: pa_code_cache.C,v 1.2 2026/12/12 12:59:26 moko Exp $" IDENT_PA_CODE_CACHE_H;
 
 #ifdef CODE_CACHE
 
@@ -17,7 +17,7 @@ Code_cache::Code_cache(const String& afile_spec): file_spec(afile_spec), file_no
 }
 
 void Code_cache::add(Kind kind, const String* name, Method* method) {
-	Action action={kind, name, method, Operation::Origin::create(0, 0, 0)};
+	Action action={kind, name, method ? new Method(*method) : 0, Operation::Origin::create(0, 0, 0)}; // a clean copy saved before the method is called and gets its junction and optimization flags
 	actions+=action;
 }
 

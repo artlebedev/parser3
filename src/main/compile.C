@@ -5,7 +5,7 @@
 	Authors: Konstantin Morshnev <moko@design.ru>, Alexandr Petrosian <paf@design.ru>
 */
 
-volatile const char * IDENT_COMPILE_C="$Id: compile.C,v 1.91 2026/10/05 17:50:18 moko Exp $";
+volatile const char * IDENT_COMPILE_C="$Id: compile.C,v 1.92 2026/12/12 12:59:26 moko Exp $";
 
 #include "pa_request.h"
 #include "compile_tools.h"
@@ -89,10 +89,10 @@ ArrayClass& Code_cache::replay(Request& r, VStateless_class& aclass) {
 				break;
 			case METHOD:
 				CLASS_ADD;
-				pc.cclass->set_method(*action.name, action.method);
+				pc.cclass->set_method(*action.name, new Method(*action.method)); // own optimization flags and junction in each request
 				break;
 			case MAIN:
-				pc.cclass->set_method(*action.name, action.method);
+				pc.cclass->set_method(*action.name, new Method(*action.method));
 				break;
 		}
 	}
