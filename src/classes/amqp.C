@@ -15,7 +15,7 @@
 #include "pa_vbool.h"
 #include "pa_os.h"
 
-volatile const char * IDENT_AMQP_C="$Id: amqp.C,v 1.34 2026/12/12 14:50:32 moko Exp $" IDENT_PA_VAMQP_H;
+volatile const char * IDENT_AMQP_C="$Id: amqp.C,v 1.35 2026/12/12 16:21:31 moko Exp $" IDENT_PA_VAMQP_H;
 
 class MAmqp: public Methoded {
 public: // VStateless_class
@@ -92,6 +92,15 @@ public:
 	Temp_amqp_envelope(amqp_envelope_t& aenvelope): fenvelope(aenvelope) {}
 	~Temp_amqp_envelope() { amqp_destroy_envelope(&fenvelope); }
 };
+
+static void amqp_restore_qos(VAmqp& self, bool checked) {
+	if(!self.fprefetch_count)
+		return;
+	amqp_basic_qos(self.fconnection, self.fchannel, 0, self.fprefetch_count, 0);
+	amqp_rpc_reply_t res = amqp_get_rpc_reply(self.fconnection);
+	if(checked)
+		check(self, res, "qos ");
+}
 
 static void amqp_connect(VAmqp& self, Request& r, HashStringValue* options) {
 	const char* host_c = "localhost";
@@ -211,6 +220,7 @@ static void amqp_connect(VAmqp& self, Request& r, HashStringValue* options) {
 	self.fchannel = channel;
 	self.fstate = VAmqp::ALIVE;
 	self.freconnect_interval = reconnect_interval_sec;
+	amqp_restore_qos(self, true);
 }
 
 // Repairs a channel-level error cheaply: reopen on the same connection. Only valid when the server has already
@@ -224,6 +234,7 @@ static void amqp_repair_channel(VAmqp& self) {
 	check(self, amqp_get_rpc_reply(self.fconnection), "channel repair ");
 	self.fchannel = channel;
 	self.fstate = VAmqp::ALIVE;
+	amqp_restore_qos(self, true);
 }
 
 // voluntarily closes and reopens an otherwise-healthy channel
@@ -231,6 +242,7 @@ static void amqp_reset_channel(VAmqp& self) {
 	amqp_channel_close(self.fconnection, self.fchannel, AMQP_REPLY_SUCCESS);
 	amqp_channel_open(self.fconnection, self.fchannel);
 	amqp_get_rpc_reply(self.fconnection);
+	amqp_restore_qos(self, false); // called from a destructor, errors are found by the next call
 }
 
 void VAmqp::ensure_connected() {
@@ -258,6 +270,7 @@ static void _create(Request& r, MethodParams& params) {
 
 #ifdef WITH_AMQP
 	self.fcreate_options = params.count()>0 ? params.as_hash(0) : 0;
+	self.fprefetch_count = 0; // a new connection, ^qos of the previous one is not kept
 	amqp_connect(self, r, self.fcreate_options);
 #else
 	(void)params; (void)self;
@@ -520,6 +533,7 @@ static void _qos(Request& r, MethodParams& params) {
 	}
 	amqp_basic_qos(self.connection(), self.channel(), 0, prefetch_count, 0);
 	check(self, amqp_get_rpc_reply(self.connection()), "qos ");
+	self.fprefetch_count=prefetch_count;
 }
 
 static void _reject(Request& r, MethodParams& params) {

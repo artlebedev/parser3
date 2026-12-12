@@ -8,7 +8,7 @@
 #ifndef PA_VAMQP_H
 #define PA_VAMQP_H
 
-#define IDENT_PA_VAMQP_H "$Id: pa_vamqp.h,v 1.6 2026/10/09 21:10:38 moko Exp $"
+#define IDENT_PA_VAMQP_H "$Id: pa_vamqp.h,v 1.7 2026/12/12 16:21:31 moko Exp $"
 
 #include "classes.h"
 #include "pa_vstateless_object.h"
@@ -62,7 +62,7 @@ public: // usage
 	// CONNECTION_DEAD: last operation got a connection-level error - a full reconnect is required
 	enum ConnState { ALIVE, CHANNEL_DEAD, CONNECTION_DEAD };
 
-	VAmqp(Pool& apool): Pooled(apool), fconnection(0), fchannel(0), fstate(CONNECTION_DEAD), fcreate_options(0), freconnect_interval(0) {}
+	VAmqp(Pool& apool): Pooled(apool), fconnection(0), fchannel(0), fstate(CONNECTION_DEAD), fcreate_options(0), freconnect_interval(0), fprefetch_count(0) {}
 
 	/// called by the request pool at the end of the request
 	override ~VAmqp() { release(); }
@@ -73,6 +73,7 @@ public: // usage
 	ConnState fstate;
 	HashStringValue* fcreate_options;
 	int freconnect_interval; // 0 = auto-reconnect disabled, N>0 = enabled, sleeps N sec before each attempt
+	uint16_t fprefetch_count; // ^qos, set again on every channel the class opens
 
 	void ensure_connected();
 
