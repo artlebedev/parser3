@@ -8,7 +8,7 @@
 #ifndef PA_METHOD_H
 #define PA_METHOD_H
 
-#define IDENT_PA_METHOD_H "$Id: pa_method.h,v 1.39 2026/04/25 13:38:46 moko Exp $"
+#define IDENT_PA_METHOD_H "$Id: pa_method.h,v 1.40 2026/12/12 13:11:36 moko Exp $"
 
 #define OPTIMIZE_CALL
 #define OPTIMIZE_RESULT
@@ -142,6 +142,12 @@ public:
 			}
 			extra_params = NULL;
 			named_params = NULL;
+	}
+
+	/// the junction of the source points to the source method, the copy makes its own
+	Method(const Method& source): PA_Object(source) {
+		*this=source;
+		junction_template=0;
 	}
 
 	/// call this before invoking to ensure proper actual numbered params count
