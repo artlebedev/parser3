@@ -26,7 +26,7 @@
 extern "C" char *crypt(const char* , const char* );
 #endif
 
-volatile const char * IDENT_MATH_C="$Id: math.C,v 1.116 2026/11/04 13:40:42 moko Exp $";
+volatile const char * IDENT_MATH_C="$Id: math.C,v 1.117 2026/12/12 13:05:35 moko Exp $";
 
 // defines
 
@@ -118,8 +118,12 @@ static void _eq(Request& r, MethodParams& params) {
 	double a=params.as_double(0, "parameter must be expression", r);
 	double b=params.as_double(1, "parameter must be expression", r);
 	uint64_t max_ulp=ULP_EQ_DEFAULT_DIST;
-	if(params.count() == 3)
-		max_ulp=params.as_int(2, "max distance must be integer", r);
+	if(params.count() == 3) {
+		int max_ulp_param=params.as_int(2, "max distance must be integer", r);
+		if(max_ulp_param < 0)
+			throw Exception(PARSER_RUNTIME, 0, "max distance must not be negative");
+		max_ulp=max_ulp_param;
+	}
 	r.write(VBool::get(ulp_eq_double(a, b, max_ulp)));
 }
 
