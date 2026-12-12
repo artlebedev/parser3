@@ -31,6 +31,18 @@ $f[^file::load[text;$sSourceFile]]
 ^load[$sTargetFile;$sUTF16]
 ^size[$sTargetFile]
 
+^file:delete[$sTargetFile]
+^f.save[text;$sTargetFile;
+	$.charset[$sUTF16]
+	$.append(true)
+]
+^f.save[text;$sTargetFile;
+	$.charset[$sUTF16]
+	$.append(true)
+]
+^load_by_bom[$sTargetFile]
+^size[$sTargetFile]
+
 ^do{
 	^f.save[text;$sTargetFile;
 		$.unknown-option[zigi]
@@ -82,6 +94,10 @@ $f[^file::load[text;$sFileName;
 	$.charset[$sCharset]
 ]]
 $sCharset=$f.text<br />
+
+@load_by_bom[sFileName][f]
+$f[^file::load[text;$sFileName]]
+by BOM=$f.text<br />
 
 @size[sFileName][f]
 $f[^file::stat[$sFileName]]

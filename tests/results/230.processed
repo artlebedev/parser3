@@ -1,9 +1,11 @@
 Content-Type: text/html
-Content-Length: 615
+Content-Length: 709
 
 UTF-8=ПрОвЕрКа<br />
 windows-1251=ПрОвЕрКаПрОвЕрКа<br />
 UTF-16=ПрОвЕрКаПрОвЕрКа<br />
+230_target.txt: 34 bytes [signature once]<br />
+by BOM=ПрОвЕрКаПрОвЕрКа<br />
 230_target.txt: 34 bytes [signature once]<br />
 Exception type: parser.runtime,
 Source: save,
