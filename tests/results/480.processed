@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 6589
+Content-Length: 7121
 
 addresses
 <pre>From: =?UTF-8?B?0JjQstCw0L3QvtCyLCDQmNCy0LDQvQ==?= <иван@xn--80a1acny.xn--p1ai>
@@ -13,6 +13,15 @@ Reply-To: =?UTF-8?B?0J/QvtC70YPRh9Cw0YLQtdC70Ywg0L3QvtC80LXRgCAx?= <user1@exampl
  =?UTF-8?B?0J/QvtC70YPRh9Cw0YLQtdC70Ywg0L3QvtC80LXRgCAz?= <user3@example.com>,
  =?UTF-8?B?0J/QvtC70YPRh9Cw0YLQtdC70Ywg0L3QvtC80LXRgCA0?= <user4@example.com>,
  =?UTF-8?B?0J/QvtC70YPRh9Cw0YLQtdC70Ywg0L3QvtC80LXRgCA1?= <user5@example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+text</pre>
+comments: the last one is kept, others are cut out
+<pre>From: from@parser3test
+To: alice@example.org, bob@example.org (Bob), alice@example.org (c4)
+Cc: =?UTF-8?B?0JLQsNGB0Y8=?= <c@d.ru> (=?UTF-8?B?0LfQsNC80LXRgtC60LA=?=)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -126,4 +135,10 @@ YWJj
 untaint: =?UTF-8?B?0J/RgNC40LLQtdGCLCDQvNC40YAh?= x-injected: 1
 Exception type: email.format,
 Source: Вася Пупкин,
+Comment: email contains bad characters (whitespace)
+Exception type: email.format,
+Source: Bob &lt;c@d.ru&gt;,
+Comment: text after <address>, missing comma?
+Exception type: email.format,
+Source: a@b.ru c@d.ru,
 Comment: email contains bad characters (whitespace)

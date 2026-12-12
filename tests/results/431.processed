@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 1686
+Content-Length: 1648
 
 0.1 Exception type: number.format,
 Source: copy,
@@ -118,13 +118,6 @@ null,
 "v0",
 "v1",
 null,
-null,
-"v4"
-]
-2.10 [
-null,
-null,
-"v2",
 null,
 "v4"
 ]

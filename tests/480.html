@@ -9,6 +9,11 @@
 	$.reply-to[^for[i](1;5){Получатель номер $i <user${i}@example.com>}[, ]]
 ]
 
+^do[comments: the last one is kept, others are cut out;
+	$.to[alice(note)@example.org, (note) bob@example.org (Bob), ali(c1)ce@exa(c2)mple.org (c3) (c4)]
+	$.cc[Вася <c@d.ru> (заметка)]
+]
+
 ^do[subjects;
 	$.subject[Re:Привет, "мир"! (abcжук)]
 	$.x-ascii[^for[i](1;20){word$i}[ ]]
@@ -35,6 +40,8 @@
 untaint: ^untaint[mail-header]{^taint[Привет, мир!^#0Ax-injected: 1]}
 
 ^try-catch{^do[;$.reply-to[Вася Пупкин]]}
+^try-catch{^do[;$.to[Alice <a@b.ru> Bob <c@d.ru>]]}
+^try-catch{^do[;$.to[a@b.ru (note) c@d.ru]]}
 
 @do[title;headers][message]
 $message[

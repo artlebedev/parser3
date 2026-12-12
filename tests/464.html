@@ -1,7 +1,8 @@
 # ^response:stream[]: the headers go with the first part, the result of @main is not sent
 @main[][before;error;failed]
 not sent
-# the first field of the response is not a header: see the failed start below
+# a field is not a header: see the failed start below, x-first added before it is not sent twice
+$response:x-first[old]
 $response:x-table[^table::create{a}]
 $response:x-test[sent with the first part]
 $before[$response:started]
@@ -13,6 +14,7 @@ $before[$response:started]
 # the headers are prepared before the state is set: a failure is an ordinary error, nothing is sent
 ^try{ ^response:stream[never sent] }{ $exception.handled(true) $failed[$exception.comment, started: [$response:started]] }
 $response:x-table[ok]
+$response:x-first[new]
 ^response:stream[1. string, untainted: ^taint[<b>]
 ]
 not sent either
