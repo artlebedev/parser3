@@ -21,7 +21,7 @@
 #include "pa_uue.h"
 #include "pa_threads.h"
 
-volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.154 2026/12/11 23:34:57 moko Exp $" IDENT_PA_VMAIL_H;
+volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.155 2026/12/12 19:17:11 moko Exp $" IDENT_PA_VMAIL_H;
 
 #ifdef WITH_MAILRECEIVE
 extern "C" {
@@ -586,12 +586,19 @@ static const char *mail_mailbox(char *item, Charset& charset, String* envelope) 
 	}
 
 	const char *comment=0;
-	char *paren=mail_find(after_address, "(");
-	if(*paren) {
-		*skip_enclosed(paren)=0;
-		*paren=0; // ends the address without angle brackets
-		comment=mail_display_text(paren+1, charset);
+	for(char *paren; *(paren=mail_find(after_address, "("));) {
+		char *close=skip_enclosed(paren);
+		char *rest= *close ? close+1 : close;
+		if(!rest[strspn(rest, " \t\r\n")]) { // the last one is kept as the comment
+			*close=0;
+			*paren=0; // ends the address without angle brackets
+			comment=mail_display_text(paren+1, charset);
+			break;
+		}
+		memmove(paren, rest, strlen(rest)+1); // others are cut out
 	}
+	if(name && after_address[strspn(after_address, " \t\r\n")])
+		throw Exception("email.format", new String(after_address, String::L_TAINTED), "text after <address>, missing comma?");
 
 	const char *email=extractEmail(address, charset);
 	if(envelope) {
