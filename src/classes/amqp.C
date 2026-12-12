@@ -15,7 +15,7 @@
 #include "pa_vbool.h"
 #include "pa_os.h"
 
-volatile const char * IDENT_AMQP_C="$Id: amqp.C,v 1.33 2026/12/12 14:07:45 moko Exp $" IDENT_PA_VAMQP_H;
+volatile const char * IDENT_AMQP_C="$Id: amqp.C,v 1.34 2026/12/12 14:50:32 moko Exp $" IDENT_PA_VAMQP_H;
 
 class MAmqp: public Methoded {
 public: // VStateless_class
@@ -267,7 +267,7 @@ static void _create(Request& r, MethodParams& params) {
 
 #ifdef WITH_AMQP
 
-#define AMQP_STRING(s,l) new String(String::C(pa_strdup((const char*)(s), (l)), (l)))
+#define AMQP_STRING(s,l) new String(String::C(pa_strdup((const char*)(s), (l)), (l)), String::L_TAINTED)
 #define AMQP_VSTRING(s,l) new VString(*AMQP_STRING(s,l))
 
 // broker-defined arguments/headers (x-message-ttl, x-dead-letter-exchange, ...)
@@ -857,6 +857,8 @@ static void _consume(Request& r, MethodParams& params) {
 			Value* value=i.value();
 			if(key=="callback"){
 				callback=value->get_junction();
+				if(!callback || !callback->method || !callback->method->params_names || callback->method->params_count != 1)
+					throw Exception(PARSER_RUNTIME, 0, "$.callback must be parser method with 1 parameter");
 			} else if(key=="queue"){
 				queue_c=value->as_string().cstr();
 			} else if(key=="consumer_tag"){
