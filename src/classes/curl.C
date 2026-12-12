@@ -18,7 +18,7 @@
 #include "pa_http.h"
 #include "ltdl.h"
 
-volatile const char * IDENT_CURL_C="$Id: curl.C,v 1.84 2026/09/19 22:45:10 moko Exp $";
+volatile const char * IDENT_CURL_C="$Id: curl.C,v 1.85 2026/12/12 14:07:45 moko Exp $";
 
 class MCurl: public Methoded {
 public:
@@ -38,6 +38,7 @@ typedef void (*t_curl_easy_cleanup)(CURL *); t_curl_easy_cleanup f_curl_easy_cle
 typedef const char *(*t_curl_easy_strerror)(CURLcode); t_curl_easy_strerror f_curl_easy_strerror;
 typedef CURLcode (*t_curl_easy_getinfo)(CURL *curl, CURLINFO info, ...); t_curl_easy_getinfo f_curl_easy_getinfo;
 typedef struct curl_slist *(*t_curl_slist_append)(struct curl_slist *,const char *); t_curl_slist_append f_curl_slist_append;
+typedef void (*t_curl_slist_free_all)(struct curl_slist *); t_curl_slist_free_all f_curl_slist_free_all;
 typedef const char *(*t_curl_version)(); t_curl_version f_curl_version;
 typedef CURLFORMcode (*t_curl_formadd)(struct curl_httppost **httppost, struct curl_httppost **last_post, ...); t_curl_formadd f_curl_formadd;
 typedef void (*t_curl_formfree)(struct curl_httppost *form); t_curl_formfree f_curl_formfree;
@@ -69,6 +70,7 @@ static const char *dlink(char *dlopen_file_spec) {
 	DLINK(curl_easy_strerror);
 	DLINK(curl_easy_getinfo);
 	DLINK(curl_slist_append);
+	DLINK(curl_slist_free_all);
 	DLINK(curl_formadd);
 	DLINK(curl_formfree);
 	return 0;
@@ -95,6 +97,7 @@ struct ParserOptions : public PA_Allocated {
 	// stuff for internal use
 	const char *url;
 	struct curl_httppost *f_post;
+	struct curl_slist *headers;
 	FILE *f_stderr;
 
 	// resolving
@@ -109,10 +112,12 @@ struct ParserOptions : public PA_Allocated {
 	bool is_post;
 	bool has_content_length;
 
-	ParserOptions() : filename(0), content_type(0), is_text(true), charset(0), response_charset(0), url(0), f_post(0), f_stderr(0), resolve(0),
+	ParserOptions() : filename(0), content_type(0), is_text(true), charset(0), response_charset(0), url(0), f_post(0), headers(0), f_stderr(0), resolve(0),
 			  parser_resolve(curl_parser_resolve), resolve_family(CURL_IPRESOLVE_V4), port(0), no_body(false), is_post(false), has_content_length(false){}
 	~ParserOptions() {
 		f_curl_formfree(f_post);
+		f_curl_slist_free_all(headers);
+		f_curl_slist_free_all(resolve);
 		if(f_stderr)
 			fclose(f_stderr);
 	}
@@ -567,21 +572,21 @@ static void curl_setopt(HashStringValue::key_type key, HashStringValue::value_ty
 		}
 		case CurlOption::CURL_FORM:{
 			HashStringValue *value_hash = v.as_hash("failed to set option 'httppost': value");
-			if(value_hash){
+			struct curl_httppost *old_post=options().f_post; // a new form replaces it
+			options().f_post = 0;
+			if(value_hash)
 				curl_form(value_hash, r);
-			} else {
-				if(options().f_post)
-					f_curl_formfree(options().f_post);
-				options().f_post = 0;
-			}
 			res=f_curl_easy_setopt(curl(), CURLOPT_HTTPPOST, foptions->f_post);
+			f_curl_formfree(old_post); // curl no longer refers to it
 			options().has_content_length=true;
 			break;
 		}
 		case CurlOption::CURL_HEADERS:{
 			// http headers curl option
 			HashStringValue *value_hash=v.as_hash("failed to set option 'httpheader': value");
-			res=f_curl_easy_setopt(curl(), opt->id, value_hash ? curl_headers(value_hash, r) : 0);
+			struct curl_slist *old_headers=options().headers;
+			res=f_curl_easy_setopt(curl(), opt->id, options().headers=value_hash ? curl_headers(value_hash, r) : 0);
+			f_curl_slist_free_all(old_headers); // curl no longer refers to it
 			break;
 		}
 		case CurlOption::CURL_RESOLVE:{
@@ -604,7 +609,9 @@ static void curl_setopt(HashStringValue::key_type key, HashStringValue::value_ty
 
 			// hash of $.[host:port][address[,address]] entries to populate DNS cache with, bypassing the resolver
 			HashStringValue *value_hash=v.as_hash("failed to set option 'resolve': value");
+			struct curl_slist *old_resolve=options().resolve;
 			res=f_curl_easy_setopt(curl(), opt->id, options().resolve=value_hash ? curl_resolve(value_hash) : 0);
+			f_curl_slist_free_all(old_resolve); // curl no longer refers to it
 			break;
 		}
 		case CurlOption::CURL_FILE:{
@@ -616,9 +623,12 @@ static void curl_setopt(HashStringValue::key_type key, HashStringValue::value_ty
 		case CurlOption::CURL_STDERR:{
 			// verbose output redirection from stderr to file curl option
 			const char *file_spec_cstr=curl_check_file(r.full_disk_path(v.as_string()));
-			FILE *f_stderr=options().f_stderr=pa_fopen(file_spec_cstr, "wt");
+			FILE *f_stderr=pa_fopen(file_spec_cstr, "wt");
 			if (f_stderr){
 				res=f_curl_easy_setopt(curl(), opt->id, f_stderr);
+				if(options().f_stderr)
+					fclose(options().f_stderr); // the previous one, curl no longer refers to it
+				options().f_stderr=f_stderr;
 			} else {
 				throw Exception("curl", 0, "failed to set option '%s': unable to open file '%s'", key.cstr(), file_spec_cstr);
 			}

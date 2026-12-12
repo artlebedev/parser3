@@ -13,7 +13,7 @@
 #include "pa_vhash.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VCOOKIE_C="$Id: pa_vcookie.C,v 1.108 2026/10/12 21:59:21 moko Exp $" IDENT_PA_VCOOKIE_H;
+volatile const char * IDENT_PA_VCOOKIE_C="$Id: pa_vcookie.C,v 1.109 2026/12/12 14:07:45 moko Exp $" IDENT_PA_VCOOKIE_H;
 
 // defines
 
@@ -249,7 +249,7 @@ void VCookie::refill(){
 	if(!frequest_info.cookie)
 		return;
 
-	char *cookies=strdup(frequest_info.cookie);
+	char *cookies=pa_strdup(frequest_info.cookie);
 	char *current=cookies;
 	//_asm int 3;
 	do {

@@ -15,7 +15,7 @@
 #include "pa_vbool.h"
 #include "pa_os.h"
 
-volatile const char * IDENT_AMQP_C="$Id: amqp.C,v 1.32 2026/12/11 13:26:21 moko Exp $" IDENT_PA_VAMQP_H;
+volatile const char * IDENT_AMQP_C="$Id: amqp.C,v 1.33 2026/12/12 14:07:45 moko Exp $" IDENT_PA_VAMQP_H;
 
 class MAmqp: public Methoded {
 public: // VStateless_class
@@ -83,6 +83,14 @@ public:
 	Temp_amqp_connection(amqp_connection_state_t aconnection): fconnection(aconnection) {}
 	~Temp_amqp_connection() { if(fconnection) amqp_destroy_connection(fconnection); }
 	amqp_connection_state_t release() { amqp_connection_state_t result=fconnection; fconnection=0; return result; }
+};
+
+// destroys the received message when the callback or its conversion throws as well
+class Temp_amqp_envelope {
+	amqp_envelope_t& fenvelope;
+public:
+	Temp_amqp_envelope(amqp_envelope_t& aenvelope): fenvelope(aenvelope) {}
+	~Temp_amqp_envelope() { amqp_destroy_envelope(&fenvelope); }
 };
 
 static void amqp_connect(VAmqp& self, Request& r, HashStringValue* options) {
@@ -898,13 +906,13 @@ static void _consume(Request& r, MethodParams& params) {
 			// timeout is the max idle gap between messages, re-armed on every wait
 			amqp_rpc_reply_t res = amqp_consume_message_checked(self.connection(), self.channel(), &envelope, amqp_wait_tv(tv, timeout));
 			if(res.reply_type == AMQP_RESPONSE_NORMAL){
+				Temp_amqp_envelope temp_envelope(envelope);
 				VHash *vh=amqp_message_hash(envelope);
 				Value *params_cb[]={vh};
 				METHOD_FRAME_ACTION(*callback->method, r.method_frame, callback->self, {
 					frame.store_params(params_cb, 1);
 					r.call(frame);
 				});
-				amqp_destroy_envelope(&envelope);
 			} else if(res.reply_type == AMQP_RESPONSE_LIBRARY_EXCEPTION && res.library_error == AMQP_STATUS_TIMEOUT) {
 				break; // idle too long - stop cleanly
 			} else {
@@ -923,8 +931,8 @@ static void _consume(Request& r, MethodParams& params) {
 			// the rest is drained with a non-blocking poll until nothing more is ready
 			amqp_rpc_reply_t res = amqp_consume_message_checked(self.connection(), self.channel(), &envelope, amqp_wait_tv(tv, received==0 ? timeout : 0));
 			if(res.reply_type == AMQP_RESPONSE_NORMAL){
+				Temp_amqp_envelope temp_envelope(envelope);
 				result_array+=amqp_message_hash(envelope);
-				amqp_destroy_envelope(&envelope);
 			} else if(res.reply_type == AMQP_RESPONSE_LIBRARY_EXCEPTION && res.library_error == AMQP_STATUS_TIMEOUT) {
 				break; // nothing (more) ready - return what we have
 			} else {
