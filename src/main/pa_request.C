@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.478 2026/12/11 23:22:27 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.479 2026/12/12 19:27:53 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -1105,9 +1105,14 @@ void Request::output_result(VFile* body_file, bool header_only, bool as_attachme
 void Request::start(VResponse::Started mode) {
 	// the headers: cookies and $response:fields, without Content-Length
 	// prepare before response.started is set: after that an exception is not reported to the client
-	cookie.output_result(sapi_info);
-	Add_header_attribute_info info(*this);
-	response.fields().for_each<Add_header_attribute_info*>(add_header_attribute, &info);
+	try {
+		cookie.output_result(sapi_info);
+		Add_header_attribute_info info(*this);
+		response.fields().for_each<Add_header_attribute_info*>(add_header_attribute, &info);
+	} catch(...) {
+		SAPI::clear_headers(sapi_info); // the exception can be caught and start called again
+		throw;
+	}
 	response.started=mode;
 	SAPI::send_headers(sapi_info);
 }
