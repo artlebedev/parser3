@@ -15,7 +15,7 @@
 #include "pa_vbool.h"
 #include "pa_os.h"
 
-volatile const char * IDENT_AMQP_C="$Id: amqp.C,v 1.35 2026/12/12 16:21:31 moko Exp $" IDENT_PA_VAMQP_H;
+volatile const char * IDENT_AMQP_C="$Id: amqp.C,v 1.36 2026/12/12 19:43:02 moko Exp $" IDENT_PA_VAMQP_H;
 
 class MAmqp: public Methoded {
 public: // VStateless_class
@@ -306,7 +306,7 @@ static amqp_table_t amqp_build_arguments_table(Request& r, HashStringValue* argu
 		} else {
 			double d = value.as_double();
 			double rounded = round(d);
-			if(ulp_eq_double(d, rounded)){
+			if(ulp_eq_double(d, rounded) && rounded >= -9223372036854775808.0 && rounded < 9223372036854775808.0){ // -2^63 <= i64 < 2^63, others and nan are f64
 				entries[i].value.kind = AMQP_FIELD_KIND_I64;
 				entries[i].value.value.i64 = (int64_t)rounded;
 			} else {
