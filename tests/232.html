@@ -23,6 +23,8 @@ bool: ^if($o || 0){true}{false}<br />
 
 double: ^eval($o + 0)<br />
 
+int: ^eval($o \ 2) ^eval($o >> 1)<br />
+
 
 
 @CLASS
@@ -38,6 +40,7 @@ o1
 	^case[def]{ $result(true) }
 	^case[bool]{ $result(false) }
 	^case[double]{ $result(255) }
+	^case[int]{ $result(6000000001) }
 	^case[DEFAULT]{ ^throw[;unsupported mode '$sMode'] }
 }
 
@@ -55,5 +58,6 @@ o2
 	^case[def]{ $result(false) }
 	^case[bool]{ $result(true) }
 	^case[double]{ $result(32) }
+	^case[int]{ $result(-6000000001) }
 	^case[DEFAULT]{ ^throw[;unsupported mode '$sMode'] }
 }
