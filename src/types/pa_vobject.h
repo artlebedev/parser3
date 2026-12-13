@@ -8,7 +8,7 @@
 #ifndef PA_VOBJECT_H
 #define PA_VOBJECT_H
 
-#define IDENT_PA_VOBJECT_H "$Id: pa_vobject.h,v 1.73 2026/04/25 13:38:46 moko Exp $"
+#define IDENT_PA_VOBJECT_H "$Id: pa_vobject.h,v 1.74 2026/12/13 22:58:03 moko Exp $"
 
 // includes
 
@@ -48,6 +48,7 @@ public: // Value
 	override bool is_defined() const;
 	override Value& as_expr_result();
 	override int as_int() const;
+	override pa_wint as_wint() const;
 	override double as_double() const;
 	override bool as_bool() const;
 	override VFile* as_vfile();

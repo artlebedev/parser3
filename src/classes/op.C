@@ -23,7 +23,7 @@
 #include "syslog.h"
 #endif
 
-volatile const char * IDENT_OP_C="$Id: op.C,v 1.292 2026/11/25 22:11:08 moko Exp $";
+volatile const char * IDENT_OP_C="$Id: op.C,v 1.293 2026/12/13 22:58:03 moko Exp $";
 
 // defines
 
@@ -308,8 +308,8 @@ static void _for(Request& r, MethodParams& params) {
 	InCycle temp(r);
 
 	const String& var_name=params.as_string(0, "var name must be string");
-	int from=params.as_int(1, "from must be int", r);
-	int to=params.as_int(2, "to must be int", r);
+	pa_wint from=params.as_wint(1, "from must be int", r);
+	pa_wint to=params.as_wint(2, "to must be int", r);
 	Value& body_code=params.as_junction(3, "body must be code");
 	Value* delim_maybe_code=params.count()>4?&params[4]:0;
 
@@ -323,7 +323,7 @@ static void _for(Request& r, MethodParams& params) {
 	if(delim_maybe_code){ // delimiter set 
 		bool need_delim=false;
 
-		for(int i=from; i<=to; i++) {
+		for(pa_wint i=from; i<=to; i++) {
 			vint->set_int(i);
 
 			Value& sv_processed=r.process(body_code);
@@ -342,7 +342,7 @@ static void _for(Request& r, MethodParams& params) {
 				break;
 		}
 	} else {
-		for(int i=from; i<=to; i++) {
+		for(pa_wint i=from; i<=to; i++) {
 			vint->set_int(i);
  
 			r.process_write(body_code);

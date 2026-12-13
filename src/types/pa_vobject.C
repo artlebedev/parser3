@@ -12,7 +12,7 @@
 #include "pa_vmethod_frame.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VOBJECT_C="$Id: pa_vobject.C,v 1.58 2026/04/25 13:38:46 moko Exp $" IDENT_PA_VOBJECT_H;
+volatile const char * IDENT_PA_VOBJECT_C="$Id: pa_vobject.C,v 1.59 2026/12/13 22:58:03 moko Exp $" IDENT_PA_VOBJECT_H;
 
 Value* VObject::get_scalar_value(const char* as_something) const {
 	VObject* unconst_this=const_cast<VObject*>(this);
@@ -57,6 +57,13 @@ int VObject::as_int() const {
 	if(Value* value=get_scalar_value("int"))
 		return value->as_int();
 	return Value::as_int();
+}
+
+pa_wint VObject::as_wint() const {
+	Temp_recursion go_down(pa_thread_request());
+	if(Value* value=get_scalar_value("int"))
+		return value->as_wint();
+	return Value::as_wint();
 }
 
 double VObject::as_double() const {
