@@ -14,6 +14,11 @@ xx
 ^test{^dest.join[$source;$.offset(1)$.limit(2)]}
 ^test{^dest.join[$source;$.offset[cur]$.limit(1)]}
 ^test{^dest.join[$source;$.limit(0)]}
+$n[^table::create[nameless]{aa
+bb}]
+$joined[^table::create[nameless]{xx}]^joined.join[$n]^joined.offset[set](1)$joined.0[joined]
+$selected[^n.select($n.0 eq bb)]$selected.0[selected]
+rows changed after nameless join and select, source is intact: ^n.menu{$n.0}[,] ^joined.menu{$joined.0}[,] ^selected.menu{$selected.0}[,]<br>
 
 @test[action]
 $dest[^table::create[$dest0]]

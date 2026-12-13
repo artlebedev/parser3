@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 84
+Content-Length: 179
 
 xx,aa,bb,cc<br>
 xx,aa,bb,cc<br>
@@ -8,3 +8,4 @@ xx,bb<br>
 xx,bb,cc<br>
 xx,cc<br>
 xx<br>
+rows changed after nameless join and select, source is intact: aa,bb xx,joined,bb selected<br>
