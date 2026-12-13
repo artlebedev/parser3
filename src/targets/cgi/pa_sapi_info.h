@@ -1,7 +1,7 @@
 #ifndef PA_SAPI_INFO_H
 #define PA_SAPI_INFO_H
 
-#define IDENT_PA_SAPI_INFO_H "$Id: pa_sapi_info.h,v 1.27 2026/10/27 23:38:52 moko Exp $"
+#define IDENT_PA_SAPI_INFO_H "$Id: pa_sapi_info.h,v 1.28 2026/12/13 22:47:48 moko Exp $"
 
 #include "pa_sapi.h"
 #include "pa_http.h"
@@ -242,7 +242,7 @@ public:
 	virtual void send_headers() {
 		// the handshake of WebSocket requires HTTP/1.1
 		String result(http_response_code==101 ? "HTTP/1.1 " : "HTTP/1.0 ");
-		result << pa_uitoa(http_response_code) << " " << status_message(http_response_code) << "\r\n" << headers << "\r\n";
+		result << pa_itoa(http_response_code) << " " << status_message(http_response_code) << "\r\n" << headers << "\r\n";
 		send_body(result.cstr(), result.length());
 		http_response_code=HEADERS_SENT;
 	}

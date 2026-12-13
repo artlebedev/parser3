@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.312 2026/12/13 17:21:22 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.313 2026/12/13 22:47:48 moko Exp $";
 
 // defines
 
@@ -800,9 +800,9 @@ static void _list(Request& r, MethodParams& params) {
 			*row+=new String(ffblk.is_symlink() ? "1" : "0", String::L_CLEAN);
 			if(stat) {
 				*row+=VDouble(ffblk.size()).get_string();
-				*row+=new String(pa_uitoa(ffblk.c_timestamp()), String::L_CLEAN);
-				*row+=new String(pa_uitoa(ffblk.m_timestamp()), String::L_CLEAN);
-				*row+=new String(pa_uitoa(ffblk.a_timestamp()), String::L_CLEAN);
+				*row+=new String(pa_itoa(ffblk.c_timestamp()), String::L_CLEAN);
+				*row+=new String(pa_itoa(ffblk.m_timestamp()), String::L_CLEAN);
+				*row+=new String(pa_itoa(ffblk.a_timestamp()), String::L_CLEAN);
 			}
 			table+=row;
 		}

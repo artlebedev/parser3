@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.479 2026/12/12 19:27:53 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.480 2026/12/13 22:47:48 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -503,8 +503,8 @@ Table &Request::Exception_trace::table(Request &r, const String* problem_source,
 			Operation::Origin origin=trace.origin();
 			if(origin.file_no) {
 				*row+=new String(r.file_list[origin.file_no], String::L_TAINTED); // 'file' column
-				*row+=new String(pa_uitoa(1+origin.line), String::L_CLEAN); // 'lineno' column
-				*row+=new String(pa_uitoa(1+origin.col), String::L_CLEAN); // 'colno' column
+				*row+=new String(pa_itoa(1+origin.line), String::L_CLEAN); // 'lineno' column
+				*row+=new String(pa_itoa(1+origin.col), String::L_CLEAN); // 'colno' column
 			}
 			stack_trace+=row;
 		}

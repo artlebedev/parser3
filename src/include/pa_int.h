@@ -8,7 +8,7 @@
 #ifndef PA_INT_H
 #define PA_INT_H
 
-#define IDENT_PA_INT_H "$Id: pa_int.h,v 1.8 2026/12/11 18:28:31 moko Exp $"
+#define IDENT_PA_INT_H "$Id: pa_int.h,v 1.9 2026/12/13 22:47:48 moko Exp $"
 
 // includes
 
@@ -67,6 +67,8 @@ template<typename T> char* pa_itoa(T n){
 }
 
 template<typename T> char* pa_uitoa(T n, T base=10){
+	(void)sizeof(char[(T)-1 > 0 ? 1 : -1]); // "negative size" compile error for a signed type: use pa_itoa
+
 	char buf[MAX_NUMBER + 1];
 	char* pos=buf + MAX_NUMBER;
 	*pos='\0';
