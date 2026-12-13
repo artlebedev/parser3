@@ -144,6 +144,8 @@ $s[^h.foreach[k;v]{
 
 check large date timestamp: ^json:string[^date::create[9000-01-01]; $.date[unix-timestamp] ]
 
+check date before 1970 timestamp: ^json:string[^date::create[1965-01-01]; $.date[unix-timestamp] ]
+
 
 
 @2string[value;options]
