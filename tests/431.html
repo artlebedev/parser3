@@ -28,6 +28,9 @@ $c[^array::copy[$a]]
 2.7 $c.10[value] $c.6[data6] ^c.remove(10) ^json:string[$c; $.array[array] ] ^c.count[all]
 2.8 $a[v0;v1;v2;v3] ^a.delete(1+1) ^a.delete[3] ^json:string[$a; $.array[array] ]
 2.9 $a[v0;v1;v2;v3;v4] ^a.delete(1+1) ^a.delete[3] ^json:string[$a; $.array[array] ]
+2.10 $a[v0;v1;v2] ^a.pop[] $a.4[v4] ^json:string[$a; $.array[object] ]
+2.11 $a[v0;v1;v2] ^a.remove(0) $a.4[v4] ^json:string[$a; $.array[object] ]
+2.12 $a[v0;v1;v2] ^a.delete(1) ^a.compact[] $a.4[v4] ^json:string[$a; $.array[object] ]
 
 key
 
@@ -55,6 +58,8 @@ key
      ^b.compact[] ^b.count[] ^json:string[$b; $.array[object] ]
      ^c.compact[undef] ^c.count[] ^json:string[$c; $.array[object] ]
      ^try-catch{ ^b.compact[bug] }
+
+3.11 $a[^array::copy[ $.1[v1] $.2[v2] ]] $r[^a.reverse[]] ^r.count[all] ^r.pop[]
 
 @test-join[options]
 $b[0;1]

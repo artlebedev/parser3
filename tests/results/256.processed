@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 5920
+Content-Length: 5958
 
 <h3>hash</h3>
 {
@@ -62,7 +62,8 @@ Content-Length: 5920
 {"c1":"v4","c2":"v5","c3":"v6"},
 {"c1":"v7","c2":"v8","c3":"v9","3":"v0"},
 {"c1":"vA\""},
-{"c1":"vB\\"}
+{"c1":"vB\\"},
+{}
 ]
 }, {
 	"table_nameless_empty":[],
@@ -86,7 +87,8 @@ Content-Length: 5920
 		{"c1":"v4","c2":"v5","c3":"v6"},
 		{"c1":"v7","c2":"v8","c3":"v9","3":"v0"},
 		{"c1":"vA\""},
-		{"c1":"vB\\"}
+		{"c1":"vB\\"},
+		{}
 	]
 }, {
 "table_nameless_empty":[
@@ -119,7 +121,8 @@ null,
 ["v4","v5","v6"],
 ["v7","v8","v9","v0"],
 ["vA\""],
-["vB\\"]
+["vB\\"],
+[""]
 ]
 }, {
 	"table_nameless_empty":[
@@ -152,7 +155,8 @@ null,
 		["v4","v5","v6"],
 		["v7","v8","v9","v0"],
 		["vA\""],
-		["vB\\"]
+		["vB\\"],
+		[""]
 	]
 }, {
 "table_nameless_empty":[],
@@ -176,7 +180,8 @@ null,
 ["v4","v5","v6"],
 ["v7","v8","v9","v0"],
 "vA\"",
-"vB\\"
+"vB\\",
+[""]
 ]
 }, {
 	"table_nameless_empty":[],
@@ -200,7 +205,8 @@ null,
 		["v4","v5","v6"],
 		["v7","v8","v9","v0"],
 		"vA\"",
-		"vB\\"
+		"vB\\",
+		[""]
 	]
 }, "exception":"unsupported, must be 'array', 'object' or 'compact'. That's OK"
 <h3>my</h3>
