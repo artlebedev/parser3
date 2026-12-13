@@ -21,7 +21,7 @@
 #include "pa_uue.h"
 #include "pa_threads.h"
 
-volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.155 2026/12/12 19:17:11 moko Exp $" IDENT_PA_VMAIL_H;
+volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.156 2026/12/13 00:00:38 moko Exp $" IDENT_PA_VMAIL_H;
 
 #ifdef WITH_MAILRECEIVE
 extern "C" {
@@ -796,7 +796,7 @@ static void store_message_element(HashStringValue::key_type raw_element_name, Ha
 				info->to=new String;
 			envelope=info->to;
 		}
-		mail_line=mail_address_list(mail, info->charsets.mail(), column, envelope);
+		mail_line=mail_address_list(String::C(source_line_cstr, source_line.length()), info->charsets.source(), column, envelope); // before transcoding: its &#NNN; would be split at ;
 		if(info->extract_to && is_bcc) // blinding it
 			return;
 	} else

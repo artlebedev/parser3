@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 7121
+Content-Length: 7130
 
 addresses
 <pre>From: =?UTF-8?B?0JjQstCw0L3QvtCyLCDQmNCy0LDQvQ==?= <иван@xn--80a1acny.xn--p1ai>
@@ -109,7 +109,7 @@ Content-Transfer-Encoding: 8bit
 
 text</pre>
 windows-1251
-<pre>From: =?WINDOWS-1251?B?zvLv8ODi6PLl6/w=?= <from@xn--80a1acny.xn--p1ai>
+<pre>From: =?UTF-8?B?0J7RgtC/0YDQsNCy0LjRgtC10LvRjA==?= <from@xn--80a1acny.xn--p1ai>
 To: to@parser3test
 Subject: =?WINDOWS-1251?B?0uXs4CDv6PH87OA=?=
 MIME-Version: 1.0
