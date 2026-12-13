@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.311 2026/12/10 20:20:59 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.312 2026/12/13 17:21:22 moko Exp $";
 
 // defines
 
@@ -226,8 +226,8 @@ static void _move(Request& r, MethodParams& params) {
 		keep_empty_dirs);
 }
 
-static void copy_process_source(struct stat&, int from_file, const String&, void *context) {
-	int& to_file=*static_cast<int *>(context);
+static void copy_process_target(int to_file, void *context) {
+	int from_file=*static_cast<int *>(context);
 
 	int nCount=0;
 	do {
@@ -240,9 +240,17 @@ static void copy_process_source(struct stat&, int from_file, const String&, void
 	} while(nCount > 0);
 }
 
-static void copy_open_target(int f, void *from_spec) {
-	String& file_spec=*static_cast<String *>(from_spec);
-	file_read_action_under_lock(file_spec, "copy", copy_process_source, &f);
+#ifndef DOXYGEN
+struct Copy_target_info {
+	const String* to_spec;
+	bool append;
+};
+#endif
+
+// the source is opened first: a missing one leaves the target untouched
+static void copy_open_target(struct stat&, int from_file, const String&, void *context) {
+	Copy_target_info& info=*static_cast<Copy_target_info *>(context);
+	file_write_action_under_lock(*info.to_spec, "copy", copy_process_target, &from_file, false /*as text*/, info.append);
 }
 
 static void _copy(Request& r, MethodParams& params) {
@@ -263,14 +271,9 @@ static void _copy(Request& r, MethodParams& params) {
 
 	String from_spec = r.full_disk_path(vfrom_file_name.as_string());
 	const String& to_spec = r.full_disk_path(vto_file_name.as_string());
-	
-	file_write_action_under_lock(
-			to_spec,
-			"copy",
-			copy_open_target,
-			&from_spec,
-			false /*as text*/,
-			append);
+
+	Copy_target_info info={&to_spec, append};
+	file_read_action_under_lock(from_spec, "copy", copy_open_target, &info);
 }
 
 static void _load_pass_param(
@@ -837,7 +840,9 @@ static void _lock(Request& r, MethodParams& params) {
 			file_spec,
 			"lock",
 			lock_execute_body,
-			&info);
+			&info,
+			false /*as text*/,
+			true /*append: nothing is written, the file is not truncated*/);
 }
 
 static size_t afterlastslash(const String& str) {
