@@ -26,7 +26,7 @@
 #include "pa_array.h"
 #include "pa_varray.h"
 
-volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.388 2026/12/13 15:30:17 moko Exp $";
+volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.389 2026/12/13 21:40:00 moko Exp $";
 
 // class
 
@@ -1371,9 +1371,17 @@ static void join_named_row(Table& src, Table* dest) {
 	}
 	*dest+=dest_row;
 }
-static void join_nameless_row(Table& src, Table* dest) {
-	*dest+=src[src.current()];
+
+static Table::element_type copy_row(Table::element_type src_row) { // not shared with the source table
+	Table::element_type row(new ArrayString(src_row->count()));
+	row->append(*src_row);
+	return row;
 }
+
+static void join_nameless_row(Table& src, Table* dest) {
+	*dest+=copy_row(src[src.current()]);
+}
+
 static void _join(Request& r, MethodParams& params) {
 	if(Table* src=params.as_table(0, "source")){
 		Table::Action_options o=get_action_options(r, params, 1, *src);
@@ -1602,7 +1610,7 @@ static void _select(Request& r, MethodParams& params) {
 					break;
 
 				if(condition && ++appended > (size_t)offset && source_table.valid(row)) // ...condition is true, adding to the result
-					result_table+=source_table[row];
+					result_table+=copy_row(source_table[row]);
 				if(row==0) break;
 			}
 		} else {
@@ -1615,7 +1623,7 @@ static void _select(Request& r, MethodParams& params) {
 					break;
 
 				if(condition && ++appended > (size_t)offset && source_table.valid(row)) // ...condition is true, adding to the result
-					result_table+=source_table[row];
+					result_table+=copy_row(source_table[row]);
 			}
 		}
 	}
