@@ -21,7 +21,7 @@
 #include "pa_uue.h"
 #include "pa_threads.h"
 
-volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.156 2026/12/13 00:00:38 moko Exp $" IDENT_PA_VMAIL_H;
+volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.157 2026/12/13 22:36:20 moko Exp $" IDENT_PA_VMAIL_H;
 
 #ifdef WITH_MAILRECEIVE
 extern "C" {
@@ -242,7 +242,7 @@ static void MimePart2body(GMimeObject *parent, GMimeObject *part, gpointer data)
 			partType=P_MESSAGE;
 		} else {
 			const char *disposition=g_mime_object_get_disposition(part);
-			if(!disposition || strcmp(disposition, GMIME_DISPOSITION_ATTACHMENT)){
+			if(!disposition || strcasecmp(disposition, GMIME_DISPOSITION_ATTACHMENT)){
 				if(g_mime_content_type_is_type(type, "text", "plain"))
 					partType=P_TEXT;
 				else if(g_mime_content_type_is_type(type, "text", "html"))
@@ -312,6 +312,7 @@ static void MimePart2body(GMimeObject *parent, GMimeObject *part, gpointer data)
 					putReceived(partHash, VALUE_NAME, vfile);
 				} else {
 					// P_TEXT, P_HTML
+					add_filter(gstream, g_mime_filter_crlf_new(false, false));
 					if(Value *charset=vcontent_type->hash().get("Charset"))
 						add_filter(gstream, g_mime_filter_charset_new(charset->get_string()->cstr(), source_charset->NAME_CSTR()));
 					
@@ -391,11 +392,7 @@ static void gmime_init() {
 /// the message of the stream into the hash, the same for the incoming one and the one in memory. The reference to the @a source stays with the caller
 static void parse_stream(Request& r, GMimeStream *source, HashStringValue& received) {
 	source_charset=&r.charsets.source();
-	// create stream with CRLF filter
-	GMimeStream *stream = g_mime_stream_filter_new(source);
-	Temp_gobject_ref stream_ref(stream);
-	add_filter(stream, g_mime_filter_crlf_new(false, false));
-	GMimeParser *parser = g_mime_parser_new_with_stream(stream);
+	GMimeParser *parser = g_mime_parser_new_with_stream(source);
 	Temp_gobject_ref parser_ref(parser);
 	try {
 		// parse the message
@@ -733,6 +730,9 @@ struct Store_message_element_info {
 static void store_message_element(HashStringValue::key_type raw_element_name, HashStringValue::value_type element_value, Store_message_element_info *info) {
 	const String& low_element_name=String(raw_element_name, String::L_TAINTED).change_case(info->charsets.source(), String::CC_LOWER);
 
+	if(info->backward_compatibility && raw_element_name=="body")
+		return; // becomes the text part
+
 	// exclude internals
 	if(low_element_name==MAIL_OPTIONS_NAME
 		|| low_element_name==CHARSET_NAME
@@ -968,10 +968,8 @@ const String& VMail::message_hash_to_string(Request& r, HashStringValue* message
 		// for backward compatibilyty $.body+$.content-type -> $.text[$.value[] $.content-type[]]
 
 		Value* body=message_hash->get("body");
-		if(body) {
-			message_hash->remove(String::Body("body"));
-			info.backward_compatibility=true;
-		}
+		if(body)
+			info.backward_compatibility=true; // body is skipped in store_message_element, the hash is not changed
 		message_hash->for_each<Store_message_element_info*>(store_message_element, &info);
 
 		if(body) {
