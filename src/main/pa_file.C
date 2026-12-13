@@ -17,7 +17,7 @@
 #include <direct.h>
 #endif
 
-volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.20 2026/12/12 14:40:57 moko Exp $" IDENT_PA_FILE_H;
+volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.21 2026/12/13 21:40:19 moko Exp $" IDENT_PA_FILE_H;
 
 // a tainted path scheme (file://, http:// or parser://) would be accepted
 //#define IGNORE_FILE_PREFIX_LANGUAGES
@@ -230,7 +230,7 @@ File_read_result file_read_binary(const String& file_spec, bool fail_on_read_pro
 File_read_result file_read(Request_charsets& charsets, const String& file_spec,
 			bool as_text, HashStringValue *options,
 			bool fail_on_read_problem,
-			size_t offset = 0, size_t limit = 0, bool transcode_text_result = true) {
+			uint64_t offset = 0, size_t limit = 0, bool transcode_text_result = true) {
 	File_read_result result = {false, 0, 0, 0};
 	if(options){
 		int valid_options = pa_get_valid_file_options_count(*options);
@@ -273,12 +273,12 @@ File_read_result file_load(Request& r, const String& file_spec,
 			bool fail_on_read_problem,
 			bool transcode_text_result) {
 
-	size_t offset = 0;
+	uint64_t offset = 0;
 	size_t limit = 0;
 
 	if(options){
 		if(Value *voffset = (Value *)options->get(sql_offset_name))
-			offset = r.process(*voffset).as_int();
+			offset = r.process(*voffset).as_wint(); // beyond 2 GiB
 		if(Value *vlimit = (Value *)options->get(sql_limit_name))
 			limit = r.process(*vlimit).as_int();
 		// no check on options count here
