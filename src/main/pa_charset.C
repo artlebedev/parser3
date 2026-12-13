@@ -12,7 +12,7 @@
 // we are using some pcre_internal.h stuff as well
 #include "../lib/pcre/pa_pcre_internal.h"
 
-volatile const char * IDENT_PA_CHARSET_C="$Id: pa_charset.C,v 1.123 2026/12/10 21:18:57 moko Exp $" IDENT_PA_CHARSET_H;
+volatile const char * IDENT_PA_CHARSET_C="$Id: pa_charset.C,v 1.124 2026/12/13 17:22:40 moko Exp $" IDENT_PA_CHARSET_H;
 
 #ifdef XML
 #include "libxml/xmlmemory.h"
@@ -105,6 +105,16 @@ inline XMLByte *append_hex_16(XMLByte *dest, unsigned int c, const char* prefix=
     *dest++=hex_digits[(c >> 4) & 0x0F];
     *dest++=hex_digits[(c) & 0x0F];
     return dest;
+}
+
+/// the chars after U+FFFF are a surrogate pair, as in JavaScript and JSON
+inline XMLByte *append_hex_utf16(XMLByte *dest, unsigned int c, const char* prefix) {
+	if(c>0xFFFF){
+		c-=0x10000;
+		dest=append_hex_16(dest, 0xD800 + (c >> 10), prefix);
+		c=0xDC00 + (c & 0x3FF);
+	}
+	return append_hex_16(dest, c, prefix);
 }
 
 // methods
@@ -433,9 +443,8 @@ static int transcodeFromUTF8(const XMLByte* srcData, int& srcLen, XMLByte* toFil
 		}
 		tmpVal-=gUTFOffsets[trailingBytes];
 		
-		//  If it will fit into a single char, then put it in. Otherwise
-		//  fail [*encode it as a surrogate pair. If its not valid, use the
-		//  replacement char.*]
+		//  If it will fit into a single char, then put it in or &#decimal;
+		//  if the charset has no such char. Otherwise %XX of its bytes
 		if(!(tmpVal & 0xFFFF0000)) {
 			if(XMLByte xlat=xlatOneTo(tmpVal, tables, 0))
 				*outPtr++=xlat;
@@ -556,7 +565,7 @@ size_t Charset::calc_escaped_length_UTF8(XMLByte* src, size_t src_length){
 		if(i.getCharSize()==1)
 			dest_length+=!need_escape(i.getFirstByte())?1/*as-is*/:3/*%XX*/;
 		else
-			dest_length+=6; // %uXXXX
+			dest_length+=i.getCharSize()>3 ? 12 : 6; // %uXXXX or a surrogate pair
 	}
 
 	return dest_length;
@@ -572,7 +581,7 @@ size_t Charset::calc_escaped_length(const XMLByte* src, size_t src_length, const
 		if(char_size==1)
 			dest_length+=(!first_byte/*replacement char '?'*/ || !need_escape(first_byte))?1:3/*'%XX'*/;
 		else
-			dest_length+=6; // %uXXXX
+			dest_length+=char_size>3 ? 12 : 6; // %uXXXX or a surrogate pair
 	}
 
 	return dest_length;
@@ -602,7 +611,7 @@ size_t Charset::calc_escaped_length(const String::C src, const Charset& source_c
 		} else \
 			*dest_ptr++='?'; /* replacement char '?' */ \
 	else \
-		dest_ptr=append_hex_16(dest_ptr, UTF8_char, "%u"); /* %uXXXX */
+		dest_ptr=append_hex_utf16(dest_ptr, UTF8_char, "%u"); /* %uXXXX */
 
 
 size_t Charset::escape_UTF8(const XMLByte* src, size_t src_length, XMLByte* dest) {
@@ -673,7 +682,7 @@ size_t Charset::calc_JSON_escaped_length_UTF8(XMLByte* src, size_t src_length){
 			XMLByte first_byte=i.getFirstByte();
 			dest_length+=need_json_escape(first_byte) ? 2 : (first_byte < 0x20 && first_byte /* 0 replacement char is '?' */) ? 6 : 1;
 		} else
-			dest_length+=6; // \uXXXX
+			dest_length+=i.getCharSize()>3 ? 12 : 6; // \uXXXX or a surrogate pair
 	}
 
 	return dest_length;
@@ -689,7 +698,7 @@ size_t Charset::calc_JSON_escaped_length(const XMLByte* src, size_t src_length, 
 		if(char_size==1)
 			dest_length+=need_json_escape(first_byte) ? 2 : (first_byte < 0x20 && first_byte /* 0 replacement char is '?' */) ? 6 : 1;
 		else
-			dest_length+=6; // \uXXXX
+			dest_length+=char_size>3 ? 12 : 6; // \uXXXX or a surrogate pair
 	}
 
 	return dest_length;
@@ -725,7 +734,7 @@ size_t Charset::calc_JSON_escaped_length(const String::C src, const Charset& sou
 						else *dest_ptr++=first_byte; \
 		} \
 	else \
-		dest_ptr=append_hex_16(dest_ptr, UTF8_char, "\\u"); // \uXXXX
+		dest_ptr=append_hex_utf16(dest_ptr, UTF8_char, "\\u"); // \uXXXX
 
 
 size_t Charset::escape_JSON_UTF8(const XMLByte* src, size_t src_length, XMLByte* dest) {
@@ -923,13 +932,12 @@ void change_case_UTF8(const XMLByte* srcData, size_t srcLen, XMLByte* toFill, si
 		}
 		tmpVal-=gUTFOffsets[trailingBytes];
 		
-		//  If it will fit into a single char, then put it in. Otherwise
-		//  fail [*encode it as a surrogate pair. If its not valid, use the
-		//  replacement char.*]
+		//  If it will fit into a single char, then change its case
 		if(!(tmpVal & 0xFFFF0000))
 			change_case_UTF8(tmpVal, outPtr, table);
-		else
-			throw Exception(0, 0, "change_case_UTF8 error: too big tmpVal(0x%08X)", tmpVal);
+		else // the case table is 16-bit, the chars after U+FFFF (emoji) are kept as-is
+			for(const XMLByte* from=srcPtr-trailingBytes-1; from<srcPtr; )
+				*outPtr++=*from++;
 	}
 	
 	if(srcPtr!=outPtr)
