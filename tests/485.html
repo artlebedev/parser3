@@ -1,0 +1,5 @@
+# json escapes chars after U+FFFF (emoji) as a surrogate pair if the response charset is not UTF-8
+@main[]
+^to-1251[]
+1. ^json:string[z😀б]
+2. ^json:string[$.[ключ 😀][😀😀]]

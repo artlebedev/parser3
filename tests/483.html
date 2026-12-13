@@ -1,0 +1,9 @@
+# empty regex matches (\b, x*) in UTF-8 multibyte chars split test
+@main[]
+$s[Привет мир]
+1. ^s.match[\b][g]{|}
+2. ^s.match[x*][g]{.}
+3. $p[^s.split[^regex::create[\b][g]]]^p.menu{[$p.piece]}
+$s[z😀б]
+4. ^s.match[x*][g]{.}
+5. ^s.match[x*][g']{[$match.prematch]}
