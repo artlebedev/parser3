@@ -26,7 +26,7 @@
 #include "pa_array.h"
 #include "pa_varray.h"
 
-volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.386 2026/11/29 13:29:18 moko Exp $";
+volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.387 2026/12/13 02:51:03 moko Exp $";
 
 // class
 
@@ -818,9 +818,9 @@ struct Row_info {
 };
 #endif
 static void table_row_to_hash(Table::element_type row, Row_info *info) {
+	info->table->set_current(info->row++); // change context row, before rows without key are ignored
 	const String* key;
 	if(info->key_code) {
-		info->table->set_current(info->row++); // change context row
 		Value& sv_processed=info->r->process(*info->key_code);
 		key=&sv_processed.as_string();
 	} else {
@@ -880,8 +880,6 @@ static void table_row_to_hash(Table::element_type row, Row_info *info) {
 			break;
 		}
 		case C_CODE: {
-			if(!info->key_code)
-				info->table->set_current(info->row++); // change context row
 			exist=info->hash->put_dont_replace(*key, &info->r->process(*info->value_code));
 			break;
 		}

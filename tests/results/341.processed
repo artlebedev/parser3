@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 3358
+Content-Length: 3406
 
 I. named
 Code coverage tests:
@@ -258,4 +258,9 @@ n6. {
 "1":"",
 "2":"",
 "3":""
+}
+III. row without key
+{
+"1":"Alice",
+"2":"Bob"
 }

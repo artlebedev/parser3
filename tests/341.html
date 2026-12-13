@@ -33,6 +33,15 @@ $n[^table::create{name
 
 ^core[]
 
+III. row without key
+
+$t[^table::create{name	id
+Alice	1
+Guest
+Bob	2
+}]
+^json:string[^t.hash[id]{$t.name}]
+
 @core[]
 
 Code coverage tests:
