@@ -8,9 +8,16 @@
 5. ^show[-1.]
 6. ^show[-1.1]
 
+7. second sign, leading zeros: ^double[--5] ^double[+-5] ^double[-+5] ^double[0-5] ^double[0 5] ^double[0+5] ^double[-0-5]
+8. exponent after zero: ^double[0e0] ^double[0e+00] ^double[-0e0] ^double[0E5] ^double[007] ^double[-007.5] ^double[0x1F] ^double[-0x1F]
+9. json: $j[^json:parse[[0e0, 0E+5, -0e-1, 10e2]]]^j.foreach[;v]{$v}[ ]
+
 another exception, inside pa_ato_any, without even sign:
 d2. ^try-catch{^date::create[ +4000000000-12-01]}
 d3. ^try-catch{^date::create[ -8000000000-12-01]}
 
 @show[s]
 ^try-catch{^s.int[]} ^try-catch{^s.double[]}
+
+@double[s]
+^try{$s=^s.double[]}{$exception.handled(true)$s=error}
