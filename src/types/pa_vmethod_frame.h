@@ -8,7 +8,7 @@
 #ifndef PA_VMETHOD_FRAME_H
 #define PA_VMETHOD_FRAME_H
 
-#define IDENT_PA_VMETHOD_FRAME_H "$Id: pa_vmethod_frame.h,v 1.149 2026/09/26 21:34:36 moko Exp $"
+#define IDENT_PA_VMETHOD_FRAME_H "$Id: pa_vmethod_frame.h,v 1.150 2026/12/13 00:20:25 moko Exp $"
 
 #include "pa_symbols.h"
 #include "pa_wcontext.h"
@@ -57,8 +57,11 @@ public:
 	/// handy is-value-a-junction ensurer
 	Value& as_junction(int index, const char* msg) {
 		Value& value=get(index);
-		if(value.get_junction())
-			return value;
+		if(Junction* junction=value.get_junction()) {
+			if(junction->method_frame) // a method junction has none
+				return value;
+			throw Exception(PARSER_RUNTIME, 0, "%s (parameter #%d is junction used outside of context)", msg, 1+index);
+		}
 		throw Exception(PARSER_RUNTIME, 0, "%s (parameter #%d is '%s')", msg, 1+index, value.type());
 	}
 

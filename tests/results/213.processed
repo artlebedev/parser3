@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 184
+Content-Length: 597
 
 a12312312b
 <br />
@@ -14,4 +14,16 @@ a!!!!!!!!b
 Exception type: parser.runtime,
 Source: match,
 Comment: replacement option should be junction or string
+<br />
+Exception type: parser.runtime,
+Source: match,
+Comment: replacement must be code (parameter #3 is junction used outside of context)
+<br />
+Exception type: parser.runtime,
+Source: try,
+Comment: catch_code must be code (parameter #2 is junction used outside of context)
+<br />
+Exception type: parser.runtime,
+Source: cache,
+Comment: catch_code must be code (parameter #4 is junction used outside of context)
 <br />

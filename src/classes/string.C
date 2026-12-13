@@ -22,7 +22,7 @@
 #include "pa_vregex.h"
 #include "pa_charsets.h"
 
-volatile const char * IDENT_STRING_C="$Id: string.C,v 1.272 2026/12/10 22:16:17 moko Exp $";
+volatile const char * IDENT_STRING_C="$Id: string.C,v 1.273 2026/12/13 00:20:25 moko Exp $";
 
 // class
 
@@ -446,7 +446,7 @@ static void _match(Request& r, MethodParams& params) {
 
 		Value* replacement=&params[replacement_index];
 		if(replacement->get_junction()){
-			replacement_code=replacement;
+			replacement_code=&params.as_junction(replacement_index, "replacement must be code");
 			is_junction=true;
 		} else if(replacement->is_string()){
 			if(replacement->is_defined())
