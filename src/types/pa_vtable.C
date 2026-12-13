@@ -11,7 +11,7 @@
 #include "pa_vvoid.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VTABLE_C="$Id: pa_vtable.C,v 1.61 2026/10/12 21:59:21 moko Exp $" IDENT_PA_VTABLE_H;
+volatile const char * IDENT_PA_VTABLE_C="$Id: pa_vtable.C,v 1.62 2026/12/13 02:43:10 moko Exp $" IDENT_PA_VTABLE_H;
 
 #ifndef DOXYGEN
 struct Record_info {
@@ -143,17 +143,17 @@ String& VTable::get_json_string_object(String& result, const char *indent) {
 	size_t columns_count = (columns) ? columns->count() : 0;
 
 	for(Array_iterator<ArrayString*> r(ltable); r; ) {
-		indent ? result << "\n\t" << indent << "{\"" : result << "\n{\"";
+		indent ? result << "\n\t" << indent << "{" : result << "\n{";
 
 		ArrayString* row=r.next();
 		for(size_t index=0; index<row->count(); index++){
-			if(index)
-				result << "\",\"";
+			result << (index ? ",\"" : "\""); // an empty row is {}
 			result.append(index < columns_count ? *columns->get(index) : String(pa_uitoa(index)), String::L_JSON, true/*forced lang*/);
 			result << "\":\"";
 			result.append(*row->get(index), String::L_JSON, true/*forced lang*/);
+			result << "\"";
 		}
-		r ? result << "\"}," : result << "\"}\n" << indent;
+		r ? result << "}," : result << "}\n" << indent;
 	}
 	return result;
 }
