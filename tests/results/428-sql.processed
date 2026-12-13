@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 4538
+Content-Length: 4738
 
 
 		
@@ -184,3 +184,20 @@ Content-Length: 4538
 		{"0":"0","food":"parrot","2":"grain","3":"alwayws","4":"1"}
 	]
 } - note: there are missed and numeric columns in second query, but it better then exception
+
+	1.13 	
+	{
+	"cat":true,
+	"dog":true,
+	"hamster":true,
+	"parrot":true,
+	"5":{
+		"pet":"cat"
+	},
+	"10":{
+		"pet":"dog"
+	},
+	"1":{
+		"pet":"hamster"
+	}
+} - one column query does not change the next one

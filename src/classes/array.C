@@ -17,7 +17,7 @@
 #include "pa_vbool.h"
 #include "pa_vmethod_frame.h"
 
-volatile const char * IDENT_ARRAY_C="$Id: array.C,v 1.47 2026/12/13 02:41:40 moko Exp $";
+volatile const char * IDENT_ARRAY_C="$Id: array.C,v 1.48 2026/12/13 15:46:04 moko Exp $";
 
 // class
 
@@ -43,6 +43,7 @@ static void _copy_or_add(Request& r, MethodParams& params) {
 		Value& vsrc=params.as_no_junction(0, PARAM_ARRAY_OR_HASH);
 		VArray& self=GET_SELF(r, VArray);
 		ArrayValue& self_array=self.array();
+		self_array.invalidate(); // before put, an invalid index throws
 
 		if(VArray* src=dynamic_cast<VArray*>(&vsrc)) {
 			if(src==&self)
@@ -64,7 +65,6 @@ static void _copy_or_add(Request& r, MethodParams& params) {
 				self_array.put(VArray::index(i.key()), i.value());
 			}
 		}
-		self_array.invalidate();
 	}
 }
 
@@ -173,6 +173,7 @@ public:
 		columns(new ArrayString),
 		one_bool_column(false),
 		value_type(avalue_type),
+		columns_count(0),
 		empty(0) {
 	}
 
@@ -182,6 +183,7 @@ public:
 				// another query in multi_statements mode
 				columns=new ArrayString;
 				columns_count=0;
+				one_bool_column=false;
 			}
 			*columns+=&STRING(str);
 			return false;
@@ -324,6 +326,7 @@ public:
 		column_index(0),
 		columns(new ArrayString),
 		value_type(avalue_type),
+		columns_count(0),
 		empty(0) {
 	}
 

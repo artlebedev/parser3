@@ -89,6 +89,8 @@
 	1.11 ^a[select 0,food from pets^;select 1,pets.* from pets; $.type[table] ]
 	1.12 ^a[select 0,food from pets^;select 0,pets.* from pets; $.type[table] ]
 
+	1.13 ^a[select weigth from pets^;select weigth+10,pet from pets] - one column query does not change the next one
+
 @a[query;options]
 	$h[^array::sql{$query}[$options ^if($SPARSE){ $.sparse(true) } ^if($DISTINCT){ $.distinct(true) } ]]
 	^json:string[$h; $.indent(1) ^if($SPARSE){ $.array[object] } ]

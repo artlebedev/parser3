@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 1774
+Content-Length: 1899
 
 0.1 Exception type: number.format,
 Source: copy,
@@ -7,6 +7,14 @@ Comment: '-7' is out if range (negative)
 0.2 Exception type: number.format,
 Source: copy,
 Comment: '12x5' is an invalid number (int)
+0.3 Exception type: number.format,
+Source: add,
+Comment: 'bad' is an invalid number (int)
+3 {
+"0":"v0",
+"1":"v1",
+"2":"v5"
+}
 join
 1.1 negative limit: [
 "0",

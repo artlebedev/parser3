@@ -27,4 +27,6 @@
 
 	1.11 ^h[select 0,food from pets^;select 1,pets.* from pets; $.type[table] $.distinct(true) ] - different structure for each query as key differs
 	1.12 ^h[select 0,food from pets^;select 0,pets.* from pets; $.type[table] $.distinct(true) ] - note: there are missed and numeric columns in second query, but it better then exception
+
+	1.13 ^h[select pet from pets^;select weigth,pet from pets; $.distinct(true) ] - one column query does not change the next one
 }

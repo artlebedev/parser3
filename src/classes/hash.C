@@ -18,7 +18,7 @@
 #include "pa_vbool.h"
 #include "pa_vmethod_frame.h"
 
-volatile const char * IDENT_HASH_C="$Id: hash.C,v 1.177 2026/12/11 15:37:06 moko Exp $";
+volatile const char * IDENT_HASH_C="$Id: hash.C,v 1.178 2026/12/13 15:46:04 moko Exp $";
 
 // class
 
@@ -57,6 +57,7 @@ public:
 		columns(new ArrayString),
 		one_bool_column(false),
 		value_type(avalue_type),
+		columns_count(0),
 		empty(0) {
 	}
 
@@ -66,6 +67,7 @@ public:
 				// another query in multi_statements mode
 				columns=new ArrayString;
 				columns_count=0;
+				one_bool_column=false;
 			}
 			*columns+=new String(str, String::L_TAINTED /* no length as 0x00 can be inside */);
 			return false;
