@@ -8,7 +8,7 @@
 #ifndef PA_VREGEX_H
 #define PA_VREGEX_H
 
-#define IDENT_PA_VREGEX_H "$Id: pa_vregex.h,v 1.20 2026/10/22 19:34:39 moko Exp $"
+#define IDENT_PA_VREGEX_H "$Id: pa_vregex.h,v 1.21 2026/12/13 17:20:09 moko Exp $"
 
 // include
 
@@ -142,6 +142,10 @@ public: // usage
 
 	bool is_global_search(){
 		return (foptions[1] & MF_GLOBAL_SEARCH)!=0;
+	}
+
+	bool is_utf8(){
+		return fcharset->isUTF8();
 	}
 
 private:

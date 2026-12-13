@@ -12,7 +12,7 @@
 #include "pa_charset.h"
 #include "pa_vregex.h"
 
-volatile const char * IDENT_PA_STRING_C="$Id: pa_string.C,v 1.293 2026/12/11 14:16:50 moko Exp $" IDENT_PA_STRING_H;
+volatile const char * IDENT_PA_STRING_C="$Id: pa_string.C,v 1.294 2026/12/13 17:20:09 moko Exp $" IDENT_PA_STRING_H;
 
 const String String::Empty;
 
@@ -581,6 +581,7 @@ Table* String::match(VRegex* vregex, Row_action row_action, void *info, int& mat
 	int poststart=0;
 	int postfinish=length();
 	int action_was_executed=-1;
+	int skipped=0;
 	while(true) {
 		int exec_result=vregex->exec(subject, subject_length, ovector, ovector_size, prestart);
 
@@ -591,7 +592,8 @@ Table* String::match(VRegex* vregex, Row_action row_action, void *info, int& mat
 		poststart=ovector[1];
 
 		if (prestart==poststart && action_was_executed==1){
-			prestart++;
+			skipped=vregex->is_utf8() ? lengthUTF8Char(subject[prestart]) : 1; // not into the middle of a char
+			prestart+=skipped;
 			action_was_executed=0;
 			continue;
 		}
@@ -613,7 +615,7 @@ Table* String::match(VRegex* vregex, Row_action row_action, void *info, int& mat
 		}
 		
 		matches_count++;
-		row_action(table, row, prestart - !action_was_executed, prefinish, poststart, postfinish, info);
+		row_action(table, row, prestart - (action_was_executed ? 0 : skipped), prefinish, poststart, postfinish, info);
 
 		if(!global || (size_t)poststart>=subject_length) // last step, avoid prestart++ after last char
 			break;
