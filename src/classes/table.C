@@ -26,7 +26,7 @@
 #include "pa_array.h"
 #include "pa_varray.h"
 
-volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.387 2026/12/13 02:51:03 moko Exp $";
+volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.388 2026/12/13 15:30:17 moko Exp $";
 
 // class
 
@@ -1304,6 +1304,8 @@ inline Table::element_type row_from_string(Request& r, MethodParams& params){
 		char *data=sdata.base;
 		while( lsplit_sresult sr=lsplit(&data, separator, encloser, sdata) )
 			*row+=sr.piece;
+		if(row->count() && row->get(row->count()-1)->is_empty()) // the last empty cell is not added, as split does
+			row->remove(row->count()-1);
 	} else
 		string.split(*row, 0, separator, String::L_AS_IS);
 
@@ -1314,33 +1316,44 @@ static void _append(Request& r, MethodParams& params) {
 	VTable vtable=GET_SELF(r, VTable);
 	Table& table=vtable.table();
 
+	if(table.count() >= pa_array_limit) // before the row is added
+		throw Exception(PARSER_RUNTIME, 0, "table size (%d) exceeds limit $MAIN:LIMITS.max_array_size (%d)", table.count()+1, pa_array_limit);
+
 	HashStringValue* hash=params[0].get_hash();
 	if(hash){
 		Temp_current tc(table);
 		table+=new ArrayString();
 		table.set_current(table.count()-1);
-		hash->for_each<VTable*>(update_cell, &vtable);
+		try {
+			hash->for_each<VTable*>(update_cell, &vtable);
+		} catch(...) {
+			table.remove_current(); // no partially filled row
+			throw;
+		}
 	} else {
 		table+=row_from_string(r, params);
 	}
-
-	if(table.count() > pa_array_limit)
-		throw Exception(PARSER_RUNTIME, 0, "table size (%d) exceeds limit $MAIN:LIMITS.max_array_size (%d)", table.count(), pa_array_limit);
 }
 
 static void _insert(Request& r, MethodParams& params) {
 	VTable vtable=GET_SELF(r, VTable);
 	Table& table=vtable.table();
+
+	if(table.count() >= pa_array_limit) // before the row is added
+		throw Exception(PARSER_RUNTIME, 0, "table size (%d) exceeds limit $MAIN:LIMITS.max_array_size (%d)", table.count()+1, pa_array_limit);
+
 	HashStringValue* hash=params[0].get_hash();
 	if(hash){
 		table.insert(table.current(), new ArrayString());
-		hash->for_each<VTable*>(update_cell, &vtable);
+		try {
+			hash->for_each<VTable*>(update_cell, &vtable);
+		} catch(...) {
+			table.remove_current(); // no partially filled row
+			throw;
+		}
 	} else {
 		table.insert(table.current(), row_from_string(r, params));
 	}
-
-	if(table.count() > pa_array_limit)
-		throw Exception(PARSER_RUNTIME, 0, "table size (%d) exceeds limit $MAIN:LIMITS.max_array_size (%d)", table.count(), pa_array_limit);
 }
 
 static void _delete(Request& r, MethodParams&) {
@@ -1623,7 +1636,9 @@ static void _rename(Request& r, MethodParams& params) {
 		names=params.as_hash(0);
 
 	Table& table=GET_SELF(r, VTable).table();
-	if(Table::columns_type columns=table.columns()) {
+	if(Table::columns_type source_columns=table.columns()) {
+		Table::columns_type columns=new ArrayString(source_columns->count()); // a copy, to avoid sharing with other tables and templates
+		columns->append(*source_columns);
 		if(names){
 			for(size_t i=0; i<columns->count(); i++) {
 				const String *column = columns->get(i);
@@ -1641,7 +1656,7 @@ static void _rename(Request& r, MethodParams& params) {
 					columns->put(i, name_to);
 			}
 		}
-		table.column_names_init();
+		table.set_columns(columns);
 	} else
 		throw Exception(PARSER_RUNTIME, 0, "columns renaming is not supported for nameless tables");
 }

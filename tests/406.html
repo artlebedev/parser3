@@ -22,3 +22,13 @@ va	vb	vc	vd}]
 $t[^table::create[nameless]{va	vb	vc	vd}]
 
 10. ^try-catch{ ^t.rename[;] }
+
+$t[^table::create{a	b
+va	vb}]
+$c[^table::create[$t]]
+^c.rename[a;x]
+11. ^json:string[$t; $.table[array]] $t.a
+
+$l[^file:list[.;406\.html]]
+^l.rename[name;renamed]
+12. ^json:string[^file:list[.;406\.html]; $.table[array]]

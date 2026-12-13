@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 433
+Content-Length: 445
 
 [
 {"a":"1\n1x","b":"2","c":"3"},
@@ -11,7 +11,8 @@ Content-Length: 433
 {"a":"\"13\"","b":"14"},
 {"a":"15;16","b":"17"},
 {"a":"18","b":"19"},
-{"a":"20","b":"","c":"21"}
+{"a":"20","b":"","c":"21"},
+{"a":"26"}
 ]
 Exception type: parser.runtime,
 Source: append,

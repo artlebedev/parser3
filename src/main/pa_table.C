@@ -7,7 +7,7 @@
 
 #include "pa_table.h"
 
-volatile const char * IDENT_PA_TABLE_C="$Id: pa_table.C,v 1.79 2026/04/25 13:38:46 moko Exp $" IDENT_PA_TABLE_H;
+volatile const char * IDENT_PA_TABLE_C="$Id: pa_table.C,v 1.80 2026/12/13 15:30:17 moko Exp $" IDENT_PA_TABLE_H;
 
 #include "pa_exception.h"
 
@@ -115,6 +115,8 @@ bool Table::locate(const String& column, const String& value, Table::Action_opti
 
 void Table::offset(bool absolute, int offset) {
 	// not +lcount, but "if either operand is unsigned, the other shall be converted to unsigned" C++ rule works here
-	if(size_t lcount=count())
+	if(size_t lcount=count()){
+		offset%=(int)lcount; // offset+lcount must not be negative
 		fcurrent=((absolute?0:fcurrent)+offset+lcount)%lcount;
+	}
 }

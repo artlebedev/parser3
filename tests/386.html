@@ -10,3 +10,9 @@ $t[^table::create[nameless]{}]
 ^try-catch{ ^t.insert[ $.1[ok] $.2{bad} ] }
 
 ^json:string[$t]
+
+$t[^table::create{c1	c2	c3}]
+^t.append{1	2	}
+^try-catch{ ^t.append[ $.c1[ok] $.c3{bad} ] }
+
+^json:string[$t; $.table[array]]

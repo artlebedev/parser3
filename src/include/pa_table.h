@@ -8,7 +8,7 @@
 #ifndef PA_TABLE_H
 #define PA_TABLE_H
 
-#define IDENT_PA_TABLE_H "$Id: pa_table.h,v 1.79 2026/04/25 13:38:46 moko Exp $"
+#define IDENT_PA_TABLE_H "$Id: pa_table.h,v 1.80 2026/12/13 15:30:17 moko Exp $"
 
 #include "pa_types.h"
 #include "pa_hash.h"
@@ -39,6 +39,8 @@ public:
 
 	/// gets column names
 	columns_type columns() { return fcolumns; }
+
+	void set_columns(columns_type acolumns) { fcolumns=acolumns; column_names_init(); }
 
 	/// @return current pointer
 	size_t current() const { return fcurrent; }

@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 607
+Content-Length: 726
 
 1. Exception type: parser.runtime,
 Source: b,
@@ -22,3 +22,11 @@ Comment: column name must be string (parameter #2 is 'junction')
 10. Exception type: parser.runtime,
 Source: rename,
 Comment: columns renaming is not supported for nameless tables
+11. [
+["a","b"],
+["va","vb"]
+] va
+12. [
+["name","dir","symlink","size","cdate","mdate","adate"],
+["406.html","0","0"]
+]
