@@ -18,7 +18,7 @@
 #include "pa_base64.h"
 #include "pa_convert_utf.h"
 
-volatile const char * IDENT_PA_COMMON_C="$Id: pa_common.C,v 1.353 2026/12/10 21:21:59 moko Exp $" IDENT_PA_COMMON_H IDENT_PA_HASH_H IDENT_PA_INLINE_HASH_H IDENT_PA_ARRAY_H IDENT_PA_STACK_H;
+volatile const char * IDENT_PA_COMMON_C="$Id: pa_common.C,v 1.354 2026/12/13 17:40:59 moko Exp $" IDENT_PA_COMMON_H IDENT_PA_HASH_H IDENT_PA_INLINE_HASH_H IDENT_PA_ARRAY_H IDENT_PA_STACK_H;
 
 // defines for globals
 
@@ -271,6 +271,17 @@ char* unescape_chars(const char* cp, int len, Charset* charset, bool js){
 					if(isxdigit(c)){
 						escapedValue=(escapedValue << 4) + hex_value[c];
 						if(++jsCnt==4){
+							// a surrogate pair, as in JavaScript and JSON: %uD83D%uDE00
+							if(escapedValue>=0xD800 && escapedValue<0xDC00 && srcPos+6<len && (cp[srcPos+1]=='%' || (cp[srcPos+1]=='\\' && js)) && cp[srcPos+2]=='u'){
+								uint low=0;
+								int i=srcPos+3;
+								for(; i<srcPos+7 && isxdigit((uchar)cp[i]); i++)
+									low=(low << 4) + hex_value[(uchar)cp[i]];
+								if(i==srcPos+7 && low>=0xDC00 && low<0xE000){
+									escapedValue=0x10000 + ((escapedValue-0xD800) << 10) + (low-0xDC00);
+									srcPos+=6;
+								}
+							}
 							// transcode utf8 char to client charset (we can lost some chars here)
 							charset->store_Char(dst, (XMLCh)escapedValue, '?');
 							escapeState=EscapeRest;
