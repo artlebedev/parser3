@@ -3,6 +3,8 @@
 0.1 ^try-catch{ ^array::copy[ $.5[v5] $.-7[v7] ] }
 0.2 ^try-catch{ ^array::copy[ $.5[v5] $.12x5[v7] ] }
 0.3 $a[v0;v1] ^try-catch{ ^a.add[ $.5[v5] $.bad[v7] ] } ^a.count[] ^a.sort[;v]{$v} ^json:string[$a; $.array[object] ]
+0.4 $a[^array::create[]] ^try-catch{ ^a.append{v0}{^a.count[]v1}{^throw[bug;append;error]} } ^a.count[] ^a.sort[;v]{$v} ^json:string[$a; $.array[object] ]
+0.5 $a[^array::create[]] ^a.append{v0}{$a.5[v5]v6} ^a.count[] ^json:string[$a; $.array[object] ]
 
 join
 

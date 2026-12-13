@@ -17,7 +17,7 @@
 #include "pa_vbool.h"
 #include "pa_vmethod_frame.h"
 
-volatile const char * IDENT_ARRAY_C="$Id: array.C,v 1.48 2026/12/13 15:46:04 moko Exp $";
+volatile const char * IDENT_ARRAY_C="$Id: array.C,v 1.49 2026/12/13 15:56:15 moko Exp $";
 
 // class
 
@@ -609,15 +609,12 @@ static void _create_or_append_or_push(Request& r, MethodParams& params) {
 
 	int count=params.count();
 
-	if(array.count()){
-		for(int i=0; i<count; i++){
-			array+=&r.process(params[i]);
-			array.change_used(+1); // after each element, since an exception can occur
-		}
-	} else {
-		for(int i=0; i<count; i++)
-			array+=&r.process(params[i]);
-		array.confirm_all_used();
+	for(int i=0; i<count; i++){
+		array+=&r.process(params[i]);
+		if(array.count()==1)
+			array.confirm_all_used(); // was empty, the count is unknown there
+		else
+			array.change_used(+1); // after each element, since an exception or code in params can change the array
 	}
 }
 
