@@ -102,6 +102,11 @@
 5. kill: 1
 6. killed: redis: get failed: Server closed the connection
 7. no auto_reconnect: redis: connection is broken (auto_reconnect is not enabled): Server closed the connection
+
+8. select: OK OK
+9. kill: 1
+10. killed: redis: get failed: Server closed the connection
+11. reconnected to the selected db: in db 3
 === 005.html
 
 

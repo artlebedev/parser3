@@ -9,3 +9,8 @@ $b[^open_redis[]]
 5. kill: ^killer.client[KILL;ID;^b.client[ID]]
 6. killed: ^failed{^b.get[k]}
 7. no auto_reconnect: ^failed{^b.get[k]}
+$c[^open_redis[ $.auto_reconnect(1) ]]
+8. select: ^c.select(3) ^c.set[k;in db 3]
+9. kill: ^killer.client[KILL;ID;^c.client[ID]]
+10. killed: ^failed{^c.get[k]}
+11. reconnected to the selected db: ^c.get[k]
