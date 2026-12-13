@@ -17,7 +17,7 @@
 #include "pa_vbool.h"
 #include "pa_vmethod_frame.h"
 
-volatile const char * IDENT_ARRAY_C="$Id: array.C,v 1.46 2026/12/12 19:36:10 moko Exp $";
+volatile const char * IDENT_ARRAY_C="$Id: array.C,v 1.47 2026/12/13 02:41:40 moko Exp $";
 
 // class
 
@@ -494,12 +494,12 @@ static void _sql(Request& r, MethodParams& params) {
 	if(sparse){
 		SparseArray_sql_event_handlers handlers(distinct, array, value_type);
 		r.connection()->query(statement_cstr, placeholders_count, placeholders, offset, limit, handlers, statement_string);
+		// no confirm_all_used()
 	} else {
 		Array_sql_event_handlers handlers(array, value_type);
 		r.connection()->query(statement_cstr, placeholders_count, placeholders, offset, limit, handlers, statement_string);
+		array.confirm_all_used();
 	}
-
-	array.confirm_all_used();
 
 	if(bind)
 		unmarshal_bind_updates(*bind, placeholders_count, placeholders);
@@ -822,24 +822,26 @@ static void _sort(Request& r, MethodParams& params){
 	int pos=0;
 	bool key_values_are_strings=true;
 
-	for(ArrayValue::RobustIterator i(array); i; i.next() ){
+	for(ArrayValue::RobustIterator i(array); i && pos<count; i.next() ){
 		if(i.value()){
 			if(key_var)
 				r.put_element(*context, *key_var, VString::uitoa(i.index()));
 			if(value_var)
 				r.put_element(*context, *value_var, i.value());
 
+			seq[pos].array_data=i.value(); // before key-maker, it can delete the element
+
 			Value& value=r.process(key_maker);
 			if(pos==0) // determining key values type by first one
 				key_values_are_strings=value.is_string();
 
-			seq[pos].array_data=i.value();
 			if(key_values_are_strings)
 				seq[pos++].value.c_str=value.as_string().cstr();
 			else
 				seq[pos++].value.d=value.as_expr_result().as_double();
 		}
 	}
+	count=pos; // key-maker can delete elements
 
 	if(!r.charsets.source().isUTF8() && key_values_are_strings) // Charset::strcmp_utf8 requires UTF-8
 		for(pos=0; pos<count; pos++)
@@ -1048,6 +1050,8 @@ static void _reverse(Request& r, MethodParams&) {
 	for(ArrayValue::ReverseIterator i(source_array); i; ){
 		result_array+=i.prev();
 	}
+
+	result_array.locate_last_used();
 
 	r.write(result);
 }
