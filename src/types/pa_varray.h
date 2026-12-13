@@ -8,7 +8,7 @@
 #ifndef PA_VARRAY_H
 #define PA_VARRAY_H
 
-#define IDENT_PA_VARRAY_H "$Id: pa_varray.h,v 1.27 2026/10/12 21:59:21 moko Exp $"
+#define IDENT_PA_VARRAY_H "$Id: pa_varray.h,v 1.28 2026/12/13 02:42:36 moko Exp $"
 
 #include "classes.h"
 #include "pa_value.h"
@@ -120,6 +120,7 @@ public:
 	inline void remove(size_t index) {
 		if(index < this->fsize){
 			Array<T>::remove(index);
+			this->felements[this->fsize]=NULL;
 			if(index==this->fsize)
 				locate_last_used();
 		}
@@ -129,6 +130,7 @@ public:
 		if(this->fsize){
 			T result=this->felements[this->fsize-1];
 			this->fsize--;
+			this->felements[this->fsize]=NULL;
 			locate_last_used();
 			return result;
 		}
@@ -167,6 +169,7 @@ public:
 					*dst++=*src;
 		}
 
+		memset((void *)dst, 0, (elements_end-dst) * sizeof(T));
 		this->fsize=dst-this->felements;
 	}
 
