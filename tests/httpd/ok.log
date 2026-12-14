@@ -576,3 +576,100 @@ name: fields-before-conf: {
 "conf":"1"
 }
 =============
+running test 045.txt
+HTTP/1.0 200 OK
+Content-Type: text/html; charset=UTF-8
+Server: Parser3
+Connection: close
+Content-Length: 786
+
+fields: {
+"a":"1",
+"b":{
+"class":"file",
+"name":"b.txt",
+"size":1,
+"mode":"binary",
+"content-type":"application\/octet-stream"
+},
+"c":{
+"class":"file",
+"name":"c.txt",
+"size":1,
+"mode":"binary",
+"content-type":"application\/octet-stream"
+}
+}
+tables: {
+"a":[
+{"field":"1"}
+]
+}
+files: {
+"b":{
+"0":{
+"class":"file",
+"name":"b.txt",
+"size":1,
+"mode":"binary",
+"content-type":"application\/octet-stream"
+}
+},
+"c":{
+"0":{
+"class":"file",
+"name":"c.txt",
+"size":1,
+"mode":"binary",
+"content-type":"application\/octet-stream"
+}
+}
+}
+elements: {
+"a":[
+"1"
+],
+"b":[
+{
+"class":"file",
+"name":"b.txt",
+"size":1,
+"mode":"binary",
+"content-type":"application\/octet-stream"
+}
+],
+"c":[
+{
+"class":"file",
+"name":"c.txt",
+"size":1,
+"mode":"binary",
+"content-type":"application\/octet-stream"
+}
+]
+}
+name: 
+=============
+running test 046.txt
+HTTP/1.0 200 OK
+Content-Type: text/html; charset=UTF-8
+Server: Parser3
+Connection: close
+Content-Length: 144
+
+fields: {
+"имя":"привет"
+}
+tables: {
+"имя":[
+{"field":"привет"}
+]
+}
+files: {}
+elements: {
+"имя":[
+"привет"
+]
+}
+name: 
+=============

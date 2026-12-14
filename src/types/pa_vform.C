@@ -18,7 +18,7 @@
 #include "pa_vtable.h"
 #include "pa_charset.h"
 
-volatile const char * IDENT_PA_VFORM_C="$Id: pa_vform.C,v 1.133 2026/10/17 00:39:04 moko Exp $" IDENT_PA_VFORM_H;
+volatile const char * IDENT_PA_VFORM_C="$Id: pa_vform.C,v 1.134 2026/12/14 13:42:56 moko Exp $" IDENT_PA_VFORM_H;
 
 // defines
 
@@ -94,6 +94,9 @@ char *VForm::strpart(const char* str, size_t len) {
 
 char *VForm::getAttributeValue(const char* data, const char *attr, size_t len) {
 	const char* value=searchAttribute(data, attr, len);
+	size_t attr_len=strlen(attr);
+	while(value && value-attr_len > data && !strchr("; \t", *(value-attr_len-1))) // the parameter follows ';' or a space: "name=" of "filename=" is skipped
+		value=searchAttribute(value, attr, len-(value-data));
 	if (value){
 		size_t i;
 		if (!(len-=value-data)) return NULL;
@@ -207,8 +210,8 @@ void VForm::ParseMimeInput(
 		if(!dataStart || !dataEnd || !headerSize) break;
 		if(searchAttribute(dataStart, "content-disposition: form-data", headerSize)) {
 			size_t valueSize=(dataEnd-dataStart)-headerSize-5-strlen(boundary);
-			char *attr=getAttributeValue(dataStart, " name=", headerSize), 
-			     *fName=getAttributeValue(dataStart, " filename=", headerSize);
+			char *attr=getAttributeValue(dataStart, "name=", headerSize), 
+			     *fName=getAttributeValue(dataStart, "filename=", headerSize);
 
 			if(attr) {
 				/* OK, we have a new pair, add it to the list. */
@@ -338,7 +341,8 @@ void VForm::refill_fields_tables_and_files() {
 			break;
 		}
 		case MULTIPART_FORMDATA: {
-			ParseMimeInput(pa_strdup(frequest_info.content_type), frequest_info.post_data, frequest_info.post_size);
+			detect_post_charset();
+			ParseMimeInput(pa_strdup(frequest_info.content_type), frequest_info.post_data, frequest_info.post_size, fpost_charset);
 			break;
 		}
 		case UNKNOWN: break;

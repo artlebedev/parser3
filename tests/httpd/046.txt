@@ -1,0 +1,9 @@
+POST /form.html HTTP/1.0
+Content-Length: 68
+Content-Type: multipart/form-data; charset=windows-1251; boundary=xx
+
+--xx
+Content-Disposition: form-data; name="имя"
+
+привет
+--xx--

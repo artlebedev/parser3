@@ -1,0 +1,17 @@
+POST /form.html HTTP/1.0
+Content-Length: 201
+Content-Type: multipart/form-data; boundary=xx
+
+--xx
+Content-Disposition: form-data;name="a"
+
+1
+--xx
+Content-Disposition: form-data; name="b";filename="b.txt"
+
+2
+--xx
+Content-Disposition: form-data;	filename="c.txt";	name="c"
+
+3
+--xx--
