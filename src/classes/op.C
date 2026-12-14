@@ -23,7 +23,7 @@
 #include "syslog.h"
 #endif
 
-volatile const char * IDENT_OP_C="$Id: op.C,v 1.293 2026/12/13 22:58:03 moko Exp $";
+volatile const char * IDENT_OP_C="$Id: op.C,v 1.294 2026/12/14 13:06:11 moko Exp $";
 
 // defines
 
@@ -487,18 +487,21 @@ struct Try_catch_result {
 	Try_catch_result(): exception_should_be_handled(0) {}
 };
 
-/// Auto-object used for temporary changing Request::skip.
+/// Temporary changing Request::skip, restore() is not called after an exception: it cancels the pending break/continue/return
 class Temp_skip {
 	Request& frequest;
 	Request::Skip saved_skip;
+	VMethodFrame* saved_return_method_frame;
 public:
-	Temp_skip(Request& arequest) : frequest(arequest), saved_skip(arequest.get_skip()) {
+	Temp_skip(Request& arequest) : frequest(arequest), saved_skip(arequest.get_skip()), saved_return_method_frame(arequest.freturn_method_frame) {
 		arequest.set_skip(Request::SKIP_NOTHING);
 	}
-	~Temp_skip() {
+	void restore() {
 		// the interruption is not restored: if it is not set now, it is already thrown
-		if(frequest.get_skip() == Request::SKIP_NOTHING && saved_skip != Request::SKIP_INTERRUPTED)
+		if(frequest.get_skip() == Request::SKIP_NOTHING && saved_skip != Request::SKIP_INTERRUPTED) {
+			frequest.freturn_method_frame=saved_return_method_frame;
 			frequest.set_skip(saved_skip);
+		}
 	}
 };
 #endif
@@ -538,6 +541,7 @@ static Try_catch_result try_catch(Request& r, Value& body_code(Request&, I), I i
 				Temp_value_element temp(r, *catch_code->get_junction()->method_frame, exception_var_name, &details);
 				Temp_skip temp_skip(r);
 				result.processed_code=r.process(*catch_code);
+				temp_skip.restore();
 			}
 
 			Value* vhandled=details.handled();
@@ -906,6 +910,7 @@ static void _try_operator(Request& r, MethodParams& params) {
 	if(finally_code){
 		Temp_skip temp(r);
 		Value& finally_result=r.process(*finally_code);
+		temp.restore();
 
 		// no exception in try/catch or finally, writing processed body_code or catch_code
 		r.write(result.processed_code);

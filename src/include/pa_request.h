@@ -8,7 +8,7 @@
 #ifndef PA_REQUEST_H
 #define PA_REQUEST_H
 
-#define IDENT_PA_REQUEST_H "$Id: pa_request.h,v 1.293 2026/10/28 01:17:38 moko Exp $"
+#define IDENT_PA_REQUEST_H "$Id: pa_request.h,v 1.294 2026/12/14 13:06:11 moko Exp $"
 
 #include "pa_pool.h"
 #include "pa_hash.h"
@@ -64,6 +64,8 @@ class Request: public PA_Object {
 	friend class Temp_value_element;
 	friend class Temp_recursion;
 	friend class Request_context_saver;
+	friend class Temp_skip;
+	friend class TempSkip4Delimiter;
 	friend class Exception_trace;
 	friend class VException;
 	friend class Code_cache_manager;
@@ -525,14 +527,17 @@ public:
 class TempSkip4Delimiter {
 	Request& frequest;
 	Request::Skip fskip;
+	VMethodFrame* freturn_method_frame;
 public:
-	TempSkip4Delimiter(Request& arequest) : frequest(arequest), fskip(arequest.get_skip()) {
+	TempSkip4Delimiter(Request& arequest) : frequest(arequest), fskip(arequest.get_skip()), freturn_method_frame(arequest.freturn_method_frame) {
 		frequest.set_skip(Request::SKIP_NOTHING);
 	}
 	// returns true if break required, should be called
 	bool check_break() {
 		if(frequest.get_skip())
 			fskip=frequest.get_skip();
+		else
+			frequest.freturn_method_frame=freturn_method_frame;
 		frequest.set_skip(fskip <= Request::SKIP_BREAK ? Request::SKIP_NOTHING : fskip);
 		return fskip >= Request::SKIP_BREAK;
 	}

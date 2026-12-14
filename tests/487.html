@@ -1,0 +1,37 @@
+# try/finally and delimiters: ^return of a method called in finally or in a delimiter does not break the pending ^return, an exception in finally cancels the pending break/return
+@main[]
+1. ^try_return[] after<br>
+2. ^for_return[] after<br>
+3. ^menu_return[] after<br>
+4. ^for[i](1;3){ $i ^try{ ^for[j](1;3){ ^try{ ^break[] }{}{ ^throw[;x] } } }{ $exception.handled(1) } }<br>
+5. ^try{ ^try_return_throw[] }{ $exception.handled(1) } after<br>
+6. ^for[i](1;3){ $i ^try{ ^try{ ^break[] }{}{ ^throw[;x] } }{ $exception.handled(1) } after, }<br>
+7. ^for[i](1;3){ $i ^try{ ^throw[;x] }{ $exception.handled(1) ^break[] }{ f } }<br>
+8. ^for[i](1;3){ ^try{ ^if($i==2){ ^continue[] } $i }{}{ f } }<br>
+9. ^catch_return[] after<br>
+
+@try_return[]
+^try{ ^return[x] }{}{ ^inner[] }
+not here
+
+@for_return[]
+^for[i](1;3){ $i ^if($i==2){ ^return[x] } }{ ^inner[] }
+not here
+
+@menu_return[]
+$t[^table::create{a
+1
+2}]
+^t.menu{ $t.a ^if($t.a==2){ ^return[x] } }{ ^inner[] }
+not here
+
+@try_return_throw[]
+^try{ ^return[x] }{}{ ^throw[;x] }
+not here
+
+@catch_return[]
+^try{ ^throw[;x] }{ $exception.handled(1) ^return[x] }{ ^inner[] }
+not here
+
+@inner[]
+^return[y]
