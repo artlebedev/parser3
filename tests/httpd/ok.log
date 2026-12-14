@@ -764,3 +764,26 @@ Content-Length: 6
 
 Пушкин
 =============
+running test 056.txt
+HTTP/1.0 200 OK
+Content-Type: text/html; charset=UTF-8
+Server: Parser3
+Connection: close
+Content-Length: 96
+
+fields: {
+"a":"1"
+}
+tables: {
+"a":[
+{"field":"1"}
+]
+}
+files: {}
+elements: {
+"a":[
+"1"
+]
+}
+name: 
+=============

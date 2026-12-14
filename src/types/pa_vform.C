@@ -18,7 +18,7 @@
 #include "pa_vtable.h"
 #include "pa_charset.h"
 
-volatile const char * IDENT_PA_VFORM_C="$Id: pa_vform.C,v 1.134 2026/12/14 13:42:56 moko Exp $" IDENT_PA_VFORM_H;
+volatile const char * IDENT_PA_VFORM_C="$Id: pa_vform.C,v 1.135 2026/12/14 23:05:04 moko Exp $" IDENT_PA_VFORM_H;
 
 // defines
 
@@ -355,7 +355,7 @@ void VForm::refill_fields_tables_and_files() {
 
 void VForm::detect_post_charset(){
 	if(can_have_body && !charset_detected){
-		fpost_charset=detect_charset(frequest_info.content_type);
+		fpost_charset=detect_charset(frequest_info.content_type, false /*fail_on_unknown*/);
 		charset_detected=true;
 	}
 }

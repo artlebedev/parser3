@@ -1,0 +1,9 @@
+POST /form.html HTTP/1.0
+Content-Length: 61
+Content-Type: multipart/form-data; charset=x-unknown; boundary=xx
+
+--xx
+Content-Disposition: form-data; name="a"
+
+1
+--xx--
