@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 7102
+Content-Length: 6864
 
 <h2>POST in $response:charset (UTF-8) w/o file</h2>
 <h3>Headers</h3>
@@ -7,7 +7,6 @@ Content-Length: 7102
 HTTP_ACCEPT	: */*
 HTTP_HOST	: www.parser.ru
 HTTP_MY_NAME	: ЗнА  чЕ&н"И:е%
-HTTP_________	: зна чение
 REQUEST_METHOD	: POST
 REQUEST_URI	: /_/tests/223.pl
 SCRIPT_NAME	: /_/tests/223.pl
@@ -42,7 +41,6 @@ HTTP_ACCEPT	: */*
 HTTP_HOST	: www.parser.ru
 HTTP_MY_NAME	: ЗнА  чЕ&н"И:е%
 HTTP_USER_AGENT	: Мой-Странный-User-Agent
-HTTP_________	: зна чение
 REQUEST_METHOD	: POST
 REQUEST_URI	: /_/tests/223.pl
 SCRIPT_NAME	: /_/tests/223.pl
@@ -76,7 +74,6 @@ Content-Disposition: form-data; name="table"
 HTTP_ACCEPT	: */*
 HTTP_HOST	: www.parser.ru
 HTTP_MY_NAME	: ЗнА  чЕ&н"И:е%
-HTTP_________	: зна чение
 REQUEST_METHOD	: POST
 REQUEST_URI	: /_/tests/223.pl
 SCRIPT_NAME	: /_/tests/223.pl
@@ -110,7 +107,6 @@ Content-Disposition: form-data; name="table"
 HTTP_ACCEPT	: */*
 HTTP_HOST	: www.parser.ru
 HTTP_MY_NAME	: ЗнА  чЕ&н"И:е%
-HTTP_________	: зна чение
 REQUEST_METHOD	: POST
 REQUEST_URI	: /_/tests/223.pl
 SCRIPT_NAME	: /_/tests/223.pl
@@ -149,7 +145,6 @@ Content-Type: application/octet-stream
 HTTP_ACCEPT	: */*
 HTTP_HOST	: www.parser.ru
 HTTP_MY_NAME	: ЗнА  чЕ&н"И:е%
-HTTP_________	: зна чение
 REQUEST_METHOD	: POST
 REQUEST_URI	: /_/tests/223.pl
 SCRIPT_NAME	: /_/tests/223.pl
@@ -188,7 +183,6 @@ Content-Type: application/octet-stream
 HTTP_ACCEPT	: */*
 HTTP_HOST	: www.parser.ru
 HTTP_MY_NAME	: ЗнА  чЕ&н"И:е%
-HTTP_________	: зна чение
 REQUEST_METHOD	: POST
 REQUEST_URI	: /_/tests/223.pl
 SCRIPT_NAME	: /_/tests/223.pl
@@ -227,7 +221,6 @@ Content-Type: application/octet-stream
 HTTP_ACCEPT	: */*
 HTTP_HOST	: www.parser.ru
 HTTP_MY_NAME	: ЗнА  чЕ&н"И:е%
-HTTP_________	: зна чение
 REQUEST_METHOD	: POST
 REQUEST_URI	: /_/tests/223.pl
 SCRIPT_NAME	: /_/tests/223.pl

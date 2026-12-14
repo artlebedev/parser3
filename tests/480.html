@@ -37,7 +37,7 @@
 	$.file[^file::create[text;имя файла.txt;abc]]
 ]
 
-untaint: ^untaint[mail-header]{^taint[Привет, мир!^#0Ax-injected: 1]}
+untaint: ^untaint[mail-header]{^taint[Привет, мир!^#0Ax-passed: 1]}
 
 ^try-catch{^do[;$.reply-to[Вася Пупкин]]}
 ^try-catch{^do[;$.to[Alice <a@b.ru> Bob <c@d.ru>]]}

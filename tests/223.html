@@ -1,7 +1,6 @@
 ﻿@main[]
 $hHeader[
 	$.[my-name][^taint[as-is][ЗнА^#0A^#0AчЕ&н"И:е%]]
-	$.[^#0A^taint[as-is][^#0Aфыв]][зна^#0Aчение]
 ]
 $hCookie[
 	$.zigi[abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ
@@ -13,6 +12,7 @@ $hCookie[
 ]
 
 $hForm[^hash::create[$hHeader]
+	$.[^#0A^taint[as-is][^#0Aфыв]][зна^#0Aчение]
 	$.table[^table::create{value
 value
 значение}]
@@ -47,6 +47,7 @@ value
 
 @do[sTitle;sCharset;hForm;sUserAgent;bOmmitPostCharset][f;text;t;post]
 <h2>$sTitle</h2>
+# a line break in a header name must not add a header: HTTP_X_PASSED would show it [the header with the replaced name is dropped by Apache 2.4]
 $f[^file::load[text;http://www.parser.ru/_/tests/223.pl;
 	$.timeout(5)
 	$.method[post]
@@ -56,6 +57,7 @@ $f[^file::load[text;http://www.parser.ru/_/tests/223.pl;
 	$.form[$hForm]
 	$.headers[
 		^hash::create[$hHeader]
+		$.[X-Test: 0^#0D^#0AX-Passed][1]
 		^if(def $sUserAgent){
 			$.user-agent[$sUserAgent]
 		}
