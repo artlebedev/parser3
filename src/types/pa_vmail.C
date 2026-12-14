@@ -21,7 +21,7 @@
 #include "pa_uue.h"
 #include "pa_threads.h"
 
-volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.159 2026/12/14 01:27:59 moko Exp $" IDENT_PA_VMAIL_H;
+volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.160 2026/12/14 04:42:23 moko Exp $" IDENT_PA_VMAIL_H;
 
 #ifdef WITH_MAILRECEIVE
 extern "C" {
@@ -79,6 +79,12 @@ VMail::VMail(): VStateless_class(mail_class) {}
 #ifdef WITH_MAILRECEIVE
 
 #define EXCEPTION_VALUE "x-exception"
+
+#if GMIME_MAJOR_VERSION > 2
+#define GMIME3_TRANSCODE(value) transcode(value)
+#else
+#define GMIME3_TRANSCODE(value) (value)
+#endif
 
 static THREAD_LOCAL Charset* source_charset;
 
@@ -141,10 +147,7 @@ static void MimeHeaderField2received(const char* name, const char* value, gpoint
 
 	if(name && value){
 		name = capitalize(pa_strdup(name));
-#if GMIME_MAJOR_VERSION > 2
-		value = transcode(value); // decoded UTF-8 in GMime 3, raw in GMime 2
-#endif
-		VString *svalue = new VString(pa_strdup(value));
+		VString *svalue = new VString(pa_strdup(GMIME3_TRANSCODE(value)));
 
 		info->hash->put(name, svalue);
 
@@ -293,7 +296,7 @@ static void MimePart2body(GMimeObject *parent, GMimeObject *part, gpointer data)
 		} else {
 			GMimePart *gpart = (GMimePart *)part;
 
-			putReceived(partHash, "description", g_mime_part_get_content_description(gpart));
+			putReceived(partHash, "description", GMIME3_TRANSCODE(g_mime_part_get_content_description(gpart)));
 			putReceived(partHash, "content-id", g_mime_part_get_content_id(gpart));
 			putReceived(partHash, "content-md5", g_mime_part_get_content_md5(gpart));
 			putReceived(partHash, "content-location", g_mime_part_get_content_location(gpart));
