@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.314 2026/12/14 14:31:12 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.315 2026/12/14 14:55:01 moko Exp $";
 
 // defines
 
@@ -233,10 +233,17 @@ static void copy_process_target(int to_file, void *context) {
 	do {
 		unsigned char buffer[FILE_BUFFER_SIZE];
 		nCount = file_block_read(from_file, buffer, sizeof(buffer));
-		int written=write(to_file, buffer, nCount); 
-		if( written < 0 )
-			throw Exception("file.write", 0, "write failed: %s (%d)", strerror(errno), errno);
-		
+		const unsigned char* data=buffer;
+		size_t left=nCount;
+		while(left) { // write() may write less, the rest is written again
+			ssize_t written=write(to_file, data, left);
+			if(written<0)
+				throw Exception("file.write", 0, "error writing %s bytes: %s (%d)", pa_uitoa(left), strerror(errno), errno);
+			if(written==0)
+				throw Exception("file.write", 0, "error writing %s bytes: zero bytes written", pa_uitoa(left));
+			data+=written;
+			left-=written;
+		}
 	} while(nCount > 0);
 }
 
