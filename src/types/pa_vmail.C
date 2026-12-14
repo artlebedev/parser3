@@ -21,7 +21,7 @@
 #include "pa_uue.h"
 #include "pa_threads.h"
 
-volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.157 2026/12/13 22:36:20 moko Exp $" IDENT_PA_VMAIL_H;
+volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.158 2026/12/14 01:07:21 moko Exp $" IDENT_PA_VMAIL_H;
 
 #ifdef WITH_MAILRECEIVE
 extern "C" {
@@ -141,6 +141,9 @@ static void MimeHeaderField2received(const char* name, const char* value, gpoint
 
 	if(name && value){
 		name = capitalize(pa_strdup(name));
+#if GMIME_MAJOR_VERSION > 2
+		value = transcode(value); // decoded UTF-8 in GMime 3, raw in GMime 2
+#endif
 		VString *svalue = new VString(pa_strdup(value));
 
 		info->hash->put(name, svalue);
@@ -893,7 +896,6 @@ static const String& text_value_to_string(Request& r, PartType pt, Value* send_v
 	Value* content_transfer_encoding=0;
 	if(HashStringValue* send_hash=send_value->get_hash()) {
 		// $.USER-HEADERS
-		info.content_type=0;
 		info.backward_compatibility=false; // reset
 		send_hash->for_each<Store_message_element_info*>(store_message_element, &info);
 		// $.value
@@ -1032,6 +1034,8 @@ const String& VMail::message_hash_to_string(Request& r, HashStringValue* message
 					result << "\n\n--ALT" << boundary << "\n"; // intermediate boundary
 				else if(boundary)
 					result << "\n\n--" << boundary << "\n";  // intermediate boundary
+				if(boundary)
+					info.content_type=0; // not inherited from the message or the previous part
 				result << text_value_to_string(r, pt, info.parts[pt]->get(0), info);
 			}
 		}
