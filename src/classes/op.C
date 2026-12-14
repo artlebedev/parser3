@@ -23,7 +23,7 @@
 #include "syslog.h"
 #endif
 
-volatile const char * IDENT_OP_C="$Id: op.C,v 1.294 2026/12/14 13:06:11 moko Exp $";
+volatile const char * IDENT_OP_C="$Id: op.C,v 1.295 2026/12/14 13:36:29 moko Exp $";
 
 // defines
 
@@ -649,8 +649,8 @@ static void cache_process(Cache_action_info& info) {
 static void locked_cache_put_action(int f, void *context) {
 	Cache_action_info& info=*static_cast<Cache_action_info *>(context);
 
-	// expiration time not spoiled by ^cache(0) or something?
-	if(info.scope->expires > time(0)) {
+	// expiration time not spoiled by ^cache(0) or something? no break/continue/return: the cached copy can't repeat them
+	if(info.scope->expires > time(0) && !info.r->get_skip()) {
 		// string -serialize> buffer
 		String::Cm serialized=info.processed_code->serialize(sizeof(Data_string_serialized_prolog));
 		Data_string_serialized_prolog& prolog=*reinterpret_cast<Data_string_serialized_prolog *>(serialized.str);
