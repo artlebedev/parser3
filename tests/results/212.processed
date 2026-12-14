@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 365
+Content-Length: 502
 
 Exception type: parser.runtime,
 Source: create,
@@ -26,4 +26,7 @@ $r.pattern: ^[a-z\d_]+$<br />
 $r.options: gI<br />
 <br />
 s!l!ct none
+<br />
+copy keeps the options: s!l!ct<br />
+options with a regex-object: Exception: you cannot specify regex-object and options together
 <br />

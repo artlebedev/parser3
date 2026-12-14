@@ -12,7 +12,7 @@
 #include "pa_vint.h"
 #include "pa_vregex.h"
 
-volatile const char * IDENT_REGEX_C="$Id: regex.C,v 1.19 2026/04/25 13:38:46 moko Exp $";
+volatile const char * IDENT_REGEX_C="$Id: regex.C,v 1.20 2026/12/14 20:36:22 moko Exp $";
 
 // class
 
@@ -33,6 +33,8 @@ static void _create(Request& r, MethodParams& params) {
 	VRegex& vregex=GET_SELF(r, VRegex);
 
 	if(VRegex* aregex = dynamic_cast<VRegex*>(&params[0])){
+		if(params.count()>1 && params.as_no_junction(1, OPTIONS_MUST_NOT_BE_CODE).is_defined())
+			throw Exception(PARSER_RUNTIME, 0, "you cannot specify regex-object and options together");
 		vregex.set(*aregex);
 	} else {
 		const String& pattern=params.as_string(0, "regexp must not be code");
