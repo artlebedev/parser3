@@ -14,7 +14,7 @@
 #include "pa_charsets.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.90 2026/12/14 20:52:26 moko Exp $" IDENT_PA_VFILE_H;
+volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.91 2026/12/14 22:22:28 moko Exp $" IDENT_PA_VFILE_H;
 
 // externs
 
@@ -186,7 +186,7 @@ static Value* without_charset(Value* vcontent_type) {
 
 void VFile::set_content_type(Value* acontent_type, const String* afile_name, Request* r){
 	if(!acontent_type && afile_name && r)
-		acontent_type=new VString(r->mime_type_of(afile_name));
+		acontent_type=new VString(r->mime_type_of(&ffields.get(name_name)->as_string())); // the name without the URL query
 
 	if(!acontent_type)
 		acontent_type=new VString(fis_text_mode ? content_type_text : content_type_binary);
