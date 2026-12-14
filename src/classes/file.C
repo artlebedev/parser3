@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.315 2026/12/14 14:55:01 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.316 2026/12/14 18:24:06 moko Exp $";
 
 // defines
 
@@ -410,7 +410,7 @@ static void _create(Request& r, MethodParams& params) {
 		if(mode){
 			self.set(fcontent, &is_text, file_name, vcontent_type, &r);
 			if(is_text && !fcontent.is_text_mode())
-				from_charset=self.detect_binary_charset(from_charset);
+				from_charset=self.detect_binary_charset(from_charset, vcontent_type ? vcontent_type : fcontent.fields().get(content_type_name));
 		} else {
 			self.set(fcontent, 0, file_name, vcontent_type, &r);
 			is_text=fcontent.is_text_mode();
@@ -419,7 +419,7 @@ static void _create(Request& r, MethodParams& params) {
 
 	if(to_charset || from_charset)
 		if(is_text)
-			self.transcode(from_charset ? *from_charset : r.charsets.source(), to_charset ? *to_charset : r.charsets.source());
+			self.transcode(from_charset, to_charset ? *to_charset : r.charsets.source());
 		else
 			throw Exception(PARSER_RUNTIME, 0, "charset options cannot be used with binary content");
 }
@@ -714,7 +714,7 @@ static void _exec_cgi(Request& r, MethodParams& params, bool cgi) {
 			info.fields=&self.fields();
 			rows.for_each(pass_cgi_header_attribute, &info);
 			if(info.content_type)
-				self.fields().put(content_type_name, info.content_type);
+				self.set_content_type(info.content_type);
 		}
 	} else { // ^file::exec
 		// $body

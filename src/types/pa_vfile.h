@@ -8,7 +8,7 @@
 #ifndef PA_VFILE_H
 #define PA_VFILE_H
 
-#define IDENT_PA_VFILE_H "$Id: pa_vfile.h,v 1.90 2026/04/25 13:38:46 moko Exp $"
+#define IDENT_PA_VFILE_H "$Id: pa_vfile.h,v 1.91 2026/12/14 18:24:07 moko Exp $"
 
 // include
 
@@ -40,6 +40,7 @@ class VFile: public VStateless_object {
 	bool ftext_tainted;
 	bool fis_text_mode;
 	bool fis_text_content;
+	Charset* fcharset; // charset of the bytes, if known: file::create $.charset, xdoc.file; 0 for text mode in source charset
 	HashStringValue ffields;
 
 public: // Value
@@ -67,15 +68,15 @@ public: // Value
 
 public: // usage
 
-	VFile(): fvalue_ptr(0), fvalue_size(0), ftext_tainted(false), fis_text_mode(false), fis_text_content(false){}
+	VFile(): fvalue_ptr(0), fvalue_size(0), ftext_tainted(false), fis_text_mode(false), fis_text_content(false), fcharset(0){}
 
-	VFile(HashStringValue& afields): fvalue_ptr(0), fvalue_size(0), ftext_tainted(false), fis_text_mode(false), fis_text_content(false), ffields(afields) {}
+	VFile(HashStringValue& afields): fvalue_ptr(0), fvalue_size(0), ftext_tainted(false), fis_text_mode(false), fis_text_content(false), fcharset(0), ffields(afields) {}
 
 	/// WARNING: when setting text files be sure to append terminating zero to avalue_ptr
 	/// WARNING: the content can be modified while creating "text" vfile
 	void set(bool atainted, bool ais_text_mode, char* avalue_ptr, size_t avalue_size, const String* afile_name=0, Value* acontent_type=0, Request* r=0);
 	void set(VFile& avfile, bool *ais_text_mode, const String* afile_name=0, Value* acontent_type=0, Request* r=0);
-	void set_binary(bool atainted, const char* avalue_ptr, size_t avalue_size, const String* afile_name=0, Value* acontent_type=0, Request* r=0);
+	void set_binary(bool atainted, const char* avalue_ptr, size_t avalue_size, const String* afile_name=0, Value* acontent_type=0, Request* r=0, Charset* acharset=0);
 	void set_binary_string(bool atainted, const char* avalue_ptr, size_t avalue_size);
 
 	void save(Request_charsets& charsets, const String& file_spec, bool is_text, bool do_append=false, Charset* asked_charset=0);
@@ -94,8 +95,17 @@ public: // usage
 
 	HashStringValue& fields() { return ffields; }
 
-	Charset* detect_binary_charset(Charset* charset);
-	void transcode(Charset& from_charset, Charset& to_charset);
+	/// content_type is the explicit one or the one of the binary source
+	Charset* detect_binary_charset(Charset* charset, Value* content_type);
+	/// from 0 is the charset of the bytes, the result remembers to_charset if it is not the source one
+	void transcode(Charset* from_charset, Charset& to_charset);
+
+	/// text mode bytes are in the source charset, if 0
+	Charset* charset() const { return fcharset; }
+	/// the charset parameter is removed if the charset of the bytes is known
+	void set_content_type(Value* acontent_type, const String* afile_name=0, Request* r=0);
+	/// text/* content-type gets the charset parameter
+	Value* output_content_type(Charset& client_charset);
 
 private:
 	const char* text_cstr();
@@ -105,8 +115,6 @@ private:
 	void set_mode(bool ais_text);
 
 	void set_name(const String* afile_name);
-
-	void set_content_type(Value* acontent_type, const String* afile_name=0, Request* r=0);
 
 };
 

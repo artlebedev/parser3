@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.481 2026/12/14 04:31:20 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.482 2026/12/14 18:24:07 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -874,9 +874,9 @@ static void add_header_attribute(HashStringValue::key_type name, HashStringValue
 }
 
 static void output_sole_piece(Request& r, bool header_only, VFile& body_file, Value* body_file_content_type) {
-	// transcode text body when "text/*" or simple result
+	// transcode simple result or text mode body in the source charset, binary is sent as is
 	String::C output(body_file.value_ptr(), body_file.value_size());
-	if(!body_file_content_type/*vstring.as_vfile*/ || body_file_content_type->as_string().pos("text/")==0)
+	if(!body_file_content_type/*vstring.as_vfile*/ || (body_file.is_text_mode() && !body_file.charset()))
 		output=Charset::transcode(output, r.charsets.source(), r.charsets.client());
 
 	// prepare header: Content-Length
@@ -1057,7 +1057,7 @@ void Request::output_result(VFile* body_file, bool header_only, bool as_attachme
 	}
 
 	// _file_ content-type might be specified
-	Value* body_file_content_type = body_file->fields().get(content_type_name);
+	Value* body_file_content_type = body_file->output_content_type(charsets.client());
 	if(!body_file_content_type){
 		const String* scontent_name = sname && !sname->is_empty() ? sname : sfile;
 		if(scontent_name)
@@ -1124,7 +1124,7 @@ void Request::stream(Value& part) {
 	// convert before response.started is set: after that an exception is not reported to the client
 	VFile* file=dynamic_cast<VFile*>(&part);
 	String::C output=file ? String::C(file->value_ptr(), file->value_size()) : String::C(part.get_string()->cstr_to_string_body_untaint(response.lang, 0, &charsets));
-	if(!file || file->is_text_mode())
+	if(!file || (file->is_text_mode() && !file->charset()))
 		output=Charset::transcode(output, charsets.source(), charsets.client());
 
 	if(!response.started) {

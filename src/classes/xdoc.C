@@ -28,7 +28,7 @@
 #include "xnode.h"
 #include "pa_charsets.h"
 
-volatile const char * IDENT_XDOC_C="$Id: xdoc.C,v 1.210 2026/12/14 05:05:45 moko Exp $";
+volatile const char * IDENT_XDOC_C="$Id: xdoc.C,v 1.211 2026/12/14 18:24:07 moko Exp $";
 
 // defines
 
@@ -513,11 +513,7 @@ static void _file(Request& r, MethodParams& params) {
 	String::C buf=xdoc2buf(r, vdoc, oo, 0/*file_name. not to file, to memory*/);
 
 	VFile& vfile=*new VFile;
-	VHash& vhcontent_type=*new VHash;
-	vhcontent_type.hash().put(value_name, new VString(*oo.mediaType));
-	vhcontent_type.hash().put("charset", new VString(*oo.encoding));
-
-	vfile.set_binary(false/*not tainted*/, buf.str?buf.str:""/*to distinguish from stat-ed file*/, buf.length, oo.filename, &vhcontent_type);
+	vfile.set_binary(false/*not tainted*/, buf.str?buf.str:""/*to distinguish from stat-ed file*/, buf.length, oo.filename, new VString(*oo.mediaType), 0, &pa_charsets.get(*oo.encoding));
 
 	// write out result
 	r.write(vfile);
