@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 388
+Content-Length: 449
 
 binary with first 0x00 byte:{
 "class":"file",
@@ -13,3 +13,4 @@ binary with first 0x00 byte:{
 text stdin (input converted, output converted back): АБВ
 binary stdin (input not converted, output converted win->utf): РђР‘Р’
 binary exec + binary stdin (input not converted, output not converted): АБВ
+CONTENT_LENGTH is the length of the converted stdin: 3АБВ

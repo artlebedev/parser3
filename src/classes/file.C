@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.316 2026/12/14 18:24:06 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.317 2026/12/14 20:31:19 moko Exp $";
 
 // defines
 
@@ -409,8 +409,11 @@ static void _create(Request& r, MethodParams& params) {
 		VFile& fcontent=*vcontent.as_vfile(); // can't be null
 		if(mode){
 			self.set(fcontent, &is_text, file_name, vcontent_type, &r);
-			if(is_text && !fcontent.is_text_mode())
-				from_charset=self.detect_binary_charset(from_charset, vcontent_type ? vcontent_type : fcontent.fields().get(content_type_name));
+			if(is_text && !fcontent.is_text_mode()){
+				if(!from_charset && vcontent_type) // the charset of the explicit content-type, else of the copied file
+					from_charset=detect_charset(vcontent_type->string().cstr());
+				from_charset=self.detect_binary_charset(from_charset, fcontent.fields().get(content_type_name));
+			}
 		} else {
 			self.set(fcontent, 0, file_name, vcontent_type, &r);
 			is_text=fcontent.is_text_mode();
@@ -547,6 +550,7 @@ static void _exec_cgi(Request& r, MethodParams& params, bool cgi) {
 	// environment & stdin from param
 	bool in_is_text_mode=true;
 	String::C in;
+	Charset *in_charset=0; // of a text file in stdin, 0 if the source one
 	Charset *charset=0; // default script works raw_in 'source' charset = no transcoding needed
 	if(param_index < params.count()) {
 		if(HashStringValue* user_env=params.as_hash(param_index++, "env")) {
@@ -571,6 +575,7 @@ static void _exec_cgi(Request& r, MethodParams& params, bool cgi) {
 					if(VFile* vfile=dynamic_cast<VFile *>(info.vstdin)){
 						in = String::C((const char* )vfile->value_ptr(), vfile->value_size());
 						in_is_text_mode = vfile->is_text_mode();
+						in_charset = vfile->charset();
 					} else
 						throw Exception(PARSER_RUNTIME, 0, STDIN_EXEC_PARAM_NAME " parameter must be string or file");
 			}
@@ -621,9 +626,11 @@ static void _exec_cgi(Request& r, MethodParams& params, bool cgi) {
 		Charset::transcode(env, r.charsets.source(), *charset);
 		Charset::transcode(argv, r.charsets.source(), *charset);
 #endif
-		if(in_is_text_mode)
-			in=Charset::transcode(in, r.charsets.source(), *charset);
 	}
+	if(in_is_text_mode && (charset || in_charset)) // the text of a file can be not in the source charset
+		in=Charset::transcode(in, in_charset ? *in_charset : r.charsets.source(), charset ? *charset : r.charsets.source());
+	if(in.str) // $.stdin is passed: its length, not of the request body
+		ECSTR(CONTENT_LENGTH, pa_uitoa(in.length));
 	// @todo 
 	// ifdef WIN32 do  OEM->ANSI transcode on some(.cmd?) programs to 
 	// match silent conversion in OS

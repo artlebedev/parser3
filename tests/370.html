@@ -20,3 +20,6 @@ binary stdin (input not converted, output converted win->utf): $ft.text
 
 $ft[^file::exec[binary;$script; $.stdin[$f] $.charset[windows-1251] ;stdin]]
 binary exec + binary stdin (input not converted, output not converted): $ft.text
+
+$ft[^file::exec[$script; $.stdin[АБВ] $.charset[windows-1251] ;env;CONTENT_LENGTH]]
+CONTENT_LENGTH is the length of the converted stdin: $ft.text

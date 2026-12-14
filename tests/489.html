@@ -1,4 +1,4 @@
-# file charset: $f.charset is the charset of the bytes if known (a text without file::create $.charset is in the source one), the content-type has no charset parameter then; text, save and file::create transcode from it; a binary keeps the charset of its content-type
+# file charset: $f.charset is the charset of the bytes if known (a text without file::create $.charset is in the source one), the content-type has no charset parameter then; text, save, file::create and file::exec stdin transcode from it; a binary keeps the charset of its content-type
 @main[]
 $request:charset[UTF-8]
 $response:charset[UTF-8]
@@ -54,6 +54,15 @@ $xt[^file::create[$x; $.mode[text] ]]
 
 $lt[^file::load[text;161_utf8.txt]]
 15. text loaded: ^show[$lt]
+
+$gx[^file::create[$g; $.mode[text] $.content-type[text/csv] ]]
+16. text from the file::cgi binary with a content-type without a charset, the charset is in the copied one: ^show[$gx]
+
+$in[^file::exec[./cat^os[-windows].sh; $.stdin[$f] $.charset[windows-1251] ;stdin]]
+17. stdin from the text in windows-1251 for a program in windows-1251: $in.text<br>
+
+$in[^file::exec[./cat^os[-windows].sh; $.stdin[$f] ;stdin]]
+18. stdin from the text in windows-1251 for a program in the source charset: $in.text<br>
 
 @show[f]
 $f.content-type, ^if(def $f.charset){$f.charset}{no charset}, $f.size bytes^if($f.mode eq "text"){, text: ^untag[$f.text]}<br>
