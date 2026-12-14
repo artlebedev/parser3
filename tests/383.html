@@ -8,10 +8,10 @@ $local1[value1]
 $global[global value]
 
 ^if(1){
-	^m2{ code }
+	^m2{ code }[ $.n[named] ]
 }
 
-@m2[p2][i;o]
+@m2[p2;.n][i;o]
 
 $o[^O::create[]]
 ^for[i](0;0){

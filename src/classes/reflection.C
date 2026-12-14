@@ -12,7 +12,7 @@
 #include "pa_vobject.h"
 #include "pa_vtable.h"
 
-volatile const char * IDENT_REFLECTION_C="$Id: reflection.C,v 1.108 2026/10/18 21:05:35 moko Exp $";
+volatile const char * IDENT_REFLECTION_C="$Id: reflection.C,v 1.109 2026/12/14 14:42:50 moko Exp $";
 
 static const String class_type_methoded("methoded");
 
@@ -681,6 +681,12 @@ static void _stack(Request& r, MethodParams& params) {
 					}
 					if(method.extra_params)
 						args->put(*method.extra_params, caller->get_element(*method.extra_params));
+					else if(method.named_params)
+						for(size_t i=0; i<method.named_params->count(); i++){
+							const String& pname=*(*method.named_params)[i];
+							Value* value=caller->get_element(pname);
+							args->put(pname, value->get_junction() ? VVoid::get() : value);
+						}
 
 					if(show_args)
 						HASH_PUT_CSTR(*current, "args", &vargs);
