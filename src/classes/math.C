@@ -16,6 +16,7 @@
 #include "pa_vmath.h"
 #include "pa_vfile.h"
 #include "pa_request.h"
+#include "pa_charset.h"
 #include "pa_md5.h"
 #include "pa_sha1.h"
 #include "pa_sha2.h"
@@ -26,7 +27,7 @@
 extern "C" char *crypt(const char* , const char* );
 #endif
 
-volatile const char * IDENT_MATH_C="$Id: math.C,v 1.117 2026/12/12 13:05:35 moko Exp $";
+volatile const char * IDENT_MATH_C="$Id: math.C,v 1.118 2026/12/14 05:13:31 moko Exp $";
 
 // defines
 
@@ -521,6 +522,15 @@ inline unsigned char *init_abc_256() {
 	return abc_256_lookup;
 }
 
+// a digit is a byte, so a multibyte char can't be one
+static const char* check_abc_ascii(Request& r, const char* abc, const char* name) {
+	if(r.charsets.source().isUTF8())
+		for(const char* c=abc; *c; c++)
+			if((unsigned char)*c & 0x80)
+				throw Exception(PARSER_RUNTIME, 0, "alphabet '%s' can not contain multibyte characters", name);
+	return abc;
+}
+
 static void _convert(Request& r, MethodParams& params) {
 	String::C data=getData(params.as_no_junction(0, "parameter must be string or file"), r);
 
@@ -530,7 +540,7 @@ static void _convert(Request& r, MethodParams& params) {
 	int base_from;
 
 	if(params[1].is_string()) {
-		abc_from = params[1].get_string()->cstr();
+		abc_from = check_abc_ascii(r, params[1].get_string()->cstr(), "from");
 		base_from = strlen(abc_from);
 		if(base_from < 2)
 			throw Exception(PARSER_RUNTIME, 0, "alphabet 'from' must contain at least 2 characters");
@@ -555,7 +565,7 @@ static void _convert(Request& r, MethodParams& params) {
 	int base_to;
 
 	if(params[2].is_string()) {
-		abc_to=params[2].get_string()->cstr();
+		abc_to=check_abc_ascii(r, params[2].get_string()->cstr(), "to");
 		base_to=strlen(abc_to);
 		if(base_to < 2)
 			throw Exception(PARSER_RUNTIME, 0, "alphabet 'to' must contain at least 2 characters");
@@ -598,7 +608,7 @@ static void _convert(Request& r, MethodParams& params) {
 
 		for(c=src;c<src_end;c++) {
 			unsigned char digit=lookup[*c];
-			if(!digit && *c != abc_from[0])
+			if(!digit && *c != (unsigned char)abc_from[0])
 				throw Exception("number.format", 0, "'%c' is an invalid digit", *c);
 			*c=digit;
 		}
