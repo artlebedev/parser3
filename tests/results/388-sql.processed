@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 4662
+Content-Length: 5085
 
 
 
@@ -217,6 +217,12 @@ Content-Length: 4662
 	Comment: called with invalid option
 
 
+	5.5  	
+	[
+	{"pet":"hamster","food":"grain","aggressive":"","weigth":"1"},
+	{"pet":"parrot","food":"grain","aggressive":"alwayws","weigth":"1"}
+] 
+
 
 	6. file
 
@@ -276,6 +282,26 @@ Content-Length: 4662
 
 
 	6.8  "''test''"
+
+	6.9 	
+	{
+	"class":"file",
+	"name":"noname.dat",
+	"size":0,
+	"mode":"binary",
+	"content-type":"application\/octet-stream",
+	"text":""
+}
+
+	6.10 	
+	{
+	"class":"file",
+	"name":"noname.dat",
+	"size":0,
+	"mode":"binary",
+	"content-type":"application\/octet-stream",
+	"text":""
+}
 
 	7. string
 

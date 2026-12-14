@@ -94,6 +94,8 @@ $ignore[^SQL.drivers.locate[protocol;$sql]]
 
 	5.4 ^try-catch{ ^t[select * from pets; $.no-such-option[] ] }
 
+	5.5 ^try-catch{ ^t[select * from pets; $.offset(2) ] }
+
 
 	6. file
 
@@ -112,6 +114,10 @@ $ignore[^SQL.drivers.locate[protocol;$sql]]
 	6.7 ^try-catch{ ^f[select aggressive from pets; $.unknown[yes] ] }
 
 	6.8 $f[^file::create["'test'"]] ^f.sql-string[]
+
+	6.9 ^f[select '' from pets; $.limit(1) ]
+
+	6.10 ^f[select aggressive from pets where pet='hamster']
 
 	7. string
 
