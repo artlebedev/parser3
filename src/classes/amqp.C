@@ -15,7 +15,7 @@
 #include "pa_vbool.h"
 #include "pa_os.h"
 
-volatile const char * IDENT_AMQP_C="$Id: amqp.C,v 1.36 2026/12/12 19:43:02 moko Exp $" IDENT_PA_VAMQP_H;
+volatile const char * IDENT_AMQP_C="$Id: amqp.C,v 1.37 2026/12/14 02:27:24 moko Exp $" IDENT_PA_VAMQP_H;
 
 class MAmqp: public Methoded {
 public: // VStateless_class
@@ -303,6 +303,8 @@ static amqp_table_t amqp_build_arguments_table(Request& r, HashStringValue* argu
 		} else if(value.is_bool()){
 			entries[i].value.kind = AMQP_FIELD_KIND_BOOLEAN;
 			entries[i].value.value.boolean = value.as_bool();
+		} else if(dynamic_cast<VHash*>(&value) || dynamic_cast<VArray*>(&value)){ // nested tables are not supported
+			throw Exception(PARSER_RUNTIME, new String(it.key(), String::L_TAINTED), "can not be a hash or an array");
 		} else {
 			double d = value.as_double();
 			double rounded = round(d);
@@ -488,20 +490,20 @@ static void _release(Request& r, MethodParams&) {
 }
 
 // to allow both [] and () call syntax
-static uint64_t as_delivery_tag(MethodParams& params, int index=0) {
-	const String &tag_s=params.as_string(index, "delivery tag must not be code");
+static uint64_t as_delivery_tag(Request& r, MethodParams& params, int index=0) {
+	const String &tag_s=r.process(params[index]).as_string();
 	return pa_atoul(tag_s.cstr());
 }
 
 static void _ack(Request& r, MethodParams& params) {
 	VAmqp& self=GET_SELF(r, VAmqp);
-	int ret = amqp_basic_ack(self.connection(), self.channel(), as_delivery_tag(params), 0);
+	int ret = amqp_basic_ack(self.connection(), self.channel(), as_delivery_tag(r, params), 0);
 	status_check(self, ret, "ack ");
 }
 
 static void _nack(Request& r, MethodParams& params) {
 	VAmqp& self=GET_SELF(r, VAmqp);
-	uint64_t tag=as_delivery_tag(params);
+	uint64_t tag=as_delivery_tag(r, params);
 	bool requeue=false;
 	if(params.count()>1){
 		if(HashStringValue* options=params.as_hash(1)){
@@ -538,7 +540,7 @@ static void _qos(Request& r, MethodParams& params) {
 
 static void _reject(Request& r, MethodParams& params) {
 	VAmqp& self=GET_SELF(r, VAmqp);
-	uint64_t tag=as_delivery_tag(params);
+	uint64_t tag=as_delivery_tag(r, params);
 	bool requeue=true; // by default return to queue
 	if(params.count()>1){
 		if(HashStringValue* options = params.as_hash(1)){
