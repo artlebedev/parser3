@@ -14,7 +14,7 @@
 #include "pa_charsets.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.87 2026/12/14 18:24:07 moko Exp $" IDENT_PA_VFILE_H;
+volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.88 2026/12/14 18:36:50 moko Exp $" IDENT_PA_VFILE_H;
 
 // externs
 
@@ -193,13 +193,13 @@ void VFile::set_content_type(Value* acontent_type, const String* afile_name, Req
 	ffields.put(content_type_name, fis_text_mode || fcharset ? without_charset(acontent_type) : acontent_type);
 }
 
-Value* VFile::output_content_type(Charset& client_charset) {
+Value* VFile::output_content_type(Charset& text_charset) {
 	Value* vcontent_type=ffields.get(content_type_name);
 	const String* content_type=vcontent_type ? vcontent_type->get_string() : 0;
 	if((!fis_text_mode && !fcharset) || !content_type || content_type->pos("text/")!=0)
 		return vcontent_type;
 	String& result=*new String;
-	result << *content_type << "; charset=" << (fcharset ? fcharset : &client_charset)->NAME_CSTR();
+	result << *content_type << "; charset=" << (fcharset ? fcharset : &text_charset)->NAME_CSTR();
 	return new VString(result);
 }
 

@@ -18,7 +18,7 @@
 #include <netinet/tcp.h> // for TCP_NODELAY
 #endif
 
-volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.151 2026/12/14 05:23:16 moko Exp $" IDENT_PA_HTTP_H; 
+volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.152 2026/12/14 18:36:50 moko Exp $" IDENT_PA_HTTP_H; 
 
 // defines
 
@@ -552,12 +552,16 @@ struct FormPart {
 	}
 };
 
-static void form_part_boundary_header(FormPart& part, String::Body name, const char* file_name=0) {
+static void form_part_boundary_header(FormPart& part, String::Body name, const char* file_name=0, Value* content_type=0) {
 	*part.string << "--" << part.boundary << CRLF CONTENT_DISPOSITION_CAPITALIZED ": form-data; name=\"" << name << "\"";
 	if(file_name){
 		if(strcmp(file_name, NONAME_DAT)!=0)
 			*part.string << "; filename=\"" << file_name << "\"";
-		*part.string << CRLF HTTP_CONTENT_TYPE_CAPITALIZED ": " << part.r->mime_type_of(file_name);
+		*part.string << CRLF HTTP_CONTENT_TYPE_CAPITALIZED ": ";
+		if(content_type)
+			part.string->append(content_type->as_string(), String::L_HTTP_HEADER);
+		else
+			*part.string << part.r->mime_type_of(file_name);
 	}
 	*part.string << CRLF CRLF;
 }
@@ -568,7 +572,7 @@ static void form_string_value2part(HashStringValue::key_type key, const String& 
 }
 
 static void form_file_value2part(HashStringValue::key_type key, VFile& vfile, FormPart& part) {
-	form_part_boundary_header(part, key, vfile.fields().get(name_name)->as_string().cstr());
+	form_part_boundary_header(part, key, vfile.fields().get(name_name)->as_string().cstr(), vfile.output_content_type(part.r->charsets.source()));
 	part.blocks+=FormPart::BinaryBlock(part.string, part.r);
 	part.blocks+=FormPart::BinaryBlock(vfile.value_ptr(), vfile.value_size());
 	part.string=new String();

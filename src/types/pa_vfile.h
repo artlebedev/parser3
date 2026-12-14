@@ -8,7 +8,7 @@
 #ifndef PA_VFILE_H
 #define PA_VFILE_H
 
-#define IDENT_PA_VFILE_H "$Id: pa_vfile.h,v 1.91 2026/12/14 18:24:07 moko Exp $"
+#define IDENT_PA_VFILE_H "$Id: pa_vfile.h,v 1.92 2026/12/14 18:36:50 moko Exp $"
 
 // include
 
@@ -105,7 +105,7 @@ public: // usage
 	/// the charset parameter is removed if the charset of the bytes is known
 	void set_content_type(Value* acontent_type, const String* afile_name=0, Request* r=0);
 	/// text/* content-type gets the charset parameter
-	Value* output_content_type(Charset& client_charset);
+	Value* output_content_type(Charset& text_charset);
 
 private:
 	const char* text_cstr();
