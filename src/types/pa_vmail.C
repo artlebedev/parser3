@@ -21,7 +21,7 @@
 #include "pa_uue.h"
 #include "pa_threads.h"
 
-volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.158 2026/12/14 01:07:21 moko Exp $" IDENT_PA_VMAIL_H;
+volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.159 2026/12/14 01:27:59 moko Exp $" IDENT_PA_VMAIL_H;
 
 #ifdef WITH_MAILRECEIVE
 extern "C" {
@@ -710,7 +710,8 @@ struct Store_message_element_info {
 	bool mime_version_specified;
 	Array<Value*>* parts[P_TYPES_COUNT];
 	int parts_count;
-	bool backward_compatibility;
+	Value* body; // of the old form, becomes the text part
+	bool content_type_deferred; // not written as a header, the caller uses it
 	Value* content_type;
 	bool had_content_disposition;
 
@@ -721,7 +722,7 @@ struct Store_message_element_info {
 		extract_to(aextract_to), to(ato),
 		mime_version_specified(false),
 		parts_count(0),
-		backward_compatibility(false), content_type(0),
+		body(0), content_type_deferred(false), content_type(0),
 		had_content_disposition(false)
 	{
 		for(int pt=0; pt<P_TYPES_COUNT; pt++)
@@ -733,7 +734,7 @@ struct Store_message_element_info {
 static void store_message_element(HashStringValue::key_type raw_element_name, HashStringValue::value_type element_value, Store_message_element_info *info) {
 	const String& low_element_name=String(raw_element_name, String::L_TAINTED).change_case(info->charsets.source(), String::CC_LOWER);
 
-	if(info->backward_compatibility && raw_element_name=="body")
+	if(info->body && raw_element_name=="body")
 		return; // becomes the text part
 
 	// exclude internals
@@ -773,7 +774,7 @@ static void store_message_element(HashStringValue::key_type raw_element_name, Ha
 	// has content type?
 	if(low_element_name==CONTENT_TYPE_NAME) {
 		info->content_type=element_value;
-		if(info->backward_compatibility)
+		if(info->content_type_deferred)
 			return;
 	}
 
@@ -822,6 +823,7 @@ static const String& file_value_to_string(Request& r, Value* send_value) {
 
 	HashStringValue *send_hash=send_value->get_hash();
 	if(send_hash && !dynamic_cast<VFile*>(send_value)) { // hash
+		info.content_type_deferred=true; // written below, with the file name
 		send_hash->for_each<Store_message_element_info*>(store_message_element, &info);
 
 		// $.value
@@ -853,10 +855,13 @@ static const String& file_value_to_string(Request& r, Value* send_value) {
 		quoted_file_name_cstr=pa_mail_header_encode(String::C(file_name_cstr, strlen(file_name_cstr)), r.charsets.mail(), 0, MAIL_HEADER_WHOLE /* in quotes, not folded */);
 	}
 
-	// Content-Type: application/octet-stream
+	// Content-Type: application/octet-stream, or $.content-type
+	const String* content_type=info.content_type ? &attributed_meaning_to_string(*info.content_type, String::L_AS_IS) : 0;
+	if(!content_type || content_type->is_empty())
+		content_type=&r.mime_type_of(file_name_cstr);
 	result
 		<< HTTP_CONTENT_TYPE_CAPITALIZED ": "
-		<< r.mime_type_of(file_name_cstr)
+		<< content_type->cstr()
 		<< "; name=\""
 		<< quoted_file_name_cstr
 		<< "\"\n";
@@ -896,7 +901,8 @@ static const String& text_value_to_string(Request& r, PartType pt, Value* send_v
 	Value* content_transfer_encoding=0;
 	if(HashStringValue* send_hash=send_value->get_hash()) {
 		// $.USER-HEADERS
-		info.backward_compatibility=false; // reset
+		info.body=0; // reset
+		info.content_type_deferred=false;
 		send_hash->for_each<Store_message_element_info*>(store_message_element, &info);
 		// $.value
 		text_value=send_hash->get(value_name);
@@ -970,8 +976,10 @@ const String& VMail::message_hash_to_string(Request& r, HashStringValue* message
 		// for backward compatibilyty $.body+$.content-type -> $.text[$.value[] $.content-type[]]
 
 		Value* body=message_hash->get("body");
-		if(body)
-			info.backward_compatibility=true; // body is skipped in store_message_element, the hash is not changed
+		if(body) {
+			info.body=body; // skipped in store_message_element, the hash is not changed
+			info.content_type_deferred=true; // goes to the text part
+		}
 		message_hash->for_each<Store_message_element_info*>(store_message_element, &info);
 
 		if(body) {
