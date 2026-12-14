@@ -21,7 +21,7 @@
 #include "libxml/xpath.h"
 #include "libxml/xpathInternals.h"
 
-volatile const char * IDENT_XNODE_C="$Id: xnode.C,v 1.104 2026/09/20 00:27:40 moko Exp $" IDENT_XNODE_H;
+volatile const char * IDENT_XNODE_C="$Id: xnode.C,v 1.105 2026/12/14 05:05:45 moko Exp $" IDENT_XNODE_H;
 
 // classes
 
@@ -171,8 +171,8 @@ xmlNs& pa_xmlMapNs(xmlDoc& doc, const xmlChar *href, const xmlChar *prefix) {
 	while (cur != NULL &&
 				 ((cur->prefix == NULL && prefix != NULL) ||
 					(cur->prefix != NULL && prefix == NULL) ||
-					!xmlStrEqual (cur->prefix, prefix)) &&
-				 !xmlStrEqual (cur->href, href))
+					!xmlStrEqual (cur->prefix, prefix) ||
+				 !xmlStrEqual (cur->href, href)))
 		cur = cur->next;
 
 	if (cur == NULL) {
@@ -627,11 +627,11 @@ static void _getElementsByTagNameNS(Request& r, MethodParams& params) {
 
 	VXnode& vnode=GET_SELF(r, VXnode);
 	VXdoc& vdoc=vnode.get_vxdoc();
-	xmlDoc& xmldoc=vdoc.get_xmldoc();
+	xmlNode& xmlnode=vnode.get_xmlnode();
 
 	VHash& result=*new VHash;
 	AccumulateFoundInfo info={&result.hash(), &vdoc, 0};
-	pa_xmlNamedPreorderTraversal((xmlNode*)&xmldoc, 
+	pa_xmlNamedPreorderTraversal(&xmlnode, 
 							  namespaceURI, 
 							  localName, 
 							  AccumulateFound,

@@ -1,0 +1,27 @@
+# xml: getElementsByTagNameNS from a node, removeAttributeNS of same-named attributes in different namespaces, nodeValue of text and CDATA is not escaped twice, attributes keeps the first of same-named, createElementNS without prefix
+@main[]
+$d[^xdoc::create{<?xml version="1.0"?>
+<r xmlns:a="urn:a" xmlns:b="urn:b" xmlns:xlink="http://www.w3.org/1999/xlink"><p><a:x/></p><q><a:x/><a:x/></q><e a:k="1" b:k="2"/><s href="plain" xlink:href="xl"/><t xlink:href="xl" href="plain"/><u>a&amp^;b<![CDATA[c<d]]></u></r>}]
+$root[$d.documentElement]
+$q[$root.childNodes.1]
+1. document ^eval(^d.getElementsByTagNameNS[urn:a;x]), node ^eval(^q.getElementsByTagNameNS[urn:a;x])
+
+$e[$root.childNodes.2]
+^e.removeAttributeNS[urn:a;k]
+^e.removeAttributeNS[urn:b;k]
+2. ^if(^e.hasAttributeNS[urn:a;k]){a:k left}{a:k removed}, ^if(^e.hasAttributeNS[urn:b;k]){b:k left}{b:k removed}
+
+$s[$root.childNodes.3]
+$t[$root.childNodes.4]
+3. ^s.getAttribute[href] $s.attributes.href.value, ^t.getAttribute[href] $t.attributes.href.value
+
+$u[$root.childNodes.5]
+$u.firstChild.nodeValue[$u.firstChild.nodeValue]
+$u.lastChild.nodeValue[$u.lastChild.nodeValue]
+4. ^taint[as-is][$u.firstChild.nodeValue $u.lastChild.nodeValue]
+
+$d[^xdoc::create{<?xml version="1.0"?>
+<r xmlns="urn:n"/>}]
+$y[^d.documentElement.appendChild[^d.createElementNS[urn:n;y]]]
+$z[^d.documentElement.appendChild[^d.createElementNS[;z]]]
+5. $y.namespaceURI [$z.namespaceURI] ^eval(^d.getElementsByTagNameNS[urn:n;*])

@@ -16,7 +16,7 @@
 #include "pa_charset.h"
 #include "pa_xml_exception.h"
 
-volatile const char * IDENT_PA_VXNODE_C="$Id: pa_vxnode.C,v 1.65 2026/04/25 13:38:46 moko Exp $" IDENT_PA_VXNODE_H;
+volatile const char * IDENT_PA_VXNODE_C="$Id: pa_vxnode.C,v 1.66 2026/12/14 05:05:45 moko Exp $" IDENT_PA_VXNODE_H;
 
 Request_charsets& VXnode::charsets() { 
 	return get_vxdoc().charsets();
@@ -87,7 +87,7 @@ Value* VXnode::get_element(const String& aname) {
 				if(xmlNode* currentNode=(xmlNode*)selfNode.properties) {
 					VHash* result=new VHash;
 					do {
-						result->hash().put(
+						result->hash().put_dont_replace( // the first of same-named attributes, like getAttribute
 							charsets().source().transcode(currentNode->name),
 							&get_vxdoc().wrap(*currentNode));
 					} while((currentNode=currentNode->next));
@@ -168,7 +168,8 @@ const VJunction* VXnode::put_element(const String& aname, Value* avalue)
 	xmlNode& selfNode=get_xmlnode();
 
 	if(aname=="nodeValue") {
-		xmlNodeSetContent(&selfNode, charsets().source().transcode(avalue->as_string().cstr_to_string_body_untaint(String::L_XML, 0, &charsets() )));
+		bool parsed=selfNode.type==XML_ELEMENT_NODE || selfNode.type==XML_ATTRIBUTE_NODE || selfNode.type==XML_DOCUMENT_FRAG_NODE; // libxml parses entities there, text and the like are set as is
+		xmlNodeSetContent(&selfNode, charsets().source().transcode(avalue->as_string().cstr_to_string_body_untaint(parsed ? String::L_XML : String::L_AS_IS, 0, &charsets() )));
 		return 0;
 	}
 

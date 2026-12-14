@@ -28,7 +28,7 @@
 #include "xnode.h"
 #include "pa_charsets.h"
 
-volatile const char * IDENT_XDOC_C="$Id: xdoc.C,v 1.209 2026/12/11 18:14:53 moko Exp $";
+volatile const char * IDENT_XDOC_C="$Id: xdoc.C,v 1.210 2026/12/14 05:05:45 moko Exp $";
 
 // defines
 
@@ -209,7 +209,7 @@ static void _createElementNS(Request& r, MethodParams& params) {
 		xmlNs& ns=pa_xmlMapNs(xmldoc, namespaceURI, prefix);
 		node=xmlNewDocNode(&xmldoc, &ns, localName, NULL);
 	} else
-		node=xmlNewDocNode(&xmldoc, NULL, qualifiedName/*unqualified, actually*/, NULL);
+		node=xmlNewDocNode(&xmldoc, *namespaceURI ? &pa_xmlMapNs(xmldoc, namespaceURI, 0) : NULL, qualifiedName/*unqualified, actually*/, NULL); // default namespace
 	writeNode(r, vdoc, node);
 }
 
