@@ -68,6 +68,9 @@ $crlf[^file::create[binary;t.csv;name^#09age^#0D^#0AПушкин^#0937^#0D^#0A]]
 $crlft[^file::create[$crlf; $.mode[text] $.charset[windows-1251] ]]
 19. text in windows-1251 from a binary with CRLF line breaks: ^json:string[$crlft.text]<br>
 
+$u[^file::create[binary;http://www.parser.ru/report.csv?name=test.txt;Пушкин]]
+20. the type of a URL name is by the name without the query: $u.name, $u.content-type<br>
+
 @show[f]
 $f.content-type, ^if(def $f.charset){$f.charset}{no charset}, $f.size bytes^if($f.mode eq "text"){, text: ^untag[$f.text]}<br>
 

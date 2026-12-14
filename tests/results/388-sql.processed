@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 5085
+Content-Length: 5227
 
 
 
@@ -301,6 +301,16 @@ Content-Length: 5085
 	"mode":"binary",
 	"content-type":"application\/octet-stream",
 	"text":""
+}
+
+	6.11 	
+	{
+	"class":"file",
+	"name":"test.txt",
+	"size":6,
+	"mode":"binary",
+	"content-type":"application\/octet-stream",
+	"text":"'very'"
 }
 
 	7. string

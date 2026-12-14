@@ -119,6 +119,8 @@ $ignore[^SQL.drivers.locate[protocol;$sql]]
 
 	6.10 ^f[select aggressive from pets where pet='hamster']
 
+	6.11 ^f[select aggressive,'test.txt',null from pets; $.limit(1) ]
+
 	7. string
 
 	7.1 ^try-catch{ ^s[select * from pets; $.limit(1) $.offset(1) ] }
