@@ -14,7 +14,7 @@
 #include "pa_charsets.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.88 2026/12/14 18:36:50 moko Exp $" IDENT_PA_VFILE_H;
+volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.89 2026/12/14 20:49:20 moko Exp $" IDENT_PA_VFILE_H;
 
 // externs
 
@@ -117,12 +117,14 @@ void VFile::set(VFile& avfile, bool *ais_text_mode, const String* afile_name, Va
 
 const char* VFile::text_cstr() {
 	const char* p=value_ptr();
-	if(fis_text_mode && fcharset)
-		return Charset::transcode(String::C(p, fvalue_size), *fcharset, pa_thread_request().charsets.source()).str;
-	if(fis_text_content)
-		return p;
-
 	size_t size=fvalue_size;
+	if(fis_text_mode && fcharset){
+		String::C text=Charset::transcode(String::C(p, size), *fcharset, pa_thread_request().charsets.source());
+		if(fis_text_content)
+			return text.str;
+		p=text.str; size=text.length; // binary content, line breaks are fixed below
+	} else if(fis_text_content)
+		return p;
 
 	if(const char *premature_zero_pos=(const char *)memchr(p, 0, size))
 		size=premature_zero_pos-p;

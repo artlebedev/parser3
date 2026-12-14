@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 1629
+Content-Length: 1727
 
 1. text created in windows-1251: text/csv, WINDOWS-1251, 6 bytes, text: Пушкин<br>
 2. saved in UTF-8: 12 bytes<br>
@@ -19,3 +19,4 @@ Content-Length: 1629
 16. text from the file::cgi binary with a content-type without a charset, the charset is in the copied one: text/csv, UTF-8, 16 bytes, text: проверка<br>
 17. stdin from the text in windows-1251 for a program in windows-1251: Пушкин<br>
 18. stdin from the text in windows-1251 for a program in the source charset: Пушкин<br>
+19. text in windows-1251 from a binary with CRLF line breaks: "name\tage\nПушкин\t37\n"<br>
