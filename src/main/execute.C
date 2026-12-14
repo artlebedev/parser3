@@ -22,7 +22,7 @@
 #include "pa_varray.h"
 #include "pa_wwrapper.h"
 
-volatile const char * IDENT_EXECUTE_C="$Id: execute.C,v 1.438 2026/12/12 15:45:10 moko Exp $" IDENT_PA_OPCODE_H IDENT_PA_OPERATION_H IDENT_PA_VCODE_FRAME_H IDENT_PA_WWRAPPER_H;
+volatile const char * IDENT_EXECUTE_C="$Id: execute.C,v 1.439 2026/12/14 22:25:05 moko Exp $" IDENT_PA_OPCODE_H IDENT_PA_OPERATION_H IDENT_PA_VCODE_FRAME_H IDENT_PA_WWRAPPER_H;
 
 //#define DEBUG_EXECUTE
 
@@ -1163,28 +1163,28 @@ void Request::execute(ArrayOperation& ops) {
 		case OP::OP_STR_LT:
 			{
 				Value& b=stack.pop().value();  Value& a=stack.pop().value();
-				Value& value=VBool::get(a.as_string() < b.as_string());
+				Value& value=VBool::get(Charset::strcmp_utf8(a.as_string(), b.as_string(), charsets.source()) < 0);
 				stack.push(value);
 				break;
 			}
 		case OP::OP_STR_GT:
 			{
 				Value& b=stack.pop().value();  Value& a=stack.pop().value();
-				Value& value=VBool::get(a.as_string() > b.as_string());
+				Value& value=VBool::get(Charset::strcmp_utf8(a.as_string(), b.as_string(), charsets.source()) > 0);
 				stack.push(value);
 				break;
 			}
 		case OP::OP_STR_LE:
 			{
 				Value& b=stack.pop().value();  Value& a=stack.pop().value();
-				Value& value=VBool::get(a.as_string() <= b.as_string());
+				Value& value=VBool::get(Charset::strcmp_utf8(a.as_string(), b.as_string(), charsets.source()) <= 0);
 				stack.push(value);
 				break;
 			}
 		case OP::OP_STR_GE:
 			{
 				Value& b=stack.pop().value();  Value& a=stack.pop().value();
-				Value& value=VBool::get(a.as_string() >= b.as_string());
+				Value& value=VBool::get(Charset::strcmp_utf8(a.as_string(), b.as_string(), charsets.source()) >= 0);
 				stack.push(value);
 				break;
 			}

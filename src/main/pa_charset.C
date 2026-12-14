@@ -12,7 +12,7 @@
 // we are using some pcre_internal.h stuff as well
 #include "../lib/pcre/pa_pcre_internal.h"
 
-volatile const char * IDENT_PA_CHARSET_C="$Id: pa_charset.C,v 1.124 2026/12/13 17:22:40 moko Exp $" IDENT_PA_CHARSET_H;
+volatile const char * IDENT_PA_CHARSET_C="$Id: pa_charset.C,v 1.125 2026/12/14 22:25:05 moko Exp $" IDENT_PA_CHARSET_H;
 
 #ifdef XML
 #include "libxml/xmlmemory.h"
@@ -1230,6 +1230,13 @@ int Charset::strcmp_utf8(const char* a, const char* b) {
 	uint w1=sort_weight(s1);
 	uint w2=sort_weight(s2);
 	return w1==w2 ? result /* letters after the same one */ : w1<w2 ? -1 : 1;
+}
+
+/// strings in the source charset in the same order: string comparison agrees with sort
+int Charset::strcmp_utf8(const String& a, const String& b, const Charset& source_charset) {
+	if(source_charset.isUTF8())
+		return strcmp_utf8(a.cstr(), b.cstr());
+	return strcmp_utf8(transcode(a.cstr(), source_charset, pa_UTF8_charset).cstr(), transcode(b.cstr(), source_charset, pa_UTF8_charset).cstr());
 }
 
 size_t getUTF8BytePos(const XMLByte* srcBegin, const XMLByte* srcEnd, size_t charPos){

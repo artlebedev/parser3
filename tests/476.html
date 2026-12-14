@@ -16,6 +16,8 @@ $words[
 	hash: ^sort_hash[$w]
 	array: ^sort_array[$w]
 	windows-1251: ^sort_1251[$w]
+	lt gt le ge agree: ^check_order[$w]
+	windows-1251 lt gt le ge agree: ^check_order_1251[$w]
 }[^#0A]
 ѐ ѝ, not in windows-1251: ^sort_table[ѝ и ј ѐ е ж]
 
@@ -47,3 +49,18 @@ $t[^s.split[ ]]
 $e[^t.menu{^t.piece.js-escape[]}[ ]]
 $request:charset[utf-8]
 $result[^string:js-unescape[$e]]
+
+@check_order[w][t;prev]
+# string comparison agrees with sort: each sorted word is greater than the previous one
+$t[^w.split[ ]]
+^t.sort{$t.piece}
+$prev[]
+$result[^t.menu{^if(def $prev && !($t.piece gt $prev && $t.piece ge $prev && $prev lt $t.piece && $prev le $t.piece)){$prev/$t.piece }$prev[$t.piece]}]
+^if(!def $result){$result[OK]}
+
+@check_order_1251[w][e;s]
+$e[^w.js-escape[]]
+$request:charset[windows-1251]
+$s[^string:js-unescape[$e]]
+$result[^check_order[$s]]
+$request:charset[utf-8]
