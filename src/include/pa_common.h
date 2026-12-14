@@ -8,7 +8,7 @@
 #ifndef PA_COMMON_H
 #define PA_COMMON_H
 
-#define IDENT_PA_COMMON_H "$Id: pa_common.h,v 1.204 2026/12/10 15:36:25 moko Exp $"
+#define IDENT_PA_COMMON_H "$Id: pa_common.h,v 1.205 2026/12/14 22:36:33 moko Exp $"
 
 #include "pa_string.h"
 #include "pa_hash.h"
@@ -142,7 +142,7 @@ unsigned long pa_crc32(const String& file_spec);
 
 #define PA_DEFAULT(A,B) ((A) ? (A):(B) )
 
-Charset* detect_charset(const char* content_type);
+Charset* detect_charset(const char* content_type, bool fail_on_unknown=true);
 
 // globals
 

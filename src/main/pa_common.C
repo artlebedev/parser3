@@ -18,7 +18,7 @@
 #include "pa_base64.h"
 #include "pa_convert_utf.h"
 
-volatile const char * IDENT_PA_COMMON_C="$Id: pa_common.C,v 1.355 2026/12/14 01:06:00 moko Exp $" IDENT_PA_COMMON_H IDENT_PA_HASH_H IDENT_PA_INLINE_HASH_H IDENT_PA_ARRAY_H IDENT_PA_STACK_H;
+volatile const char * IDENT_PA_COMMON_C="$Id: pa_common.C,v 1.356 2026/12/14 22:36:33 moko Exp $" IDENT_PA_COMMON_H IDENT_PA_HASH_H IDENT_PA_INLINE_HASH_H IDENT_PA_ARRAY_H IDENT_PA_STACK_H;
 
 // defines for globals
 
@@ -454,7 +454,7 @@ unsigned long pa_crc32(const String& file_spec){
 // content-type: xxx; charset=WE-NEED-THIS
 // content-type: xxx; charset="WE-NEED-THIS"
 // content-type: xxx; charset="WE-NEED-THIS";
-Charset* detect_charset(const char* content_type){
+Charset* detect_charset(const char* content_type, bool fail_on_unknown){
 	if(content_type){
 		char* CONTENT_TYPE=str_upper(content_type);
 
@@ -472,7 +472,7 @@ Charset* detect_charset(const char* content_type){
 			if(end)
 				*end=0; // terminator
 
-			return *begin ? &pa_charsets.get_direct(begin) : 0;
+			return !*begin ? 0 : fail_on_unknown ? &pa_charsets.get_direct(begin) : pa_charsets.HashString<Charset*>::get(begin);
 		}
 	}
 	return 0;

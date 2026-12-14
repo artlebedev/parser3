@@ -18,7 +18,7 @@
 #include <netinet/tcp.h> // for TCP_NODELAY
 #endif
 
-volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.152 2026/12/14 18:36:50 moko Exp $" IDENT_PA_HTTP_H; 
+volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.153 2026/12/14 22:36:33 moko Exp $" IDENT_PA_HTTP_H; 
 
 // defines
 
@@ -960,7 +960,7 @@ File_read_http_result pa_internal_file_read_http(Request& r, const String& file_
 	HASH_PUT_CSTR(*result.headers, "tables", vtables);
 
 	if (!real_remote_charset && !response.headers.content_type.is_empty())
-		real_remote_charset=detect_charset(response.headers.content_type.cstr());
+		real_remote_charset=detect_charset(response.headers.content_type.cstr(), false /*fail_on_unknown*/);
 
 	if(as_text)
 		real_remote_charset=pa_charsets.checkBOM(raw_body, raw_body_size, real_remote_charset);

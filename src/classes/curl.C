@@ -18,7 +18,7 @@
 #include "pa_http.h"
 #include "ltdl.h"
 
-volatile const char * IDENT_CURL_C="$Id: curl.C,v 1.87 2026/12/14 20:20:56 moko Exp $";
+volatile const char * IDENT_CURL_C="$Id: curl.C,v 1.88 2026/12/14 22:36:33 moko Exp $";
 
 class MCurl: public Methoded {
 public:
@@ -916,7 +916,7 @@ static void _curl_load_action(Request& r, MethodParams& params){
 
 	Charset *asked_charset = options().response_charset;
 	if (!asked_charset && !response.content_type.is_empty())
-		asked_charset=detect_charset(response.content_type.cstr());
+		asked_charset=detect_charset(response.content_type.cstr(), false /*fail_on_unknown*/);
 
 	if(options().is_text)
 		asked_charset=pa_charsets.checkBOM(body.buf, body.length, asked_charset);
