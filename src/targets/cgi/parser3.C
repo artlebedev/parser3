@@ -5,7 +5,7 @@
 	Authors: Konstantin Morshnev <moko@design.ru>, Alexandr Petrosian <paf@design.ru>
 */
 
-volatile const char * IDENT_PARSER3_C="$Id: parser3.C,v 1.393 2026/11/21 01:34:01 moko Exp $";
+volatile const char * IDENT_PARSER3_C="$Id: parser3.C,v 1.394 2026/12/14 14:19:34 moko Exp $";
 
 #include "pa_config_includes.h"
 
@@ -59,6 +59,7 @@ static THREAD_LOCAL SAPI_Info *sapi_info_4log = NULL; // global for correct send
 const char* parser3_mode = "cgi"; // $status:mode
 static const char* filespec_to_process = 0; // [file]
 static const char* httpd_host_port = 0; // -p option
+static const char* document_root_option = ""; // -d option, the current directory by default
 static const char* config_filespec = 0; // -f option or from env or next to the executable if exists
 static const char* log_filespec = 0; // -l option or from env, full disk path
 static bool mail_received = false; // -m option? [asked to parse incoming message to $mail:received]
@@ -379,7 +380,7 @@ static void config_handler(SAPI_Info &info) {
 	Request_info request_info;
 	RequestInfoController ric(&request_info, &info);
 
-	request_info.set_document_root(full_disk_path());
+	request_info.set_document_root(full_disk_path(document_root_option));
 	request_info.uri = "";
 	request_info.argv = argv_extra;
 
@@ -406,7 +407,7 @@ static void connection_handler(SAPI_Info_HTTPD &info, HTTPD_Connection &connecti
 			return; // ignore "void" connections
 		info.populate_env();
 
-		request_info.set_document_root(full_disk_path());
+		request_info.set_document_root(full_disk_path(document_root_option));
 		request_info.path_translated = filespec_to_process;
 		request_info.method = connection.method();
 		request_info.query_string = connection.query();
@@ -614,7 +615,7 @@ static void real_parser_handler(bool cgi) {
 			request_info.uri = request_info.query_string && *request_info.query_string ? pa_strcat(path_info, "?", request_info.query_string) : path_info;
 		}
 	} else{
-		request_info.set_document_root(full_disk_path());
+		request_info.set_document_root(full_disk_path(document_root_option));
 		request_info.uri = "";
 	}
 	
@@ -693,12 +694,13 @@ static void usage(const char* message=NULL) {
 		"Usage: %s [options] [file]\n"
 		"Options are:\n"
 #ifdef WITH_MAILRECEIVE
-		"    -m              Parse mail, put received letter to $mail:received\n"
+		"    -m               Parse mail, put received letter to $mail:received\n"
 #endif
-		"    -f config_file  Use this config file (/path/to/auto.p)\n"
-		"    -l log_file     Use this log file (/path/to/parser3.log)\n"
-		"    -p [host:]port  Start web server on this port\n"
-		"    -h              Display usage information (this message)\n",
+		"    -d doc_root_dir  Use this document root directory (current by default)\n"
+		"    -f config_file   Use this config file (/path/to/auto.p)\n"
+		"    -l log_file      Use this log file (/path/to/parser3.log)\n"
+		"    -p [host:]port   Start web server on this port\n"
+		"    -h               Display usage information (this message)\n",
 		PARSER_VERSION_WITH_FEATURES,
 		parser3_filespec ? parser3_filespec : "parser3" );
 	exit(EINVAL);
@@ -747,6 +749,10 @@ int main(int argc, char *argv[]) {
 				switch (*c) {
 					case 'h':
 						usage();
+						break;
+					case 'd':
+						ARG_REQUIRED;
+						document_root_option=*carg;
 						break;
 					case 'f':
 						ARG_REQUIRED;
