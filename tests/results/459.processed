@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 3532
+Content-Length: 3709
 
 schemes:
 	load parser://: Exception: unsupported path scheme
@@ -47,6 +47,7 @@ document-root:
 		fullpath of a relative name: ok
 		fullpath maps file:// to web space: ok
 		fullpath maps file://localhost/ to web space: ok
+		fullpath of the root itself without a trailing slash: ok
 		find maps file:// to web space: ok
 		find climbs up from a disk path: ok
 		find climbs up from a web path: /tests/Makefile
@@ -60,6 +61,7 @@ document-root:
 		fullpath of a relative name: ok
 		fullpath maps file:// to web space: ok
 		fullpath maps file://localhost/ to web space: ok
+		fullpath of the root itself without a trailing slash: ok
 		find maps file:// to web space: ok
 		find climbs up from a disk path: ok
 		find climbs up from a web path: /tests/Makefile
@@ -73,6 +75,7 @@ document-root:
 		fullpath of a relative name: ok
 		fullpath maps file:// to web space: ok
 		fullpath maps file://localhost/ to web space: ok
+		fullpath of the root itself without a trailing slash: ok
 		find maps file:// to web space: ok
 		find climbs up from a disk path: ok
 		find climbs up from a web path: NOT FOUND

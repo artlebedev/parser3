@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.313 2026/12/13 22:47:48 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.314 2026/12/14 14:31:12 moko Exp $";
 
 // defines
 
@@ -869,6 +869,9 @@ static const String* web_path(Request& r, const String& file_spec, bool fail_on_
 	size_t document_root_length=strlen(document_root);
 
 	const String& result=disk_path->mid(document_root_length, disk_path->length());
+
+	if(result.is_empty() && !path_cmp(disk_path->cstr(), document_root, document_root_length)) // the document root itself, even without trailing /
+		return new String("/");
 
 	// checking the result is inside document root;
 	// first checking the segment boundary: /root must not match /root-but-longer
