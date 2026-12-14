@@ -1,0 +1,16 @@
+# ^cache: the result of the code with ^return, ^break or ^continue is not cached, the cached copy can't repeat them
+@main[]
+$dir[outputs/488]
+1. ^body[] ^body[]<br>
+2. ^handler[] ^handler[]<br>
+3. ^for[n](1;2){ ^for[i](1;2){ ^cache[$dir/break](60){ $i ^break[] } } }<br>
+4. ^for[i](1;2){ ^cache[$dir/plain](60){ $i } }<br>
+^cache[$dir/body]^cache[$dir/handler]^cache[$dir/break]^cache[$dir/plain]
+
+@body[]
+^cache[$dir/body](60){ part1 ^return[x] part2 }
+not here
+
+@handler[]
+^cache[$dir/handler](60){ ^throw[;x] }{ $exception.handled(1) ^return[x] }
+not here
