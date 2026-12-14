@@ -26,7 +26,7 @@
 #include "pa_array.h"
 #include "pa_varray.h"
 
-volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.389 2026/12/13 21:40:00 moko Exp $";
+volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.390 2026/12/14 05:44:52 moko Exp $";
 
 // class
 
@@ -641,7 +641,9 @@ static void _save(Request& r, MethodParams& params) {
 	const String& file_name=params.as_file_name(param_index++);
 	String file_spec=r.full_disk_path(file_name);
 
-	if(do_append && file_exist(file_spec))
+	uint64_t size;
+	time_t atime, mtime, ctime;
+	if(do_append && file_stat(file_spec, size, atime, mtime, ctime, false) && size) // an empty file gets the column names too
 		output_column_names=false;
 
 	TableControlChars control_chars;
