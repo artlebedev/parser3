@@ -14,7 +14,7 @@
 #include "pa_vbool.h"
 #include "pa_vfile.h"
 
-volatile const char * IDENT_REDIS_C="$Id: redis.C,v 1.8 2026/12/12 23:14:41 moko Exp $" IDENT_PA_VREDIS_H;
+volatile const char * IDENT_REDIS_C="$Id: redis.C,v 1.9 2026/12/14 02:25:37 moko Exp $" IDENT_PA_VREDIS_H;
 
 // defines
 
@@ -194,7 +194,10 @@ static Value* reply_value(redisReply& reply, bool as_file, const String& command
 			// beyond the precise int range
 			return new VString(*new String(pa_itoa(reply.integer)));
 		case REDIS_REPLY_DOUBLE:
-			return new VDouble(reply.dval);
+			if(pa_finite(reply.dval))
+				return new VDouble(reply.dval);
+			// inf and -inf scores, as strings like in protocol 2
+			return new VString(*new String(pa_strdup(reply.str, reply.len), String::L_TAINTED));
 		case REDIS_REPLY_BOOL:
 			return &VBool::get(reply.integer!=0);
 		case REDIS_REPLY_NIL:
@@ -251,7 +254,7 @@ static void redis_command(Request& r, MethodParams& params, const String& comman
 	lengths+=strlen(command_cstr);
 
 	for(size_t i=first; i<params.count(); i++) {
-		Value& param=params[i];
+		Value& param=r.process(params[i]);
 		if(VArray* array=dynamic_cast<VArray*>(&param)) {
 			for(ArrayValue::Iterator e(array->array()); e; e.next())
 				if(e.value())
