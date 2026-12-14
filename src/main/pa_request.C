@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.480 2026/12/13 22:47:48 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.481 2026/12/14 04:31:20 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -718,7 +718,6 @@ void Request::use_file(const String& afile_name, const String* use_filespec/*abs
 		// prevent multiple scan CLASS_PATH for searching one file
 		if(searched_along_class_path.get(file_name))
 			return;
-		searched_along_class_path.put(file_name, true);
 		if(Value* element=main_class.get_element(class_path_name)) {
 			if(element->is_string()) {
 				filespec=file_exist(full_disk_path(element->as_string()), file_name); // found at class_path?
@@ -734,6 +733,7 @@ void Request::use_file(const String& afile_name, const String* use_filespec/*abs
 				throw Exception(PARSER_RUNTIME, &file_name, "not found along $MAIN:" CLASS_PATH_NAME);
 		} else 
 			throw Exception(PARSER_RUNTIME, &file_name, "usage failed - no $MAIN:" CLASS_PATH_NAME " were specified");
+		searched_along_class_path.put(file_name, true); // only when found, a failed search can be retried
 	}
 
 	use_file_directly(*filespec, true, with_auto_p);
