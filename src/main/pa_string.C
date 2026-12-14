@@ -12,7 +12,7 @@
 #include "pa_charset.h"
 #include "pa_vregex.h"
 
-volatile const char * IDENT_PA_STRING_C="$Id: pa_string.C,v 1.294 2026/12/13 17:20:09 moko Exp $" IDENT_PA_STRING_H;
+volatile const char * IDENT_PA_STRING_C="$Id: pa_string.C,v 1.295 2026/12/14 01:46:44 moko Exp $" IDENT_PA_STRING_H;
 
 const String String::Empty;
 
@@ -580,23 +580,15 @@ Table* String::match(VRegex* vregex, Row_action row_action, void *info, int& mat
 	int prestart=0;
 	int poststart=0;
 	int postfinish=length();
-	int action_was_executed=-1;
-	int skipped=0;
+	bool notempty_atstart=false; // after a match: not an empty one at its end, but a longer one there is found
 	while(true) {
-		int exec_result=vregex->exec(subject, subject_length, ovector, ovector_size, prestart);
+		int exec_result=vregex->exec(subject, subject_length, ovector, ovector_size, prestart, notempty_atstart);
 
 		if(exec_result<0) // only PCRE_ERROR_NOMATCH might be here, other negative results cause an exception
 			break;
 
 		int prefinish=ovector[0];
 		poststart=ovector[1];
-
-		if (prestart==poststart && action_was_executed==1){
-			skipped=vregex->is_utf8() ? lengthUTF8Char(subject[prestart]) : 1; // not into the middle of a char
-			prestart+=skipped;
-			action_was_executed=0;
-			continue;
-		}
 
 		ArrayString* row=new ArrayString(3);
 		if(need_pre_post_match) {
@@ -615,13 +607,13 @@ Table* String::match(VRegex* vregex, Row_action row_action, void *info, int& mat
 		}
 		
 		matches_count++;
-		row_action(table, row, prestart - (action_was_executed ? 0 : skipped), prefinish, poststart, postfinish, info);
+		row_action(table, row, prestart, prefinish, poststart, postfinish, info);
 
-		if(!global || (size_t)poststart>=subject_length) // last step, avoid prestart++ after last char
+		if(!global || (size_t)poststart>=subject_length) // last step
 			break;
 
 		prestart=poststart;
-		action_was_executed=1;
+		notempty_atstart=true;
 	}
 
 	row_action(table, 0/*last time, no raw*/, 0, 0, poststart, postfinish, info);

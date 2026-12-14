@@ -8,7 +8,7 @@
 #ifndef PA_VREGEX_H
 #define PA_VREGEX_H
 
-#define IDENT_PA_VREGEX_H "$Id: pa_vregex.h,v 1.21 2026/12/13 17:20:09 moko Exp $"
+#define IDENT_PA_VREGEX_H "$Id: pa_vregex.h,v 1.22 2026/12/14 01:46:44 moko Exp $"
 
 // include
 
@@ -120,7 +120,7 @@ public: // usage
 
 	void study();
 
-	int exec(const char* string, size_t string_len, int* ovector, int ovector_size, int prestart=0);
+	int exec(const char* string, size_t string_len, int* ovector, int ovector_size, int prestart=0, bool notempty_atstart=false);
 
 	// size_t info();
 
@@ -142,10 +142,6 @@ public: // usage
 
 	bool is_global_search(){
 		return (foptions[1] & MF_GLOBAL_SEARCH)!=0;
-	}
-
-	bool is_utf8(){
-		return fcharset->isUTF8();
 	}
 
 private:

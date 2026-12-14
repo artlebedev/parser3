@@ -10,7 +10,7 @@
 #include "pa_vstring.h"
 #include "pa_threads.h"
 
-volatile const char * IDENT_PA_VREGEX_C="$Id: pa_vregex.C,v 1.30 2026/10/22 19:56:23 moko Exp $" IDENT_PA_VREGEX_H;
+volatile const char * IDENT_PA_VREGEX_C="$Id: pa_vregex.C,v 1.31 2026/12/14 01:46:44 moko Exp $" IDENT_PA_VREGEX_H;
 
 // defines
 
@@ -247,7 +247,8 @@ void VRegex::study(){
 }
 
 
-int VRegex::exec(const char* string, size_t string_len, int* ovector, int ovector_size, int prestart){
+int VRegex::exec(const char* string, size_t string_len, int* ovector, int ovector_size, int prestart, bool notempty_atstart){
+	int options=(prestart>0 ? PCRE_NO_UTF8_CHECK : 0) | (notempty_atstart ? PCRE_NOTEMPTY_ATSTART : 0);
 #ifdef HAVE_PCRE2
 	if(!fmatch_ctxt)
 		fmatch_ctxt=pcre2_match_context_create(fgen_ctxt);
@@ -257,11 +258,11 @@ int VRegex::exec(const char* string, size_t string_len, int* ovector, int ovecto
 
 	int result=pcre2_match(fcode,
 		(PCRE2_SPTR)string, string_len, prestart,
-		prestart>0 ? PCRE2_NO_UTF_CHECK : 0, fmatch_data, fmatch_ctxt);
+		options, fmatch_data, fmatch_ctxt);
 #else
 	int result=pcre_exec(fcode, fextra, 
 		string, string_len, prestart,
-		prestart>0 ? PCRE_NO_UTF8_CHECK : 0, ovector, ovector_size);
+		options, ovector, ovector_size);
 #endif
 
 	if(result<0 && result!=PCRE_ERROR_NOMATCH){

@@ -1,4 +1,4 @@
-# empty regex matches (\b, x*) in UTF-8 multibyte chars split test
+# empty regex matches (\b, x*) in UTF-8 multibyte chars split test, a non-empty match at the position of an empty one is not skipped
 @main[]
 $s[Привет мир]
 1. ^s.match[\b][g]{|}
@@ -7,3 +7,6 @@ $s[Привет мир]
 $s[z😀б]
 4. ^s.match[x*][g]{.}
 5. ^s.match[x*][g']{[$match.prematch]}
+6. ^s.match[(|😀)][g]{[$match.1]}
+$s[aa]
+7. ^s.match[(|a)][g]{[$match.1]} ^s.match[(a*?)][g]{[$match.1]}
