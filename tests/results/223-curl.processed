@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 6864
+Content-Length: 7727
 
 <h2>POST in $response:charset (UTF-8) w/o file</h2>
 <h3>Headers</h3>
@@ -256,6 +256,37 @@ Content-Type: application/octet-stream
 
 GIF89a\0\0Ђ\0\0э  яяя!щ\0\0\0,\0\0\0\0\0\0\0&ЊЏ©Лнc\0тЂ{%ЖqoзyM(.d™њ(ў~JЛЅ0eВЈ
 ‘Х^\0;
+------------boundary-value--
+</pre>
+<hr />
+<h2>POST with files of their own content-types</h2>
+<h3>Headers</h3>
+<pre>CONTENT_TYPE	: multipart/form-data; boundary=------------boundary-value
+HTTP_ACCEPT	: */*
+HTTP_HOST	: www.parser.ru
+HTTP_MY_NAME	: ЗнА  чЕ&н"И:е%
+REQUEST_METHOD	: POST
+REQUEST_URI	: /_/tests/223.pl
+SCRIPT_NAME	: /_/tests/223.pl
+SERVER_NAME	: www.parser.ru</pre>
+<h3>Body</h3>
+<pre>------------boundary-value
+Content-Disposition: form-data; name="file"; filename="a.json"
+Content-Type: application/json
+
+{}
+------------boundary-value
+Content-Disposition: form-data; name="file_1"; filename="r.csv"
+Content-Type: text/csv; charset=UTF-8
+
+Пушкин
+------------boundary-value
+Content-Disposition: form-data; name="file_2"; filename="d.xml"
+Content-Type: text/xml; charset=WINDOWS-1251
+
+<?xml version="1.0" encoding="WINDOWS-1251"?>
+<r/>
+
 ------------boundary-value--
 </pre>
 <hr />

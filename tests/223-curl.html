@@ -36,6 +36,13 @@ value
 	$.file[$file] $.file_1[$file] $.file_2[$file] $.file_3[$file] $.file_4[$file]
 ]
 
+^do[POST with files of their own content-types;;
+	$d[^xdoc::create[r]]
+	$.file[^file::create[text;a.json;{}; $.content-type[application/json] ]]
+	$.file_1[^file::create[text;r.csv;Пушкин; $.content-type[text/csv] ]]
+	$.file_2[^d.file[ $.encoding[windows-1251] $.name[d.xml] ]]
+]
+
 @do[sTitle;sCharset;hForm;sUserAgent;bOmmitPostCharset][f;text;t;post]
 <h2>$sTitle</h2>
 # a line break in a header name must not add a header: HTTP_X_PASSED would show it [the header with the replaced name is dropped by Apache 2.4]
