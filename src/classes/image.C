@@ -26,7 +26,7 @@
 #include "pa_table.h"
 #include "pa_charsets.h"
 
-volatile const char * IDENT_IMAGE_C="$Id: image.C,v 1.201 2026/10/25 16:58:12 moko Exp $";
+volatile const char * IDENT_IMAGE_C="$Id: image.C,v 1.202 2026/12/14 04:47:53 moko Exp $";
 
 // defines
 
@@ -848,6 +848,8 @@ static void measure_bmp(const String& origin_string, Measure_reader& reader, ush
 
 	width=endian_to_ushort(false, head->width);
 	height=endian_to_ushort(false, head->height);
+	if(head->high_height[1] & 0x80) // negative for top-down rows
+		height=(ushort)-height;
 }
 
 
