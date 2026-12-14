@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.319 2026/12/14 21:31:25 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.320 2026/12/14 22:23:06 moko Exp $";
 
 // defines
 
@@ -1079,7 +1079,7 @@ public:
 						user_file_name=new String(str, String::L_TAINTED);
 					break;
 				case 2:
-					if(!user_content_type) // user not specified?
+					if(!user_content_type && str) // user not specified? NULL or empty is no type
 						user_content_type=new String(str, String::L_TAINTED);
 					break;
 				default:
