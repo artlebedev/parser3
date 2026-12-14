@@ -1,0 +1,39 @@
+@main[]
+# file output: binary is sent as is, text in the source charset is transcoded; text/* type gets the charset of the bytes
+$response:charset[windows-1251]
+^switch[$form:case]{
+	^case[binary]{
+		$response:download[^file::create[binary;m.txt;Пушкин]]
+	}
+
+	^case[xdoc]{
+		$d[^xdoc::create{<r>Пушкин</r>}]
+		$response:body[^d.file[]]
+	}
+
+	^case[text]{
+		$response:body[^file::create[text;m.txt;Пушкин]]
+	}
+
+	^case[json]{
+		$response:body[^file::create[text;m.json;Пушкин]]
+	}
+
+	^case[csv]{
+		$response:download[^file::create[text;r.csv;Пушкин; $.charset[windows-1251] ]]
+	}
+
+	^case[label]{
+		$response:body[^file::create[binary;m.txt;Пушкин; $.content-type[text/plain^; charset=UTF-8] ]]
+	}
+
+	^case[explicit]{
+		$response:body[^file::create[text;m.txt;Пушкин; $.content-type[text/plain^; charset=UTF-8] ]]
+	}
+
+	^case[stream]{
+		^response:stream[^file::create[binary;m.txt;binary Пушкин^#0A]]
+		^response:stream[^file::create[text;m.txt;text Пушкин^#0A]]
+		^response:stream[^file::create[text;m.txt;csv Пушкин; $.charset[windows-1251] ]]
+	}
+}

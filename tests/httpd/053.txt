@@ -1,0 +1,2 @@
+GET /vfile.html?case=explicit HTTP/1.0
+

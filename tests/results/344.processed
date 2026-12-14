@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 1823
+Content-Length: 1801
 
 f1 : {
 "name":"247_utf8_bom.txt",
@@ -19,7 +19,7 @@ f text from binary no transcode as charset specified in content-type : {
 "name":"247_utf8_bom.txt",
 "size":19,
 "mode":"text",
-"content-type":"text\/plain; charset=Windows-1251",
+"content-type":"text\/plain",
 "text":"п»їРїСЂРѕРІРµСЂРєР°"
 }
 f text from binary no transcode as from-charset specified : {

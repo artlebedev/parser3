@@ -1,0 +1,2 @@
+GET /vfile.html?case=label HTTP/1.0
+

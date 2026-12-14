@@ -1,0 +1,2 @@
+GET /vfile.html?case=csv HTTP/1.0
+

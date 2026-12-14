@@ -1,0 +1,2 @@
+GET /vfile.html?case=xdoc HTTP/1.0
+

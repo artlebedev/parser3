@@ -1,0 +1,2 @@
+GET /vfile.html?case=binary HTTP/1.0
+

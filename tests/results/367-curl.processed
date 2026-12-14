@@ -1,8 +1,8 @@
 Content-Type: text/html
-Content-Length: 167
+Content-Length: 152
 
 text: 200 (3 bytes)
 name: 367.html
-charset: text/html; charset=UTF-8
+charset: text/html
 max identical headers: 1
 url: http://www.parser.ru/_/tests/367.html after 2 requests (1 redirect)

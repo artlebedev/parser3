@@ -1,0 +1,2 @@
+GET /vfile.html?case=stream HTTP/1.0
+

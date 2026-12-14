@@ -3,6 +3,12 @@
 ^load[http://www.parser.ru/_/tests/nph-339.pl?name=1; $.charset[windows-1251]]
 ^load[http://www.parser.ru/_/tests/nph-339.pl/; $.response-charset[UTF-8] ]
 
+$b[^curl:load[ $.url[http://www.parser.ru/_/tests/nph-339.pl] $.mode[binary] ]]
+binary keeps the charset of the server: $b.content-type, ^if(def $b.charset){$b.charset}{no charset}
+
+$t[^curl:load[ $.url[http://www.parser.ru/_/tests/nph-339.pl] $.content-type[text/plain^; charset=windows-1251] ]]
+text with a charset in the explicit content-type: $t.content-type, ^if(def $t.charset){$t.charset}{no charset}
+
 @load[url;options]
 $headers[ $.test[русский] ]
 $form[ $.имя[русский] ]

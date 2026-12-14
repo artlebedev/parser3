@@ -673,3 +673,84 @@ elements: {
 }
 name: 
 =============
+running test 047.txt
+HTTP/1.0 200 OK
+Content-Type: text/plain
+Server: Parser3
+Connection: close
+Content-Disposition: attachment; filename="m.txt"; filename*=WINDOWS-1251''m.txt
+Content-Length: 12
+
+РџСѓС€РєРёРЅ
+=============
+running test 048.txt
+HTTP/1.0 200 OK
+Content-Type: text/xml; charset=UTF-8
+Server: Parser3
+Connection: close
+Content-Length: 59
+
+<?xml version="1.0" encoding="UTF-8"?>
+<r>РџСѓС€РєРёРЅ</r>
+
+=============
+running test 049.txt
+HTTP/1.0 200 OK
+Content-Type: text/plain; charset=WINDOWS-1251
+Server: Parser3
+Connection: close
+Content-Disposition: inline; filename="m.txt"; filename*=WINDOWS-1251''m.txt
+Content-Length: 6
+
+Пушкин
+=============
+running test 050.txt
+HTTP/1.0 200 OK
+Content-Type: application/json
+Server: Parser3
+Connection: close
+Content-Disposition: inline; filename="m.json"; filename*=WINDOWS-1251''m.json
+Content-Length: 6
+
+Пушкин
+=============
+running test 051.txt
+HTTP/1.0 200 OK
+Content-Type: text/csv; charset=WINDOWS-1251
+Server: Parser3
+Connection: close
+Content-Disposition: attachment; filename="r.csv"; filename*=WINDOWS-1251''r.csv
+Content-Length: 6
+
+Пушкин
+=============
+running test 052.txt
+HTTP/1.0 200 OK
+Content-Type: text/plain; charset=UTF-8
+Server: Parser3
+Connection: close
+Content-Disposition: inline; filename="m.txt"; filename*=WINDOWS-1251''m.txt
+Content-Length: 12
+
+РџСѓС€РєРёРЅ
+=============
+running test 053.txt
+HTTP/1.0 200 OK
+Content-Type: text/plain; charset=WINDOWS-1251
+Server: Parser3
+Connection: close
+Content-Disposition: inline; filename="m.txt"; filename*=WINDOWS-1251''m.txt
+Content-Length: 6
+
+Пушкин
+=============
+running test 054.txt
+HTTP/1.0 200 OK
+Content-Type: text/html; charset=UTF-8
+Server: Parser3
+Connection: close
+
+binary РџСѓС€РєРёРЅ
+text Пушкин
+csv Пушкин
+=============

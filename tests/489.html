@@ -1,0 +1,63 @@
+# file charset: $f.charset is the charset of the bytes if known (a text without file::create $.charset is in the source one), the content-type has no charset parameter then; text, save and file::create transcode from it; a binary keeps the charset of its content-type
+@main[]
+$request:charset[UTF-8]
+$response:charset[UTF-8]
+$MIME-TYPES[^table::create{ext	mime-type
+csv	text/csv
+txt	text/plain
+}]
+
+$f[^file::create[text;r.csv;Пушкин; $.charset[windows-1251] ]]
+1. text created in windows-1251: ^show[$f]
+
+^f.save[text;489_dir/r.csv; $.charset[UTF-8] ]
+$saved[^file::load[binary;489_dir/r.csv]]
+^file:delete[489_dir/r.csv]
+2. saved in UTF-8: $saved.size bytes<br>
+
+$c[^file::create[$f; $.charset[UTF-8] ]]
+3. transcoded to the source charset: ^show[$c]
+
+$b[^file::create[$f; $.mode[binary] ]]
+4. binary copy keeps the charset: ^show[$b]
+
+$t[^file::create[$b; $.mode[text] ]]
+5. text from the binary copy: ^show[$t]
+
+$e[^file::create[text;r.txt;Пушкин; $.content-type[text/plain^; charset=windows-1251] ]]
+6. text with a charset in the explicit content-type: ^show[$e]
+
+$be[^file::create[binary;r.txt;Пушкин; $.content-type[text/plain^; charset=windows-1251] ]]
+7. binary with a charset in the explicit content-type: ^show[$be]
+
+$w[^file::load[binary;161_windows1251.txt]]
+8. binary loaded: ^show[$w]
+
+$wt[^file::create[$w; $.mode[text] $.content-type[text/plain^; charset=windows-1251] ]]
+9. text from it, the charset is in the explicit content-type: ^show[$wt]
+
+$g[^file::cgi[binary;./cat^os[-windows].sh;;cgi;text/plain^; charset=windows-1251;161_windows1251.txt;0]]
+10. file::cgi binary keeps the charset of the script: ^show[$g]
+
+$gt[^file::create[$g; $.mode[text] $.name[g.txt] ]]
+11. text from it with another name, the charset is in its content-type: ^show[$gt]
+
+$gc[^file::cgi[text;./cat^os[-windows].sh; $.charset[windows-1251] ;cgi;text/plain^; charset=windows-1251;161_windows1251.txt;0]]
+12. file::cgi text has no stale charset: ^show[$gc]
+
+$d[^xdoc::create{<r>Пушкин</r>}]
+$x[^d.file[ $.encoding[windows-1251] ]]
+13. xdoc.file: ^show[$x]
+
+$xt[^file::create[$x; $.mode[text] ]]
+14. text from xdoc.file: ^show[$xt]
+
+$lt[^file::load[text;161_utf8.txt]]
+15. text loaded: ^show[$lt]
+
+@show[f]
+$f.content-type, ^if(def $f.charset){$f.charset}{no charset}, $f.size bytes^if($f.mode eq "text"){, text: ^untag[$f.text]}<br>
+
+@untag[s]
+$result[^s.match[<[^^>]+>\s*][g]{}]
+$result[^result.trim[]]

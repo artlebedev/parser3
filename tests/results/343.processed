@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 1384
+Content-Length: 1260
 
 f1 : {
 "class":"file",
@@ -14,15 +14,15 @@ f2 : {
 "name":"noname.dat",
 "size":4,
 "mode":"text",
-"content-type":"text\/plain; charset=Windows-1251",
-"text":"тест"
+"content-type":"text\/plain",
+"text":"С‚РµСЃС‚"
 }
 f2 binary : {
 "class":"file",
 "name":"noname.dat",
 "size":4,
 "mode":"binary",
-"content-type":"text\/plain; charset=Windows-1251",
+"content-type":"text\/plain",
 "text":"тест"
 }
 f text from text, no transcode : {
@@ -30,15 +30,15 @@ f text from text, no transcode : {
 "name":"noname.dat",
 "size":4,
 "mode":"text",
-"content-type":"text\/plain; charset=Windows-1251",
-"text":"тест"
+"content-type":"text\/plain",
+"text":"С‚РµСЃС‚"
 }
 binary from binary, no transcode : {
 "class":"file",
 "name":"noname.dat",
 "size":4,
 "mode":"binary",
-"content-type":"text\/plain; charset=Windows-1251",
+"content-type":"text\/plain",
 "text":"тест"
 }
 f text from text with transcode : {
@@ -46,7 +46,7 @@ f text from text with transcode : {
 "name":"noname.dat",
 "size":8,
 "mode":"text",
-"content-type":"text\/plain; charset=Windows-1251",
+"content-type":"text\/plain",
 "text":"С‚РµСЃС‚"
 }
 f text from binary, automatic transcode : {
@@ -54,7 +54,7 @@ f text from binary, automatic transcode : {
 "name":"noname.dat",
 "size":8,
 "mode":"text",
-"content-type":"text\/plain; charset=Windows-1251",
+"content-type":"text\/plain",
 "text":"С‚РµСЃС‚"
 }
 Exception type: parser.runtime,

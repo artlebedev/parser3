@@ -1,12 +1,12 @@
 Content-Type: text/html
-Content-Length: 2852
+Content-Length: 2939
 
 curl : {
 	"class":"file",
 	"name":"nph-339.pl",
 	"size":129,
 	"mode":"text",
-	"content-type":"text\/plain; charset=WINDOWS-1251",
+	"content-type":"text\/plain",
 	"status":200,
 	"tables":{
 	"CONTENT-TYPE":[
@@ -36,7 +36,7 @@ curl : {
 	"name":"nph-339.pl",
 	"size":93,
 	"mode":"text",
-	"content-type":"text\/plain; charset=WINDOWS-1251",
+	"content-type":"text\/plain",
 	"status":200,
 	"tables":{
 	"CONTENT-TYPE":[
@@ -66,7 +66,7 @@ curl : {
 	"name":"noname.dat",
 	"size":89,
 	"mode":"text",
-	"content-type":"text\/plain; charset=WINDOWS-1251",
+	"content-type":"text\/plain",
 	"status":200,
 	"tables":{
 	"CONTENT-TYPE":[
@@ -91,3 +91,5 @@ curl : {
 ],
 	"text":"Incoming test header: русский\nRussian body test: ����\nPOST: имя=русский\n"
 }
+binary keeps the charset of the server: text/plain; charset=WINDOWS-1251, no charset
+text with a charset in the explicit content-type: text/plain, UTF-8
