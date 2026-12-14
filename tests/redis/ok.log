@@ -57,7 +57,7 @@
 12. void: OK ""
 13. bool: OK OK 1 0
 14. date: parser.runtime: is 'date', it has no string representation
-15. code: parser.runtime: is 'junction', it has no string representation
+15. code: OK
 16. nested array: parser.runtime: redis command argument can not be a nested array or a hash
 17. hash in array: parser.runtime: redis command argument can not be a nested array or a hash
 18. hset hash: 3
