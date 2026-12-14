@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.317 2026/12/14 20:31:19 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.318 2026/12/14 20:43:15 moko Exp $";
 
 // defines
 
@@ -543,7 +543,6 @@ static void _exec_cgi(Request& r, MethodParams& params, bool cgi) {
 	ECSTR(QUERY_STRING, r.request_info.query_string);
 	ECSTR(REQUEST_URI, r.request_info.uri);
 	ECSTR(CONTENT_TYPE, r.request_info.content_type);
-	ECSTR(CONTENT_LENGTH, pa_uitoa(r.request_info.content_length));
 	// SCRIPT_*
 	env.put("SCRIPT_NAME", script_name);
 
@@ -629,8 +628,7 @@ static void _exec_cgi(Request& r, MethodParams& params, bool cgi) {
 	}
 	if(in_is_text_mode && (charset || in_charset)) // the text of a file can be not in the source charset
 		in=Charset::transcode(in, in_charset ? *in_charset : r.charsets.source(), charset ? *charset : r.charsets.source());
-	if(in.str) // $.stdin is passed: its length, not of the request body
-		ECSTR(CONTENT_LENGTH, pa_uitoa(in.length));
+	ECSTR(CONTENT_LENGTH, pa_uitoa(in.length)); // of $.stdin, the request body is not passed
 	// @todo 
 	// ifdef WIN32 do  OEM->ANSI transcode on some(.cmd?) programs to 
 	// match silent conversion in OS
