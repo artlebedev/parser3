@@ -754,3 +754,13 @@ binary РџСѓС€РєРёРЅ
 text Пушкин
 csv Пушкин
 =============
+running test 055.txt
+HTTP/1.0 200 OK
+Content-Type: Text/Plain; charset=WINDOWS-1251
+Server: Parser3
+Connection: close
+Content-Disposition: inline; filename="m.txt"; filename*=WINDOWS-1251''m.txt
+Content-Length: 6
+
+Пушкин
+=============

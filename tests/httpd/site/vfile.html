@@ -36,4 +36,8 @@ $response:charset[windows-1251]
 		^response:stream[^file::create[text;m.txt;text Пушкин^#0A]]
 		^response:stream[^file::create[text;m.txt;csv Пушкин; $.charset[windows-1251] ]]
 	}
+
+	^case[upper]{
+		$response:body[^file::create[text;m.txt;Пушкин; $.content-type[Text/Plain] ]]
+	}
 }
