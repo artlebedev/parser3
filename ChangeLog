@@ -1,3 +1,366 @@
+2026-12-14  moko
+
+	* src/lib/pcre/pa_pcre_internal.h, src/main/pa_string.C,
+	  src/types/pa_vregex.C, src/types/pa_vregex.h, tests/483.html,
+	  tests/results/483.processed: match with g option: a non-empty
+	  match at the end of the previous one is no longer skipped after
+	  an empty match (PCRE_NOTEMPTY_ATSTART instead of moving by a
+	  char)
+
+	* src/types/pa_vmail.C: mail send: a file part content-type
+	  replaces the automatic one instead of a second header, name="..."
+	  kept; backward_compatibility flag split into body and
+	  content_type_deferred
+
+	* src/types/pa_vmail.C: mail send: content-type of a text or html
+	  part is not inherited in a multipart message and not duplicated
+	  in a single-part one, raw and elements header values transcoded
+	  to the source charset (GMime 3)
+
+	* src/main/pa_file.C: file::load with offset: the size limit and
+	  the buffer use the rest of the file
+
+	* src/main/pa_common.C: idna encode: lowercase the domain first
+
+	* tests/: 232.html, results/232.processed: test for wide ints from
+	  @GET[] in \ and bit operations
+
+	* src/: classes/op.C, types/pa_vobject.C, types/pa_vobject.h: ^for
+	  bounds are wide ints (were clipped to 32 bits), objects with
+	  @GET[] return wide ints for \ and bit operations
+
+	* src/: classes/file.C, include/pa_int.h, main/pa_request.C,
+	  targets/cgi/pa_sapi_info.h: pa_uitoa fails to compile for a
+	  signed type, pa_itoa used for the signed values
+
+	* src/types/pa_vmail.C: "Attachment" disposition is
+	  case-insensitive; ^mail:send no longer removes body from the
+	  message hash, CRLF is converted only in text and html parts
+
+	* tests/: 424.html, results/311.processed, results/424.processed:
+	  tests for a second sign, leading zeros and 0e0 in string to
+	  double conversion and json:parse
+
+	* src/: lib/json/pa_json.C, main/pa_int.C: string to double
+	  conversions: leading zeros are no longer skipped, a second sign
+	  is an error (--5 gave 5); json:parse accepts 0e0 and 0E+5
+
+	* tests/: 071.html, results/071.processed: test for changing rows
+	  after ^table.join into a nameless table and ^table.select
+
+	* src/main/pa_file.C: file::load $.offset beyond 2 GiB supported
+
+	* src/classes/table.C: ^table.join into a nameless table and
+	  ^table.select copy the rows
+
+2026-12-13  moko
+
+	* src/main/pa_common.C, tests/484.html,
+	  tests/results/484.processed: ^string:js-unescape and
+	  ^string:unescape decode surrogate pairs (%uD83D%uDE00) into one
+	  char after U+FFFF (emoji)
+
+	* tests/: 483.html, 484.html, 485.html, results/483.processed,
+	  results/484.processed, results/485.processed: tests for regex
+	  empty matches in UTF-8, ^string.upper/lower, js-escape and json
+	  with chars after U+FFFF
+
+	* tests/: 256.html, results/256.processed: before 1970 date test
+
+	* src/main/pa_charset.C: ^string.upper/lower keep chars after
+	  U+FFFF (emoji), js-escape and json \u escaping write them as
+	  surrogate pairs
+
+	* src/types/pa_vdate.C: json unix-timestamp of dates before 1970 is
+	  negative
+
+	* src/classes/file.C: ^file:copy no longer empties the target if
+	  the source is missing, ^file:lock no longer empties the locked
+	  file
+
+	* src/: main/pa_string.C, types/pa_vregex.h: regex replace/split by
+	  empty matches (\b) no longer split UTF-8 chars
+
+	* src/classes/array.C, tests/431.html, tests/results/431.processed:
+	  ^array.append/push/create into an empty array: elements count is
+	  right when an exception or code in params interrupts the adding
+
+	* src/classes/array.C, src/classes/hash.C, tests/428-sql.html,
+	  tests/429-sql.html, tests/431.html,
+	  tests/results/428-sql.processed, tests/results/429-sql.processed,
+	  tests/results/431.processed: ^hash::sql and sparse ^array::sql: a
+	  one column query no longer affects the next query of multi
+	  statements; ^array.add/^array::copy: elements count is right
+	  after an invalid index error
+
+	* src/classes/table.C, src/include/pa_table.h, src/main/pa_table.C,
+	  tests/200.html, tests/386.html, tests/406.html, tests/479.html,
+	  tests/results/200.processed, tests/results/386.processed,
+	  tests/results/406.processed, tests/results/449.processed,
+	  tests/results/479.processed: table: rename no longer changes the
+	  columns of the source table, append/insert with $.encloser skip
+	  the last empty cell as without it, a failed append/insert leaves
+	  no partially filled row and no row over max_array_size (related
+	  to feature #1085, feature #1276)
+
+	* src/classes/table.C, tests/341.html, tests/results/341.processed:
+	  ^table.hash[column]{code}: a row without the key column no longer
+	  shifts the rows the following values are calculated on
+
+	* tests/: 256.html, 431.html, results/256.processed,
+	  results/431.processed: more array tests
+
+	* src/types/pa_vtable.C: table json: an empty row is {}
+
+	* src/types/pa_varray.h: array: pop/remove/compact clears deleted
+	  elements
+
+	* src/classes/array.C: sparse ^array::sql counts elements,
+	  ^array.sort supports when key-maker changes the array
+
+	* src/classes/string.C, src/types/pa_vmethod_frame.h,
+	  tests/213.html, tests/results/213.processed: as_junction requires
+	  the method frame: a method as code throws "junction used outside
+	  of context"
+
+	* tests/redis/: 004.html, ok.log: test for select saved
+
+	* src/types/pa_vmail.C, tests/results/480.processed: mail: address
+	  headers are parsed before transcoding to $.charset, &#NNN; of a
+	  not representable char no longer splits the address (related to
+	  feature #1158)
+
+	* src/classes/redis.C: redis: a successful SELECT is kept,
+	  auto_reconnect selects the same db again (related to feature
+	  #1304)
+
+2026-12-12  moko
+
+	* src/classes/amqp.C: amqp: integer header values beyond int64 are
+	  sent as f64 instead of overflowing (related to feature #1288)
+
+	* operators.txt, src/classes/array.C, tests/431.html,
+	  tests/464.html, tests/480.html, tests/results/431.processed,
+	  tests/results/464.processed, tests/results/480.processed:
+	  ^array.delete accepts one index again: indexes are expressions,
+	  evaluated while the elements are deleted and result can be
+	  unexpected (related to feature #1155)
+
+	* src/main/pa_request.C: ^response:stream: headers are cleared when
+	  the first part fails to start to avoid a retry sending them twice
+
+	* src/types/pa_vmail.C: mail: comments inside an address are cut
+	  out, text after <address> throws email.format instead of being
+	  silently dropped (related to feature #1158)
+
+	* src/: classes/amqp.C, types/pa_vamqp.h: amqp: ^qos is set again
+	  on every channel the class reopens itself: after consume with
+	  callback and ack, channel repair and reconnect (related to
+	  feature #1288)
+
+	* src/main/execute.C: << and >> take the shift count modulo the
+	  integer width and shift left unsigned: no undefined behaviour for
+	  counts out of 0..63
+
+	* src/classes/amqp.C: amqp: strings received from the broker are
+	  tainted, callback checked (related to feature #1288)
+
+	* tests/: 230.html, results/230.processed: test for file.save with
+	  $.append(true) and $.charset[UTF-16] added (related to feature
+	  #935)
+
+	* src/main/pa_file.C: ^file.save with $.append(true) and
+	  $.charset[UTF-16] writes the BOM into a new or empty file too
+	  (related to feature #935)
+
+	* src/: classes/amqp.C, classes/curl.C, types/pa_vcookie.C:   curl:
+	  $.resolve and $.httpheader lists, a replaced $.httppost form and
+	  $.stderr file are freed (related to feature #1295)
+	    amqp: the received message is destroyed when the callback
+	  throws (related to feature #1288)
+
+	* src/classes/json.C, tests/474.html, tests/results/474.processed:
+	  $.distinct[all]: the next number of each key is kept per object,
+	  the first free one is taken as in 3.5.1
+
+	* src/types/pa_method.h: Method copy no longer shares the source
+	  junction: $name of a method renamed by ^reflection:override is
+	  the new one (related to feature #1286)
+
+	* src/classes/math.C: ^math:eq: negative max distance throws
+	  (related to #1285)
+
+	* src/main/: compile.C, pa_code_cache.C: code cache: each request
+	  gets its own copies of the cached methods, optimization flags
+	  learned in other requests no longer change the results (related
+	  to feature #1302)
+
+	* src/types/pa_vredis.h: redis: a failed SELECT/AUTH after
+	  reconnect keeps the connection broken
+
+	* src/types/pa_vmail.C: $mail:received and ^mail:parse text/html
+	  part values are tainted now, as headers
+
+	* src/: classes/classes.h, main/pa_request.C: CONF_OPTION accepts
+	  non-empty strings: $LIMITS.post_max_size[1024] works again
+
+2026-12-11  moko
+
+	* configure.ac, src/include/pa_version.h: 3.5.2b -> 3.5.2rc
+
+	* tests/: 141.html, results/141.processed: plain sha256 digest
+	  added (related to bug #1243)
+
+	* src/: include/pa_int.h, main/pa_int.C: pa_itoa template handles
+	  the minimal value (LLONG_MIN / INT_MIN), custom pa_itoa(int)
+	  removed
+
+	* src/classes/xdoc.C: ^xdoc::load checks the path scheme taint as
+	  ^xdoc.transform does (related to feature #1299)
+
+	* tests/results/273.processed: test updated after
+	  ^string.replace[;to] with empty 'from' replaces nothing instead
+	  of exception (related to feature #1319)
+
+	* src/: include/pa_dictionary.h, main/pa_dictionary.C:
+	  ^string.replace[;to] with empty 'from' replaces nothing instead
+	  of exception, table rows with empty 'from' are still an error
+	  (implements feature #1319)
+
+	* tests/: 174.html, 431.html, results/174.processed,
+	  results/431.processed: tests for ^array.delete(index;...) and
+	  ^hashfile.delete[key;...] added (related to feature #1155)
+
+	* operators.ru.txt, operators.txt: delete actualized
+
+	* src/classes/: array.C, hash.C, hashfile.C:
+	  ^array.delete(index;...) and ^hashfile.delete[key;...]: several
+	  elements can be deleted at once, as in hash (related to feature
+	  #1155)
+
+	* src/main/pa_request.C: users' classes redis, amqp and websocket
+	  replace the built-in ones, as array does
+
+	* src/main/pa_charsets.C: own $CHARSETS iso-8859-1 (or us-ascii)
+	  replaces the built-in one (related to feature #935)
+
+	* src/main/pa_dir.C: ^file:list without $.stat: symlinked
+	  directories are dir=0 again, as in 3.5.1 (related to feature
+	  #1321)
+
+	* tests/: 185.html, results/185.processed: tests ^string.right(n)
+	  on invalid UTF-8 is the same as mid again (related to feature #7)
+
+	* src/main/pa_string.C: ^string.right(n) on invalid UTF-8 is the
+	  same as mid again: counting forward from a sure character
+	  boundary (related to feature #7)
+
+	* tests/: 042.html, 422.html, results/042.processed,
+	  results/422.processed: tests for last fixes
+
+	* src/main/pa_request.C: $exception.source is tainted entirely
+	  again, as was before VException (related to feature #1145)
+
+	* src/classes/amqp.C: amqp: I64/U64/timestamp fields beyond int53
+	  are strings, as in redis (related to feature #1288)
+
+	* src/: classes/int.C, main/execute.C, types/pa_vint.h: int values
+	  are clipped to int53 (bit operations results too), ~ is 64-bit as
+	  other bit ops, ^int.inc/dec truncate the step again (related to
+	  feature #1273)
+
+	* operators.ru.txt, operators.txt: actualized
+
+	* tests/: 212.html, results/212.processed: updated
+
+	* src/classes/string.C: ^string.match[$regex]{replacement}: only
+	  code is taken as the replacement after regex-object, a string
+	  stays options as before (related to feature #1171, feature #1320)
+
+	* src/classes/mail.C: ^hash.delete[key;...]: several keys can be
+	  deleted at once, test 025 updated (implements feature #1155)
+
+	* tests/: 025.html, results/025.processed: test for
+	  ^hash.delete[key;...] added (related to feature #1155)
+
+	* src/classes/hash.C: ^hash.delete[key;...]: several keys can be
+	  deleted at once (implements feature #1155)
+
+	* tests/: 212.html, results/212.processed: test for
+	  ^s.match[$r][replace] added (related to feature #1171 and feature
+	  #1320)
+
+	* src/classes/string.C: ^string.match[$regex]{replacement} and
+	  ^string.match[$regex][replacement]: options are omitted with
+	  regex-object (implements features #1171, #1320)
+
+	* src/lib/md5/pa_sha2.c: sha256/sha512: the bit count is stored
+	  with memcpy, the stores via sha2_word64* violated strict aliasing
+	  and can give wrong digests with some compilers (fixes bug #1243)
+
+	* src/: lib/gd/gif.C, main/pa_charset.C, main/pa_exec.C,
+	  main/pa_file.C, main/pa_string.C, targets/isapi/parser3isapi.C,
+	  types/pa_vhashfile.C: some memory checks added
+
+2026-12-10  moko
+
+	* tests/: 482.html, results/482.processed: more tests related to
+	  #1323
+
+	* src/main/pa_exec.C: '\1' cheat removed (related to feature #1323)
+
+	* tests/: 482.html, results/482.processed: more tests related to
+	  feature #1323)
+
+	* src/main/pa_exec.C: a byte which is not UTF-8 becomes '?'
+	  (related to feature #1323)
+
+	* tests/: 482.html, results/482.processed: tests for file::exec
+	  non-ASCII arguments and environment added (related to feature
+	  #1323)
+
+	* src/: classes/file.C, main/pa_exec.C: file::exec under Windows
+	  now uses CreateProcessW, command line, environment and working
+	  directory passed in UTF-16 (implements feature #1323)
+
+	* src/main/pa_exec.C: yet another quoting tuning after tests on
+	  Windows (related to bug #1322)
+
+	* tests/: 481.html, results/481.processed: more tests related to
+	  bug #1322
+
+	* src/main/pa_exec.C: yet another quoting tuning after tests on
+	  Windows (related to bug #1322)
+
+	* tests/: 481.html, results/481.processed: more tests related to
+	  bug #1322
+
+	* tests/: 481.html, results/481.processed: more Windows exec args
+	  quoting tests (related to bug #1322)
+
+	* src/main/pa_exec.C: Windows exec args quoting tuned again
+	  (related to bug #1322)
+
+	* tests/: 481.html, results/481.processed: more tests for bug #1239
+	  and tests for bug #1322 added
+
+	* src/main/pa_exec.C: file::exec under Windows: '/' replaced with
+	  '\' in the executable (cmd.exe failed on C:/Windows/...),
+	  regression after #1300, extra checks for #1239 (fixes bug #1322)
+
+	* tests/: 480.html, results/235.processed, results/293.processed,
+	  results/480.processed: Q-encoding -> B-encoding, tests for idna
+	  domains added (related to feature #1158)
+
+	* src/: include/pa_common.h, main/pa_common.C, main/untaint.C,
+	  types/pa_vmail.C: ^mail:send encodes headers itself, mail-header
+	  language no longer used; plain headers word by word per RFC 2047
+	  folded at spaces to 76 chars, address headers parsed per RFC 5322
+	  (only names and comments encoded, idna domains, envelope for
+	  sendmail -f and SMTP taken from them), B encoded-words instead of
+	  Q, mail-header language uses the same encoder (implements feature
+	  #1158)
+
 2026-11-29  moko
 
 	* operators.ru.txt, operators.txt: documentation updated
