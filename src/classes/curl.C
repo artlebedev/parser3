@@ -18,7 +18,7 @@
 #include "pa_http.h"
 #include "ltdl.h"
 
-volatile const char * IDENT_CURL_C="$Id: curl.C,v 1.86 2026/12/14 05:31:19 moko Exp $";
+volatile const char * IDENT_CURL_C="$Id: curl.C,v 1.87 2026/12/14 20:20:56 moko Exp $";
 
 class MCurl: public Methoded {
 public:
@@ -439,7 +439,7 @@ static bool curl_form_element(struct curl_httppost **f_last, const char *key, Ha
 			CURLFORM_BUFFER, curl_transcode(String(fvalue->fields().get("name")->as_string(), String::L_FILE_SPEC), r),
 			CURLFORM_BUFFERLENGTH, (long)fvalue->value_size(),
 			CURLFORM_BUFFERPTR, fvalue->value_ptr(),
-			CURLFORM_CONTENTTYPE, fvalue->fields().get("content-type")->as_string().taint_cstr(String::L_HTTP_HEADER),
+			CURLFORM_CONTENTTYPE, fvalue->output_content_type(r.charsets.source())->as_string().taint_cstr(String::L_HTTP_HEADER),
 			CURLFORM_END);
 	} else {
 		return false;
