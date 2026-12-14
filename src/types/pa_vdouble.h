@@ -8,7 +8,7 @@
 #ifndef PA_VDOUBLE_H
 #define PA_VDOUBLE_H
 
-#define IDENT_PA_VDOUBLE_H "$Id: pa_vdouble.h,v 1.80 2026/10/18 21:05:35 moko Exp $"
+#define IDENT_PA_VDOUBLE_H "$Id: pa_vdouble.h,v 1.81 2026/12/14 21:16:57 moko Exp $"
 
 // includes
 
@@ -77,14 +77,14 @@ public: // usage
 
 	double get_double() const { return fdouble; }
 
-	void inc(double increment) { fdouble+=increment; }
+	void inc(double increment) { fdouble=checked(fdouble+increment); }
 	
-	void mul(double k) { fdouble*=k; }
+	void mul(double k) { fdouble=checked(fdouble*k); }
 	
 	void div(double d) {
 		if(d == 0)
 			throw Exception("number.zerodivision", 0, "Division by zero");
-		fdouble/=d; 
+		fdouble=checked(fdouble/d);
 	}
 	
 	void mod(double d) {
@@ -94,6 +94,12 @@ public: // usage
 	}
 
 private:
+
+	static double checked(double result) {
+		if(!pa_finite(result))
+			throw Exception("number.format", 0, "out of range (double)");
+		return result;
+	}
 
 	double fdouble;
 

@@ -53,5 +53,11 @@ $s as double: ^print[^s.double[]]
 $s[0x800000000000]
 $s as double: ^s.double[]
 
+$d(^math:pow(10;308)*1.7)
+^try-catch{ ^d.mul(10) }
+^try-catch{ ^d.div(0.1) }
+^try-catch{ ^d.inc($d) }
+overflow keeps the value: ^print[$d]
+
 @print[s]
 $result[^s.replace[e+0;e+]]
