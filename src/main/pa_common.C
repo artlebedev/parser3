@@ -18,7 +18,7 @@
 #include "pa_base64.h"
 #include "pa_convert_utf.h"
 
-volatile const char * IDENT_PA_COMMON_C="$Id: pa_common.C,v 1.354 2026/12/13 17:40:59 moko Exp $" IDENT_PA_COMMON_H IDENT_PA_HASH_H IDENT_PA_INLINE_HASH_H IDENT_PA_ARRAY_H IDENT_PA_STACK_H;
+volatile const char * IDENT_PA_COMMON_C="$Id: pa_common.C,v 1.355 2026/12/14 01:06:00 moko Exp $" IDENT_PA_COMMON_H IDENT_PA_HASH_H IDENT_PA_INLINE_HASH_H IDENT_PA_ARRAY_H IDENT_PA_STACK_H;
 
 // defines for globals
 
@@ -541,7 +541,8 @@ const char *pa_idna_encode(const char *in, Charset& source_charset){
 	uint32_t utf32[MAX_IDNA_LENGTH];
 	uint32_t *utf32_end=utf32;
 
-	String::C sIn(in,strlen(in));
+	const String& lower=String(in).change_case(source_charset, String::CC_LOWER); // domains are case-insensitive
+	String::C sIn(lower.cstr(), lower.length());
 
 	if(!source_charset.isUTF8())
 		sIn=Charset::transcode(sIn, source_charset, pa_UTF8_charset);
