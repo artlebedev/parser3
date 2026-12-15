@@ -27,7 +27,7 @@
 extern "C" char *crypt(const char* , const char* );
 #endif
 
-volatile const char * IDENT_MATH_C="$Id: math.C,v 1.118 2026/12/14 05:13:31 moko Exp $";
+volatile const char * IDENT_MATH_C="$Id: math.C,v 1.119 2026/12/15 22:18:01 moko Exp $";
 
 // defines
 
@@ -513,7 +513,6 @@ static unsigned char hex_lookup[256] = {
 	 0,10,11,12,13,14,15, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 
-static unsigned char abc_lookup[256] = {};
 static unsigned char abc_256_lookup[256] = {};
 
 inline unsigned char *init_abc_256() {
@@ -535,6 +534,7 @@ static void _convert(Request& r, MethodParams& params) {
 	String::C data=getData(params.as_no_junction(0, "parameter must be string or file"), r);
 
 	bool abc_mode = true;
+	unsigned char abc_lookup[256];
 	unsigned char *lookup;
 	const char *abc_from;
 	int base_from;
