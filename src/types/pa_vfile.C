@@ -14,7 +14,7 @@
 #include "pa_charsets.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.92 2026/12/15 18:05:11 moko Exp $" IDENT_PA_VFILE_H;
+volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.93 2026/12/15 23:33:51 moko Exp $" IDENT_PA_VFILE_H;
 
 // externs
 
@@ -275,6 +275,9 @@ Value* VFile::get_element(const String& aname) {
 	return 0;
 }
 
+// the user handlers are in json.C
+const String& value_json_string(String::Body key, Value& v, Json_options& options);
+
 const String* VFile::get_json_string(Json_options& options){
 	String& result=*new String("{\n", String::L_AS_IS);
 	
@@ -291,7 +294,7 @@ const String* VFile::get_json_string(Json_options& options){
 		String::Body key=i.key();
 		if(key != text_name){
 			indent ? result << *indent : result << ",\n\"";
-			result << String(key, String::L_JSON) << "\":" << *i.value()->get_json_string(options);
+			result << String(key, String::L_JSON) << "\":" << value_json_string(key, *i.value(), options);
 		}
 	}
 

@@ -146,6 +146,8 @@ check large date timestamp: ^json:string[^date::create[9000-01-01]; $.date[unix-
 
 check date before 1970 timestamp: ^json:string[^date::create[1965-01-01]; $.date[unix-timestamp] ]
 
+check date handler in a file: ^json:string[^file::stat[./256.txt]; $.date[$date_handler] ]
+
 
 
 @2string[value;options]
@@ -167,6 +169,9 @@ $result[^switch[$v.CLASS_NAME]{
 	^case[image]{"image []"}
 	^case[DEFAULT]{"$v.CLASS_NAME at key $k, with ^p._count[] option"}
 }]
+
+@date_handler[k;v;p]
+"date at key $k"
 
 
 

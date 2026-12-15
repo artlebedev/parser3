@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 5995
+Content-Length: 6204
 
 <h3>hash</h3>
 {
@@ -325,3 +325,12 @@ null,
 }
 check large date timestamp: 221845381200
 check date before 1970 timestamp: -157777200
+check date handler in a file: {
+"class":"file",
+"name":"256.txt",
+"size":12,
+"content-type":"application\/octet-stream",
+"adate":"date at key adate",
+"mdate":"date at key mdate",
+"cdate":"date at key cdate"
+}
