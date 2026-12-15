@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 77
+Content-Length: 162
 
 1. a='1', b='2'
 2. a='1'
@@ -7,3 +7,4 @@ Content-Length: 77
 4. d='4'
 5. x property
 6. x property
+7. a static field set again after its deletion is shared with the derived class: 2 2

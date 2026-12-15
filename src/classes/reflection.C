@@ -12,7 +12,7 @@
 #include "pa_vobject.h"
 #include "pa_vtable.h"
 
-volatile const char * IDENT_REFLECTION_C="$Id: reflection.C,v 1.109 2026/12/14 14:42:50 moko Exp $";
+volatile const char * IDENT_REFLECTION_C="$Id: reflection.C,v 1.110 2026/12/15 16:09:32 moko Exp $";
 
 static const String class_type_methoded("methoded");
 
@@ -469,7 +469,7 @@ static void _delete(Request&, MethodParams& params) {
 		HashStringProperty &p=*c->get_properties();
 		if(Property* property=p.get(key))
 			if(property->value)
-				p.remove(key);
+				c->remove_field(key);
 	}
 }
 
@@ -612,6 +612,19 @@ static void collect_local(const String::Body& key, Value* value, LocalsInfo* inf
 		info->locals->put(key, value->get_junction() ? VVoid::get() : value);
 }
 
+// code is void in *args too, as in the other arguments: a copy if there is code
+static Value* extra_args(Value* value) {
+	if(HashStringValue* args=value->get_hash())
+		for(HashStringValue::Iterator i(*args); i; i.next())
+			if(i.value()->get_junction()){
+				VHash* result=new VHash;
+				for(HashStringValue::Iterator j(*args); j; j.next())
+					result->hash().put(j.key(), j.value()->get_junction() ? VVoid::get() : j.value());
+				return result;
+			}
+	return value;
+}
+
 static void _stack(Request& r, MethodParams& params) {
 	if(params.count())
 		if(VException* exception=dynamic_cast<VException*>(&params[0])) {
@@ -680,7 +693,7 @@ static void _stack(Request& r, MethodParams& params) {
 						}
 					}
 					if(method.extra_params)
-						args->put(*method.extra_params, caller->get_element(*method.extra_params));
+						args->put(*method.extra_params, extra_args(caller->get_element(*method.extra_params)));
 					else if(method.named_params)
 						for(size_t i=0; i<method.named_params->count(); i++){
 							const String& pname=*(*method.named_params)[i];

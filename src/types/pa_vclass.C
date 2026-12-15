@@ -8,7 +8,7 @@
 #include "pa_vclass.h"
 #include "pa_vobject.h"
 
-volatile const char * IDENT_PA_VCLASS_C="$Id: pa_vclass.C,v 1.70 2026/10/23 20:48:48 moko Exp $" IDENT_PA_VCLASS_H;
+volatile const char * IDENT_PA_VCLASS_C="$Id: pa_vclass.C,v 1.71 2026/12/15 16:09:32 moko Exp $" IDENT_PA_VCLASS_H;
 
 #ifdef OBJECT_PROTOTYPE
 	bool VClass::prototype = true;
@@ -169,6 +169,17 @@ const VJunction* VClass::put_element_replace_only(Value& aself, const String& an
 		}
 	}
 	return 0;
+}
+
+/// the derived classes share the static field, it is removed from them too
+void VClass::remove_field(const String& aname) {
+	Property* prop=ffields.get(aname);
+	ffields.remove(aname);
+	for(ArrayClass::Iterator i(fderived); i; ) {
+		HashStringProperty *props=i.next()->get_properties();
+		if(props && props->get(aname)==prop)
+			props->remove(aname);
+	}
 }
 
 /// @returns object of this class

@@ -8,7 +8,7 @@
 #ifndef PA_VCLASS_H
 #define PA_VCLASS_H
 
-#define IDENT_PA_VCLASS_H "$Id: pa_vclass.h,v 1.81 2026/10/23 20:48:48 moko Exp $"
+#define IDENT_PA_VCLASS_H "$Id: pa_vclass.h,v 1.82 2026/12/15 16:09:32 moko Exp $"
 
 #define OBJECT_PROTOTYPE
 #define CLASS_GETTER_UNPROTECTED
@@ -71,6 +71,8 @@ public:
 	override void disable_default_setter(){ state &= ~IS_SETTER_ACTIVE; }
 	override bool is_enabled_default_getter(){ return (state & IS_GETTER_ACTIVE) > 0; }
 	override bool is_enabled_default_setter(){ return (state & IS_SETTER_ACTIVE) > 0; }
+
+	void remove_field(const String& name);
 
 private:
 

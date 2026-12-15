@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 5930
+Content-Length: 6136
 
 1: {
 	"1":{
@@ -355,6 +355,20 @@ Content-Length: 5930
 		"line":45,
 		"args":{
 			"value":"value"
+		}
+	}
+} 6: code in *args is void too: {
+	"1":{
+		"self":{},
+		"name":"m4",
+		"file":"\/-real-path-was-here-\/383.html",
+		"line":52,
+		"args":{
+			"p4":"p4",
+			"args":{
+				"0":null,
+				"1":"value"
+			}
 		}
 	}
 }

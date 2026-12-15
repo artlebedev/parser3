@@ -13,6 +13,11 @@ $a[^a::create[]]
 ^reflection:delete[$a.CLASS;x]
 6. $a.x
 
+$parent:s[1]
+^reflection:delete[$parent:CLASS;s]
+$parent:s[2]
+7. a static field set again after its deletion is shared with the derived class: $parent:s $child:s
+
 @print[x][h;k;v]
 $h[^hash::create[$x]]
 $result[^h.foreach[k;v]{$k='$v'}[, ]]
@@ -32,3 +37,13 @@ $d[4]
 @GET_x[]
 x property
 
+
+@CLASS
+parent
+
+
+@CLASS
+child
+
+@BASE
+parent

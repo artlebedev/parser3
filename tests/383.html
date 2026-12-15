@@ -1,7 +1,7 @@
 @main[]
 ^m1[p1]
 $set_prop
-$constructor
+$constructor ^O:m4[p4]{ code }[value]
 
 @m1[p1][local1]
 $local1[value1]
@@ -48,3 +48,6 @@ $temp[^O::constructor[]]
 
 @constructor[]
 $MAIN:constructor[5: ^json[^reflection:stack[ $.args(true) $.limit(2) ]]]
+
+@m4[p4;*args]
+6: code in *args is void too: ^json[^reflection:stack[ $.args(true) $.limit(1) ]]
