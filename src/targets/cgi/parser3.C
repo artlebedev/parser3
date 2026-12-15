@@ -5,7 +5,7 @@
 	Authors: Konstantin Morshnev <moko@design.ru>, Alexandr Petrosian <paf@design.ru>
 */
 
-volatile const char * IDENT_PARSER3_C="$Id: parser3.C,v 1.394 2026/12/14 14:19:34 moko Exp $";
+volatile const char * IDENT_PARSER3_C="$Id: parser3.C,v 1.395 2026/12/15 21:26:15 moko Exp $";
 
 #include "pa_config_includes.h"
 
@@ -208,7 +208,21 @@ static const char* full_disk_path(const char* file_name = "") {
 	if(path[0]=='/' || is_os_absolute_path(path)) // '/' includes the UNC path //server, as there are no web paths here; C: is left for is_os_absolute_path
 		return path;
 	char cwd[MAX_STRING];
-	return pa_strcat(backslashes_to_slashes(getcwd(cwd, MAX_STRING) ? cwd : ""), "/", path);
+	char* dir=backslashes_to_slashes(getcwd(cwd, MAX_STRING) ? cwd : "");
+	size_t length=strlen(dir);
+	if(length && dir[length-1]=='/') // the root directory: C:\ or /
+		dir[length-1]=0;
+	// the leading . and .. are taken from the current directory: it has no symlinks, so the OS does the same
+	for(;;)
+		if(path[0]=='.' && (path[1]=='/' || !path[1]))
+			path+=path[1] ? 2 : 1;
+		else if(path[0]=='.' && path[1]=='.' && (path[2]=='/' || !path[2])){
+			path+=path[2] ? 3 : 2;
+			if(char* slash=strrchr(dir, '/'))
+				*slash=0;
+		} else
+			break;
+	return pa_strcat(dir, "/", path);
 }
 
 #ifdef SIGPIPE
