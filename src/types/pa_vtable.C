@@ -11,7 +11,7 @@
 #include "pa_vvoid.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VTABLE_C="$Id: pa_vtable.C,v 1.62 2026/12/13 02:43:10 moko Exp $" IDENT_PA_VTABLE_H;
+volatile const char * IDENT_PA_VTABLE_C="$Id: pa_vtable.C,v 1.63 2026/12/15 22:37:57 moko Exp $" IDENT_PA_VTABLE_H;
 
 #ifndef DOXYGEN
 struct Record_info {
@@ -116,15 +116,16 @@ String& VTable::get_json_string_array(String& result, const char *indent) {
 	if(ltable.count()){
 		result << ",";
 		for(Array_iterator<ArrayString*> r(ltable); r; ) {
-			indent ? result << "\n\t" << indent << "[\"" : result << "\n[\"";
+			indent ? result << "\n\t" << indent << "[" : result << "\n[";
 			bool need_delim=false;
 			for(Array_iterator<const String*> c(*r.next()); c; ) {
-				if(need_delim)
-					result << "\",\"";
+				result << (need_delim ? "\",\"" : "\"");
 				result.append(*c.next(), String::L_JSON, true/*forced lang*/);
 				need_delim=true;
 			}
-			r ? result << "\"]," : result << "\"]";
+			if(need_delim)
+				result << "\""; // an empty row is []
+			r ? result << "]," : result << "]";
 		}
 	}
 
@@ -147,12 +148,13 @@ String& VTable::get_json_string_object(String& result, const char *indent) {
 
 		ArrayString* row=r.next();
 		for(size_t index=0; index<row->count(); index++){
-			result << (index ? ",\"" : "\""); // an empty row is {}
+			result << (index ? "\",\"" : "\"");
 			result.append(index < columns_count ? *columns->get(index) : String(pa_uitoa(index)), String::L_JSON, true/*forced lang*/);
 			result << "\":\"";
 			result.append(*row->get(index), String::L_JSON, true/*forced lang*/);
-			result << "\"";
 		}
+		if(row->count())
+			result << "\""; // an empty row is {}
 		r ? result << "}," : result << "}\n" << indent;
 	}
 	return result;
@@ -174,16 +176,17 @@ String& VTable::get_json_string_compact(String& result, const char *indent) {
 			result.append(*line[0], String::L_JSON, true/*forced lang*/);
 			r ? result << "\"," : result << "\"\n" << indent;
 		} else {
-			indent ? result << "\n\t" << indent << "[\"" : 	result << "\n[\"";
+			indent ? result << "\n\t" << indent << "[" : 	result << "\n[";
 
 			bool need_delim=false;
 			for(Array_iterator<const String*> c(line); c; ) {
-				if(need_delim)
-					result << "\",\"";
+				result << (need_delim ? "\",\"" : "\"");
 				result.append(*c.next(), String::L_JSON, true/*forced lang*/);
 				need_delim=true;
 			}
-			r ? result << "\"]," : result  << "\"]\n" << indent;
+			if(need_delim)
+				result << "\""; // an empty row is []
+			r ? result << "]," : result  << "]\n" << indent;
 		}
 	}
 	return result;
