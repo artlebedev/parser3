@@ -26,7 +26,7 @@
 #include "pa_array.h"
 #include "pa_varray.h"
 
-volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.390 2026/12/14 05:44:52 moko Exp $";
+volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.391 2026/12/15 23:59:51 moko Exp $";
 
 // class
 
@@ -502,7 +502,7 @@ static void table_to_csv(pa_stringstream& result, Table& table, TableControlChar
 				}
 			}
 		} else { // nameless table [we were asked to output column names]
-			if(int lsize=table.count()?table[0]->count():0)
+			if(int lsize=table.max_cells())
 				for(int column=0; column<lsize; column++) {
 					if(control_chars.encloser) {
 						result<<control_chars.encloser<<column<<control_chars.encloser;
@@ -581,7 +581,7 @@ static void table_to_csv(String& result, Table& table, TableControlChars& contro
 				}
 			}
 		} else { // nameless table [we were asked to output column names]
-			if(int lsize=table.count()?table[0]->count():0)
+			if(int lsize=table.max_cells())
 				for(int column=0; column<lsize; column++) {
 					if(control_chars.encloser) {
 						result<<*control_chars.sencloser<<pa_uitoa(column)<<*control_chars.sencloser;
