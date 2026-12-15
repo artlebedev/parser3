@@ -88,13 +88,25 @@ sleep 2.5
 request 'expires=60&extend=2&sleep=0&text=new'
 runs
 
-echo "=== the code runs longer than \$.extend: the next request renews the cache too, the one who ends later writes the copy"
+echo "=== the code runs longer than \$.extend: the next request renews the cache too, the one who ends later does not replace its copy"
 expired old
 cp expired.bin cache.bin
 request 'expires=60&extend=2&sleep=4&text=long' > long.txt &
 long_pid=$!
 sleep 0.3
 request 'expires=60&extend=2&sleep=0&text=new'
+sleep 2.5
+request 'expires=60&extend=2&sleep=0&text=renewed'
+wait $long_pid
+cat long.txt; rm -f long.txt
+request 'expires=60&extend=2&sleep=0&text=other'
+runs
+
+echo "=== the code runs longer than \$.extend and its own lifespan: the copy renewed by the next request meanwhile is not deleted"
+expired old
+cp expired.bin cache.bin
+request 'expires=1&extend=2&sleep=4&text=long' > long.txt &
+long_pid=$!
 sleep 2.5
 request 'expires=60&extend=2&sleep=0&text=renewed'
 wait $long_pid

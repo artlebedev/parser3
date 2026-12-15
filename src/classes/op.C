@@ -23,7 +23,7 @@
 #include "syslog.h"
 #endif
 
-volatile const char * IDENT_OP_C="$Id: op.C,v 1.295 2026/12/14 13:36:29 moko Exp $";
+volatile const char * IDENT_OP_C="$Id: op.C,v 1.296 2026/12/15 23:51:53 moko Exp $";
 
 // defines
 
@@ -615,6 +615,7 @@ struct Cache_action_info {
 	Value* catch_code; 
 	const String* processed_code;
 	Cache_file_state state;
+	time_t extended; // the expiration time written by the extend
 };
 #endif
 
@@ -709,7 +710,7 @@ static void locked_cache_extend_action(int f, void *context) {
 	Data_string_serialized_prolog prolog;
 	time_t now=time(0);
 	if((size_t)read(f, &prolog, sizeof(prolog))==sizeof(prolog) && prolog.version==DATA_STRING_SERIALIZED_VERSION && prolog.expires <= now) {
-		prolog.expires=now+info.scope->extend;
+		prolog.expires=info.extended=now+info.scope->extend;
 		pa_lseek(f, 0, SEEK_SET);
 		if((size_t)write(f, &prolog, sizeof(prolog))==sizeof(prolog)) {
 			info.state=CACHE_EXTENDED;
@@ -722,8 +723,22 @@ static void locked_cache_extend_action(int f, void *context) {
 	locked_process_and_cache_put_action(f, context);
 }
 
+/// the copy extended by us is replaced, unless the other one has renewed [or extended] it meanwhile
+static void locked_cache_put_extended_action(int f, void *context) {
+	Cache_action_info& info=*static_cast<Cache_action_info *>(context);
+
+	Data_string_serialized_prolog prolog;
+	if((size_t)read(f, &prolog, sizeof(prolog))==sizeof(prolog) && prolog.expires==info.extended) {
+		pa_lseek(f, 0, SEEK_SET);
+		locked_cache_put_action(f, context);
+	} else {
+		info.state=CACHE_RENEWED; // not ours to replace or delete
+		pa_lseek(f, 0, SEEK_END); // the file is cut at the current position after the action
+	}
+}
+
 const String* process_and_cache_put(Request& r, Value& body_code, Value* catch_code, Cache_scope& scope, const String& file_spec) {
-	Cache_action_info info={&r, &scope, &body_code, catch_code, 0, CACHE_NOT_LOCKED};
+	Cache_action_info info={&r, &scope, &body_code, catch_code, 0, CACHE_NOT_LOCKED, 0};
 
 	if(scope.body_from_disk && scope.extend > 0) {
 		// the copy expired no more than scope.extend seconds ago, try to extend it without waiting for a lock
@@ -735,7 +750,7 @@ const String* process_and_cache_put(Request& r, Value& body_code, Value* catch_c
 			// if the code throws or runs longer, the copy expires again, and the next request renews the cache
 			cache_process(info);
 			// in place, under the lock: the readers wait for it for a moment; if the lock failed, the copy stays extended
-			file_write_action_under_lock(file_spec, "cache_put", locked_cache_put_action, &info, false /* as_text */, false /* do_append */, true /* block */, false /* fail_on_lock_problem */);
+			file_write_action_under_lock(file_spec, "cache_put", locked_cache_put_extended_action, &info, false /* as_text */, false /* do_append */, true /* block */, false /* fail_on_lock_problem */);
 		}
 	} else {
 		// without the copy to give, the cache is renewed under the lock, the others wait for it:

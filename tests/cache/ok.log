@@ -26,11 +26,16 @@ generation failed
 old
 new
 the code ran: 2
-=== the code runs longer than $.extend: the next request renews the cache too, the one who ends later writes the copy
+=== the code runs longer than $.extend: the next request renews the cache too, the one who ends later does not replace its copy
 old
 renewed
 long
+renewed
+the code ran: 2
+=== the code runs longer than $.extend and its own lifespan: the copy renewed by the next request meanwhile is not deleted
+renewed
 long
+renewed
 the code ran: 2
 === the copy has expired, the other process renews it under the lock: the request waits for it, then renews the cache itself [the holder did not]
 new
