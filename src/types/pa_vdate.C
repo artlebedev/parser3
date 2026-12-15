@@ -7,10 +7,12 @@
 
 #include "pa_vstateless_object.h"
 #include "pa_vdate.h"
+#include "pa_request.h"
+#include "pa_threads.h"
 #include "pa_vint.h"
 #include "pa_vstring.h"
 
-volatile const char * IDENT_PA_PA_VDATE_C="$Id: pa_vdate.C,v 1.33 2026/12/13 17:22:15 moko Exp $" IDENT_PA_VDATE_H;
+volatile const char * IDENT_PA_PA_VDATE_C="$Id: pa_vdate.C,v 1.34 2026/12/15 23:12:34 moko Exp $" IDENT_PA_VDATE_H;
 
 #define ZERO_DATE (-62169984000ll-SECS_PER_DAY) // '0000-00-00 00:00:00' - 1 day
 #define MAX_DATE (253402300799ll+SECS_PER_DAY) // '9999-12-31 23:59:59' + 1 day
@@ -68,14 +70,14 @@ static void pa_set_tz(const char* ntz) {
 
 ///	Auto-object used for temporarily substituting/removing timezone variable
 class Temp_tz {
+	// TZ is one for the process: other threads wait until it is restored, also to read the default one; not recursive
+	AutoSYNCHRONIZED lock;
 	const char* ntz;
 	char saved_tz[MAX_STRING];
 public:
-	static const char *default_tz;
-public:
 	Temp_tz(const char *atz) : ntz(atz) {
-		if(!ntz)
-			ntz=default_tz;
+		if(!ntz && thread_request)
+			ntz=thread_request->default_tz;
 		if(!ntz)
 			return;
 		if(const char* ctz=getenv("TZ")){
@@ -89,8 +91,6 @@ public:
 			pa_set_tz(saved_tz);
 	}
 };
-
-const char *Temp_tz::default_tz=0;
 
 static void pa_localtime(const char *tz, pa_time_t atime, struct tm &tmIn) {
 	Temp_tz temp_tz(tz);
@@ -149,7 +149,8 @@ const String* VDate::get_sql_string(sql_string_type aformat) {
 const String* VDate::get_gmt_string() {
 	struct tm gtm;
 #ifdef PA_DATE64
-	gtm=*gmtime(&ftime);
+	if(!gmtime_r(&ftime, &gtm))
+		throw Exception(DATE_RANGE_EXCEPTION_TYPE, 0, "invalid GMT datetime");
 #else
 	pa_gmtime(ftime, &gtm);
 #endif
@@ -165,8 +166,13 @@ const String* VDate::get_gmt_string() {
 }
 
 const String* VDate::get_iso_string(iso_string_type format) {
-	Temp_tz temp_tz(ftz_cstr);
-	int offset=gmt_offset();
+	// the offset of this date, summer time included: its local time taken as GMT minus the time
+	tm gtm=ftm;
+#ifdef PA_DATE64
+	int offset=(int)(timegm(&gtm)-ftime);
+#else
+	int offset=(int)(pa_mktime(&gtm)-ftime);
+#endif
 	/// http://www.w3.org/TR/NOTE-datetime
 	if(offset || (format & iso_string_no_z)){
 		char sign=offset<0 ? '-':'+';
@@ -302,8 +308,8 @@ void VDate::set_tz(const char* atz) {
 	ftz_cstr=atz && atz[0] ? atz : 0; // ftm should be updated afterwards
 }
 
-void VDate::set_default_tz(const char* atz) {
-	Temp_tz::default_tz=atz && atz[0] ? atz : 0;
+void VDate::set_default_tz(Request& r, const char* atz) {
+	r.default_tz=atz && atz[0] ? atz : 0;
 }
 
 static int ISOWeekCount (int year) {

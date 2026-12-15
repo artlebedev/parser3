@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.485 2026/12/15 22:33:36 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.486 2026/12/15 23:12:34 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -182,6 +182,7 @@ Request::Request(SAPI_Info& asapi_info, Request_info& arequest_info, String::Lan
 	request_info(arequest_info),
 	sapi_info(asapi_info),
 	charsets(pa_UTF8_charset, pa_UTF8_charset, pa_UTF8_charset), // default charsets
+	default_tz(0),
 
 	main_class(VClassMAIN_create()),
 	form(*new VForm(*this)),

@@ -8,7 +8,7 @@
 #ifndef PA_VDATE_H
 #define PA_VDATE_H
 
-#define IDENT_PA_VDATE_H "$Id: pa_vdate.h,v 1.74 2026/04/25 13:38:46 moko Exp $"
+#define IDENT_PA_VDATE_H "$Id: pa_vdate.h,v 1.75 2026/12/15 23:12:34 moko Exp $"
 
 #include "classes.h"
 #include "pa_common.h"
@@ -84,7 +84,7 @@ public: // usage
 	void validate();
 
 	void set_tz(const char* atz);
-	static void set_default_tz(const char* atz);
+	static void set_default_tz(Request& r, const char* atz);
 
 	pa_time_t get_time() const { return ftime; }
 	tm get_tm() const { return ftm; }

@@ -14,7 +14,7 @@
 #include "pa_vtable.h"
 #include "pa_vbool.h"
 
-volatile const char * IDENT_DATE_C="$Id: date.C,v 1.123 2026/04/25 13:38:46 moko Exp $" IDENT_PA_VDATE_H;
+volatile const char * IDENT_DATE_C="$Id: date.C,v 1.124 2026/12/15 23:12:34 moko Exp $" IDENT_PA_VDATE_H;
 
 // class
 
@@ -65,9 +65,8 @@ static void _now(Request& r, MethodParams& params) {
 static void _today(Request& r, MethodParams& params) {
 	VDate& vdate=GET_SELF(r, VDate);
 
-	time_t t=time(0);
-
-	tm today=*localtime(&t);
+	vdate.set_time((pa_time_t)time(0));
+	tm today=vdate.get_tm(); // in the timezone of the date, as set_tm below
 
 	if (params.count() == 1) // ^today(offset)
 		today.tm_mday += params.as_int(0, "offset must be int", r);
@@ -238,11 +237,10 @@ tm cstr_to_time_t(char *cstr, const char **tzOut) {
 		sec=skip_number(&cur, ".");
 		msec=skip_number(&cur, "");
 
-		time_t t=time(0);
-		tm *tmNow=localtime(&t);
-		tmIn.tm_year=tmNow->tm_year;
-		tmIn.tm_mon=tmNow->tm_mon;
-		tmIn.tm_mday=tmNow->tm_mday;
+		tm tmNow=VDate((pa_time_t)time(0)).get_tm(); // in the default timezone, as the result
+		tmIn.tm_year=tmNow.tm_year;
+		tmIn.tm_mon=tmNow.tm_mon;
+		tmIn.tm_mday=tmNow.tm_mday;
 	}
 
 	tmIn.tm_hour=pa_atoi(hour);
@@ -352,7 +350,7 @@ static void _roll(Request& r, MethodParams& params) {
 	else if(what=="TZ") {
 		const String& argument_tz=params.as_string(1, "'TZ' must be string");
 		if(&r.get_self() == date_class){
-			VDate::set_default_tz(argument_tz.cstr());
+			VDate::set_default_tz(r, argument_tz.cstr());
 		} else {
 			VDate& vdate=GET_SELF(r, VDate);
 			vdate.set_tz(argument_tz.cstr());

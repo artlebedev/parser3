@@ -8,7 +8,7 @@
 #ifndef PA_REQUEST_H
 #define PA_REQUEST_H
 
-#define IDENT_PA_REQUEST_H "$Id: pa_request.h,v 1.294 2026/12/14 13:06:11 moko Exp $"
+#define IDENT_PA_REQUEST_H "$Id: pa_request.h,v 1.295 2026/12/15 23:12:34 moko Exp $"
 
 #include "pa_pool.h"
 #include "pa_hash.h"
@@ -354,6 +354,8 @@ public:
 
 	/// source, client, mail charsets
 	Request_charsets charsets;
+	/// $date:TZ, the timezone of dates without their own one
+	const char* default_tz;
 
 	/// 'MAIN' class conglomerat & operators are methods of this class
 	VStateless_class& main_class;
