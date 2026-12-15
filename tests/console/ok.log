@@ -13,8 +13,8 @@ fullpath of a web path: /y.gif
 -f of a web path: yes
 last char of document-root, as given: /
 lib next to the config: found
-config name in @conf: <dir>/./config.p
-log file: <dir>/./parser3.log
+config name in @conf: <dir>/config.p
+log file: <dir>/parser3.log
 === 001 console, the config, log and file names with backslashes
 fullpath of a relative name: /x.gif
 fullpath of a web path: /y.gif
@@ -25,29 +25,47 @@ config name in @conf: <dir>/config.p
 log file: <dir>/my.log
 === 001 CGI without DOCUMENT_ROOT, as IIS and fcgiwrap call it
 Content-Type: text/html
-Content-Length: 227
+Content-Length: 223
 
 fullpath of a relative name: /x.gif
 fullpath of a web path: /y.gif
 -f of a web path: yes
 last char of document-root, as given: 1
 lib next to the config: found
-config name in @conf: <dir>/./config.p
-log file: <dir>/./parser3.log
+config name in @conf: <dir>/config.p
+log file: <dir>/parser3.log
 === 001 CGI, DOCUMENT_ROOT, PATH_TRANSLATED and a relative CGI_PARSER_LOG with backslashes, the root with a trailing one
 Content-Type: text/html
-Content-Length: 224
+Content-Length: 222
 
 fullpath of a relative name: /x.gif
 fullpath of a web path: /y.gif
 -f of a web path: yes
 last char of document-root, as given: \
 lib next to the config: found
-config name in @conf: <dir>/./config.p
+config name in @conf: <dir>/config.p
 log file: <dir>/log/my.log
 === 002 the config which is the /auto.p too: same path, loaded once
 auto.p loaded as: <dir>/auto.p
-=== 002 the same config given as ./auto.p: loaded again as /auto.p [a known limitation]
-auto.p loaded as: <dir>/./auto.p <dir>/auto.p
-=== 002 the page given as ./page.html: auto.p is loaded again as /./auto.p [a known limitation]
-auto.p loaded as: <dir>/auto.p <dir>/./auto.p
+=== 002 the same config given as ./auto.p: loaded once
+auto.p loaded as: <dir>/auto.p
+=== 002 the page given as ./page.html: loaded once
+auto.p loaded as: <dir>/auto.p
+=== 003 -d . from the document root
+auto.p loaded: www
+fullpath: /sub/a.txt
+=== 003 -d .. from a subdirectory
+auto.p loaded: www
+fullpath: /sub/a.txt
+=== 003 -d ./ and the page with ./ from the document root
+auto.p loaded: www
+fullpath: /sub/a.txt
+=== 003 -d ../ and the page with ../ from a subdirectory
+auto.p loaded: www
+fullpath: /sub/a.txt
+=== 003 -d and the page with the leading ./ and backslashes
+auto.p loaded: www
+fullpath: /sub/a.txt
+=== 003 called from the root directory, the page name is relative to it
+auto.p loaded: www
+fullpath: /sub/a.txt

@@ -29,11 +29,33 @@ cd 002
 printf '\n=== 002 the config which is the /auto.p too: same path, loaded once\n'
 $PARSER -f auto.p page.html
 
-printf '\n=== 002 the same config given as ./auto.p: loaded again as /auto.p [a known limitation]\n'
+printf '\n=== 002 the same config given as ./auto.p: loaded once\n'
 $PARSER -f ./auto.p page.html
 
-printf '\n=== 002 the page given as ./page.html: auto.p is loaded again as /./auto.p [a known limitation]\n'
+printf '\n=== 002 the page given as ./page.html: loaded once\n'
 $PARSER -f auto.p ./page.html
+cd ..
+
+cd 003
+DIR=`pwd`
+
+printf '\n=== 003 -d . from the document root\n'
+(cd www && $PARSER -d . sub/page.html)
+
+printf '\n=== 003 -d .. from a subdirectory\n'
+(cd www/sub && $PARSER -d .. page.html)
+
+printf '\n=== 003 -d ./ and the page with ./ from the document root\n'
+(cd www && $PARSER -d ./ ./sub/page.html)
+
+printf '\n=== 003 -d ../ and the page with ../ from a subdirectory\n'
+(cd www/sub && $PARSER -d ../ ../sub/page.html)
+
+printf '\n=== 003 -d and the page with the leading ./ and backslashes\n'
+$PARSER -d '.\www' '.\www\sub\page.html'
+
+printf '\n=== 003 called from the root directory, the page name is relative to it\n'
+(cd / && $PARSER -d "$DIR/www" "${DIR#/}/www/sub/page.html")
 cd ..
 } >tests.log 2>&1
 
