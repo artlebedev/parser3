@@ -40,4 +40,8 @@ $response:charset[windows-1251]
 	^case[upper]{
 		$response:body[^file::create[text;m.txt;Пушкин; $.content-type[Text/Plain] ]]
 	}
+
+	^case[source]{
+		$response:body[^file::create[text;m.json;"Пушкин"; $.charset[UTF-8] ]]
+	}
 }

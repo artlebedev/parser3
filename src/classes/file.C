@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.320 2026/12/14 22:23:06 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.321 2026/12/15 18:05:11 moko Exp $";
 
 // defines
 
@@ -422,7 +422,7 @@ static void _create(Request& r, MethodParams& params) {
 
 	if(to_charset || from_charset)
 		if(is_text)
-			self.transcode(from_charset, to_charset ? *to_charset : r.charsets.source());
+			self.transcode(from_charset, to_charset);
 		else
 			throw Exception(PARSER_RUNTIME, 0, "charset options cannot be used with binary content");
 }

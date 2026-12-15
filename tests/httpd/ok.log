@@ -787,3 +787,13 @@ elements: {
 }
 name: 
 =============
+running test 057.txt
+HTTP/1.0 200 OK
+Content-Type: application/json
+Server: Parser3
+Connection: close
+Content-Disposition: inline; filename="m.json"; filename*=WINDOWS-1251''m.json
+Content-Length: 14
+
+"Пушкин"
+=============

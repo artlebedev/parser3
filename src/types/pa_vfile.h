@@ -8,7 +8,7 @@
 #ifndef PA_VFILE_H
 #define PA_VFILE_H
 
-#define IDENT_PA_VFILE_H "$Id: pa_vfile.h,v 1.92 2026/12/14 18:36:50 moko Exp $"
+#define IDENT_PA_VFILE_H "$Id: pa_vfile.h,v 1.93 2026/12/15 18:05:11 moko Exp $"
 
 // include
 
@@ -97,8 +97,8 @@ public: // usage
 
 	/// content_type is the explicit one or the one of the binary source
 	Charset* detect_binary_charset(Charset* charset, Value* content_type);
-	/// from 0 is the charset of the bytes, the result remembers to_charset if it is not the source one
-	void transcode(Charset* from_charset, Charset& to_charset);
+	/// from 0 is the charset of the bytes, to 0 is the source one; the result remembers to_charset, also the source one
+	void transcode(Charset* from_charset, Charset* to_charset);
 
 	/// text mode bytes are in the source charset, if 0
 	Charset* charset() const { return fcharset; }

@@ -14,7 +14,7 @@
 #include "pa_charsets.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.91 2026/12/14 22:22:28 moko Exp $" IDENT_PA_VFILE_H;
+volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.92 2026/12/15 18:05:11 moko Exp $" IDENT_PA_VFILE_H;
 
 // externs
 
@@ -214,13 +214,13 @@ Charset* VFile::detect_binary_charset(Charset *charset, Value* content_type){
 	return pa_charsets.checkBOM((char*&)fvalue_ptr, fvalue_size, charset); // checkBOM can alter ptr, but not the content
 }
 
-void VFile::transcode(Charset* from_charset, Charset& to_charset){
+void VFile::transcode(Charset* from_charset, Charset* to_charset){
 	Charset& source_charset=pa_thread_request().charsets.source();
-	String::C result=Charset::transcode(String::C(fvalue_ptr, fvalue_size), from_charset ? *from_charset : fcharset ? *fcharset : source_charset, to_charset);
+	String::C result=Charset::transcode(String::C(fvalue_ptr, fvalue_size), from_charset ? *from_charset : fcharset ? *fcharset : source_charset, to_charset ? *to_charset : source_charset);
 	fvalue_ptr=result.str;
 	fvalue_size=result.length;
 	ffields.put(size_name, new VInt(fvalue_size));
-	fcharset=&to_charset == &source_charset ? 0 : &to_charset;
+	fcharset=to_charset; // an explicit one even if it is the source one: the bytes are not transcoded on output
 }
 
 void VFile::save(Request_charsets& charsets, const String& file_spec, bool is_text, bool do_append, Charset* asked_charset) {
