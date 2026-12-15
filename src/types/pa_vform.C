@@ -18,7 +18,7 @@
 #include "pa_vtable.h"
 #include "pa_charset.h"
 
-volatile const char * IDENT_PA_VFORM_C="$Id: pa_vform.C,v 1.136 2026/12/15 17:11:48 moko Exp $" IDENT_PA_VFORM_H;
+volatile const char * IDENT_PA_VFORM_C="$Id: pa_vform.C,v 1.137 2026/12/15 17:58:54 moko Exp $" IDENT_PA_VFORM_H;
 
 // defines
 
@@ -245,7 +245,7 @@ void VForm::AppendFormFileEntry(const char* cname_cstr,
 	// NO!!! some users want to upload file 'as is' or file encoding can be unknown
 
 	VFile* vfile=new VFile;
-	vfile->set_binary(true/*tainted*/, raw_cvalue_ptr, raw_cvalue_size, sfile_name);
+	vfile->set_binary(true/*tainted*/, raw_cvalue_ptr, raw_cvalue_size, sfile_name, 0, &r); // the type by the extension
 
 	fields.put_dont_replace(sname, vfile);
 

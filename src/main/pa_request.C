@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.483 2026/12/15 17:11:48 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.484 2026/12/15 17:58:54 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -1145,11 +1145,10 @@ const String& Request::mime_type_of(const char* user_file_name_cstr) {
 	if(!mime_types) {
 		Value* element=main_class.get_element(mime_types_name);
 		TEMP_GETTER_PROTECTED(false); // @GET_MIME-TYPES[] assigns $MIME-TYPES, which replaces the getter with the table
-		Table *table=element ? process(*element).get_table() : 0;
-		mime_types=table ? table : new Table(0); // empty if nothing is defined
+		mime_types=element ? process(*element).get_table() : 0; // 0 if nothing is defined yet: looked up again at the next use
 	}
 
-	if(const char* cext=strrchr(user_file_name_cstr, '.')) {
+	if(const char* cext=mime_types ? strrchr(user_file_name_cstr, '.') : 0) {
 		String sext(++cext);
 		Table::Action_options options;
 		if(mime_types->locate(0, sext.change_case(charsets.source(), String::CC_LOWER), options)) {

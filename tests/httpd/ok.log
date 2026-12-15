@@ -351,14 +351,14 @@ fields: {
 "name":"test.txt",
 "size":15,
 "mode":"binary",
-"content-type":"application\/octet-stream"
+"content-type":"text\/plain"
 },
 "another-file":{
 "class":"file",
 "name":"test.txt",
 "size":15,
 "mode":"binary",
-"content-type":"application\/octet-stream"
+"content-type":"text\/plain"
 },
 "name":"value"
 }
@@ -379,14 +379,14 @@ files: {
 "name":"test.txt",
 "size":15,
 "mode":"binary",
-"content-type":"application\/octet-stream"
+"content-type":"text\/plain"
 },
 "1":{
 "class":"file",
 "name":"index.html",
 "size":71,
 "mode":"binary",
-"content-type":"application\/octet-stream"
+"content-type":"text\/html"
 }
 },
 "another-file":{
@@ -395,7 +395,7 @@ files: {
 "name":"test.txt",
 "size":15,
 "mode":"binary",
-"content-type":"application\/octet-stream"
+"content-type":"text\/plain"
 }
 }
 }
@@ -406,7 +406,7 @@ elements: {
 "name":"test.txt",
 "size":15,
 "mode":"binary",
-"content-type":"application\/octet-stream"
+"content-type":"text\/plain"
 },
 "just text",
 {
@@ -414,7 +414,7 @@ elements: {
 "name":"index.html",
 "size":71,
 "mode":"binary",
-"content-type":"application\/octet-stream"
+"content-type":"text\/html"
 }
 ],
 "another-file":[
@@ -423,7 +423,7 @@ elements: {
 "name":"test.txt",
 "size":15,
 "mode":"binary",
-"content-type":"application\/octet-stream"
+"content-type":"text\/plain"
 }
 ],
 "name":[
@@ -581,7 +581,7 @@ HTTP/1.0 200 OK
 Content-Type: text/html; charset=UTF-8
 Server: Parser3
 Connection: close
-Content-Length: 786
+Content-Length: 702
 
 fields: {
 "a":"1",
@@ -590,14 +590,14 @@ fields: {
 "name":"b.txt",
 "size":1,
 "mode":"binary",
-"content-type":"application\/octet-stream"
+"content-type":"text\/plain"
 },
 "c":{
 "class":"file",
 "name":"c.txt",
 "size":1,
 "mode":"binary",
-"content-type":"application\/octet-stream"
+"content-type":"text\/plain"
 }
 }
 tables: {
@@ -612,7 +612,7 @@ files: {
 "name":"b.txt",
 "size":1,
 "mode":"binary",
-"content-type":"application\/octet-stream"
+"content-type":"text\/plain"
 }
 },
 "c":{
@@ -621,7 +621,7 @@ files: {
 "name":"c.txt",
 "size":1,
 "mode":"binary",
-"content-type":"application\/octet-stream"
+"content-type":"text\/plain"
 }
 }
 }
@@ -635,7 +635,7 @@ elements: {
 "name":"b.txt",
 "size":1,
 "mode":"binary",
-"content-type":"application\/octet-stream"
+"content-type":"text\/plain"
 }
 ],
 "c":[
@@ -644,7 +644,7 @@ elements: {
 "name":"c.txt",
 "size":1,
 "mode":"binary",
-"content-type":"application\/octet-stream"
+"content-type":"text\/plain"
 }
 ]
 }
