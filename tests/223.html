@@ -52,6 +52,10 @@ value
 	$.file_2[^d.file[ $.encoding[windows-1251] $.name[d.xml] ]]
 ]
 
+^do[POST of a nameless file, it is a file for the receiver too;;
+	$.file[^file::create[binary;;Пушкин]]
+]
+
 @do[sTitle;sCharset;hForm;sUserAgent;bOmmitPostCharset][f;text;t;post]
 <h2>$sTitle</h2>
 # a line break in a header name must not add a header: HTTP_X_PASSED would show it [the header with the replaced name is dropped by Apache 2.4]

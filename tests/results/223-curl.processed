@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 7727
+Content-Length: 8296
 
 <h2>POST in $response:charset (UTF-8) w/o file</h2>
 <h3>Headers</h3>
@@ -287,6 +287,25 @@ Content-Type: text/xml; charset=WINDOWS-1251
 <?xml version="1.0" encoding="WINDOWS-1251"?>
 <r/>
 
+------------boundary-value--
+</pre>
+<hr />
+<h2>POST of a nameless file, it is a file for the receiver too</h2>
+<h3>Headers</h3>
+<pre>CONTENT_TYPE	: multipart/form-data; boundary=------------boundary-value
+HTTP_ACCEPT	: */*
+HTTP_HOST	: www.parser.ru
+HTTP_MY_NAME	: ЗнА  чЕ&н"И:е%
+REQUEST_METHOD	: POST
+REQUEST_URI	: /_/tests/223.pl
+SCRIPT_NAME	: /_/tests/223.pl
+SERVER_NAME	: www.parser.ru</pre>
+<h3>Body</h3>
+<pre>------------boundary-value
+Content-Disposition: form-data; name="file"; filename="noname.dat"
+Content-Type: application/octet-stream
+
+Пушкин
 ------------boundary-value--
 </pre>
 <hr />

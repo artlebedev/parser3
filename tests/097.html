@@ -85,3 +85,12 @@ Loading remote file in UTF-8:
 	$exception.handled(1)
 	can't load remote file. 
 }
+
+
+<hr />
+Loading the main page with a query and without a slash after the host:
+$file[^file::load[binary;http://www.parser.ru?test=097;
+	$.timeout(10)
+	$.any-status(1)
+]]
+$file.status $file.name

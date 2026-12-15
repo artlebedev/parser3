@@ -18,7 +18,7 @@
 #include <netinet/tcp.h> // for TCP_NODELAY
 #endif
 
-volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.153 2026/12/14 22:36:33 moko Exp $" IDENT_PA_HTTP_H; 
+volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.154 2026/12/15 02:13:24 moko Exp $" IDENT_PA_HTTP_H; 
 
 // defines
 
@@ -555,8 +555,7 @@ struct FormPart {
 static void form_part_boundary_header(FormPart& part, String::Body name, const char* file_name=0, Value* content_type=0) {
 	*part.string << "--" << part.boundary << CRLF CONTENT_DISPOSITION_CAPITALIZED ": form-data; name=\"" << name << "\"";
 	if(file_name){
-		if(strcmp(file_name, NONAME_DAT)!=0)
-			*part.string << "; filename=\"" << file_name << "\"";
+		*part.string << "; filename=\"" << file_name << "\"";
 		*part.string << CRLF HTTP_CONTENT_TYPE_CAPITALIZED ": ";
 		if(content_type)
 			part.string->append(content_type->as_string(), String::L_HTTP_HEADER);
@@ -830,8 +829,9 @@ File_read_http_result pa_internal_file_read_http(Request& r, const String& file_
 		current+=7;
 
 		pa_strncpy(host, current, sizeof(host));
-		char* host_uri=lsplit(host, '/');
-		uri=host_uri?current+(host_uri-1-host):"/";
+		size_t host_length=strcspn(host, "/?#"); // the host ends with the path, query or fragment
+		host[host_length]=0;
+		uri=current[host_length]=='/' ? current+host_length : pa_strcat("/", current+host_length);
 		char* port_cstr=lsplit(host, ':');
 		
 		if (port_cstr){

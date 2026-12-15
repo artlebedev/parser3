@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 516
+Content-Length: 611
 
 404
 <hr />
@@ -18,3 +18,6 @@ Loading remote file in UTF-8:
 <p>Charset: UTF-8
 Incoming text: &apos;Проверка&apos;
 Local text: &apos;Проверка&apos;</p>
+<hr />
+Loading the main page with a query and without a slash after the host:
+200 www.parser.ru
