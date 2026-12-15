@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.484 2026/12/15 17:58:54 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.485 2026/12/15 22:33:36 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -86,6 +86,8 @@ int pa_execute_recursion_limit=EXECUTE_RECURSION_LIMIT;
 int pa_httpd_timeout=HTTPD_TIMEOUT;
 THREAD_LOCAL size_t pa_file_size_limit=FILE_SIZE_LIMIT;
 THREAD_LOCAL size_t pa_post_max_size=POST_MAX_SIZE;
+
+extern THREAD_LOCAL bool handle_array_default; // $json:array, json.C
 
 // defines for statics
 
@@ -195,6 +197,9 @@ Request::Request(SAPI_Info& asapi_info, Request_info& arequest_info, String::Lan
 	// private mime types
 	mime_types(0)
 {
+	// $json:array of the previous request handled by this thread
+	handle_array_default=true;
+
 	// file_no=0 => unknown
 	file_list+=String::Body("UNKNOWN");
 	file_list+=String::Body("-body of process-"); // pseudo_file_no__process
