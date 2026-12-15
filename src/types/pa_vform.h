@@ -8,7 +8,7 @@
 #ifndef PA_VFORM_H
 #define PA_VFORM_H
 
-#define IDENT_PA_VFORM_H "$Id: pa_vform.h,v 1.72 2026/10/17 00:39:04 moko Exp $"
+#define IDENT_PA_VFORM_H "$Id: pa_vform.h,v 1.73 2026/12/15 17:11:48 moko Exp $"
 
 // includes
 
@@ -19,8 +19,7 @@
 
 // forwards
 
-class Request_info;
-class Request_charsets;
+class Request;
 
 enum POST_CONTENT_TYPE {
 	UNKNOWN,
@@ -57,12 +56,11 @@ public: // Value
 
 public: // usage
 
-	VForm(Request_charsets& acharsets, Request_info& arequest_info);
+	VForm(Request& ar);
 	
 private:
 
-	Request_charsets& fcharsets;
-	Request_info& frequest_info;
+	Request& r;
 
 	bool can_have_body;
 	bool charset_detected;

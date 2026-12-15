@@ -18,7 +18,7 @@
 #include "pa_vtable.h"
 #include "pa_charset.h"
 
-volatile const char * IDENT_PA_VFORM_C="$Id: pa_vform.C,v 1.135 2026/12/14 23:05:04 moko Exp $" IDENT_PA_VFORM_H;
+volatile const char * IDENT_PA_VFORM_C="$Id: pa_vform.C,v 1.136 2026/12/15 17:11:48 moko Exp $" IDENT_PA_VFORM_H;
 
 // defines
 
@@ -64,11 +64,10 @@ static const char* searchAttribute(const char* data,
 
 extern Methoded* form_class;
 
-VForm::VForm(Request_charsets& acharsets, Request_info& arequest_info): VStateless_class(form_class),
-	fcharsets(acharsets),
-	frequest_info(arequest_info),
+VForm::VForm(Request& ar): VStateless_class(form_class),
+	r(ar),
 
-	can_have_body(arequest_info.can_have_body()),
+	can_have_body(ar.request_info.can_have_body()),
 	charset_detected(false),
 	post_content_type(UNKNOWN),
 
@@ -76,10 +75,10 @@ VForm::VForm(Request_charsets& acharsets, Request_info& arequest_info): VStatele
 
 	fields(vfields.hash()), tables(vtables.hash()), files(vfiles.hash()), imap(vimap.hash()), elements(velements.hash())
 {
-	if(can_have_body && arequest_info.content_type) {
-		if(pa_strncasecmp(arequest_info.content_type, HTTP_CONTENT_TYPE_FORM_URLENCODED)==0) {
+	if(can_have_body && ar.request_info.content_type) {
+		if(pa_strncasecmp(ar.request_info.content_type, HTTP_CONTENT_TYPE_FORM_URLENCODED)==0) {
 			post_content_type=FORM_URLENCODED;
-		} else if(pa_strncasecmp(arequest_info.content_type, HTTP_CONTENT_TYPE_MULTIPART_FORMDATA)==0) {
+		} else if(pa_strncasecmp(ar.request_info.content_type, HTTP_CONTENT_TYPE_MULTIPART_FORMDATA)==0) {
 			post_content_type=MULTIPART_FORMDATA;
 		}
 	}
@@ -114,8 +113,8 @@ char *VForm::getAttributeValue(const char* data, const char *attr, size_t len) {
 String::C VForm::transcode(const char* client, size_t client_size, Charset* client_charset) {
 	return Charset::transcode(
 				String::C(pa_strdup(client, client_size), client_size),
-				client_charset?*client_charset:fcharsets.client(),
-				fcharsets.source());
+				client_charset?*client_charset:r.charsets.client(),
+				r.charsets.source());
 }
 
 void VForm::ParseGetFormInput(const char* query_string, size_t length) {
@@ -176,8 +175,8 @@ void VForm::ParseFormInput(const char* data, size_t length, Charset* client_char
 				break;
 			}
 
-		const char* attr=(aftereq>start)?unescape_chars(data+start, aftereq-1-start, &fcharsets.client()):"nameless";
-		char *value=unescape_chars(data+aftereq, finish-aftereq, &fcharsets.client());
+		const char* attr=(aftereq>start)?unescape_chars(data+start, aftereq-1-start, &r.charsets.client()):"nameless";
+		char *value=unescape_chars(data+aftereq, finish-aftereq, &r.charsets.client());
 		AppendFormEntry(attr, value, strlen(value), client_charset);
 	}
 }
@@ -317,51 +316,51 @@ void VForm::refill_fields_tables_and_files() {
 	imap.clear();
 	elements.clear();
 
-	//frequest_info.query_string="a=123";
+	//r.request_info.query_string="a=123";
 	// parsing QS [GET and ?name=value from uri rewrite)]
-	if(frequest_info.query_string) {
-		size_t length=strlen(frequest_info.query_string);
-		char *buf=pa_strdup(frequest_info.query_string, length);
+	if(r.request_info.query_string) {
+		size_t length=strlen(r.request_info.query_string);
+		char *buf=pa_strdup(r.request_info.query_string, length);
 		ParseGetFormInput(buf, length);
 	}
 
 #ifdef DEBUG_POST
-	frequest_info.method="POST";
+	r.request_info.method="POST";
 	File_read_result file=file_read_binary(*new String("test.stdin"), true /*fail on problem*/);
-	frequest_info.post_size=file.length;
-	frequest_info.post_data=(char*)file.str;
-	frequest_info.content_type="multipart/form-data; boundary=----------mcqY2UDNcdEAoN1mLmne2i";
+	r.request_info.post_size=file.length;
+	r.request_info.post_data=(char*)file.str;
+	r.request_info.content_type="multipart/form-data; boundary=----------mcqY2UDNcdEAoN1mLmne2i";
 #endif
 
 	// parsing POST data
 	switch(post_content_type){
 		case FORM_URLENCODED: {
 			detect_post_charset();
-			ParseFormInput(frequest_info.post_data, frequest_info.post_size, fpost_charset);
+			ParseFormInput(r.request_info.post_data, r.request_info.post_size, fpost_charset);
 			break;
 		}
 		case MULTIPART_FORMDATA: {
 			detect_post_charset();
-			ParseMimeInput(pa_strdup(frequest_info.content_type), frequest_info.post_data, frequest_info.post_size, fpost_charset);
+			ParseMimeInput(pa_strdup(r.request_info.content_type), r.request_info.post_data, r.request_info.post_size, fpost_charset);
 			break;
 		}
 		case UNKNOWN: break;
 	}
 
-	filled_source=&fcharsets.source();
-	filled_client=&fcharsets.client();
-	filled_post=frequest_info.post_data;
+	filled_source=&r.charsets.source();
+	filled_client=&r.charsets.client();
+	filled_post=r.request_info.post_data;
 }
 
 void VForm::detect_post_charset(){
 	if(can_have_body && !charset_detected){
-		fpost_charset=detect_charset(frequest_info.content_type, false /*fail_on_unknown*/);
+		fpost_charset=detect_charset(r.request_info.content_type, false /*fail_on_unknown*/);
 		charset_detected=true;
 	}
 }
 
 bool VForm::should_refill_fields_tables_and_files() {
-	return &fcharsets.source()!=filled_source || &fcharsets.client()!=filled_client || frequest_info.post_data!=filled_post;
+	return &r.charsets.source()!=filled_source || &r.charsets.client()!=filled_client || r.request_info.post_data!=filled_post;
 }
 
 Value* VForm::get_element(const String& aname) {
