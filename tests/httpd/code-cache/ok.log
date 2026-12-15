@@ -1,4 +1,4 @@
-=== sequental, code cache on
+=== sequential, code cache on
 fields are fresh in each request:
 1 2
 1 2
@@ -67,7 +67,7 @@ before
 after
 a cached file unreadable after the start:
 hello from cached.p
-=== sequental, code cache off
+=== sequential, code cache off
 fields are fresh in each request:
 1 2
 1 2

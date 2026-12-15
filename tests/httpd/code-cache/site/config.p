@@ -2,7 +2,7 @@
 
 @conf[filespec]
 $HTTPD[
-	$.mode[^if(def $env:TEST_HTTPD_MODE){$env:TEST_HTTPD_MODE}{sequental}]
+	$.mode[^if(def $env:TEST_HTTPD_MODE){$env:TEST_HTTPD_MODE}{sequential}]
 	$.code-cache(!def $env:TEST_NO_CODE_CACHE)
 ]
 

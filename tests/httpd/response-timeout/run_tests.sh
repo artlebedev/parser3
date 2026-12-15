@@ -46,7 +46,7 @@ run() { # httpd mode
 	echo "timeout cancelled:"; get cancel
 	echo "timeout restarted:"; get restart
 	echo "hang in the executed program:"; get hang
-	if [ "$1" = sequental ]; then
+	if [ "$1" = sequential ]; then
 		# the server is busy with this request, the connection to it is accepted and not answered
 		echo "http client waiting for the answer of the busy server itself:"; fast self
 	fi
@@ -66,7 +66,7 @@ run() { # httpd mode
 }
 
 {
-run sequental
+run sequential
 run parallel
 run threaded
 } >tests.log 2>&1

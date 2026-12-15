@@ -46,10 +46,10 @@ run() { # httpd mode, code cache: on or off
 }
 
 {
-run sequental on
+run sequential on
 run parallel on
 run threaded on
-run sequental off
+run sequential off
 } >tests.log 2>&1
 
 rm -f site/changing.p site/parser3.log

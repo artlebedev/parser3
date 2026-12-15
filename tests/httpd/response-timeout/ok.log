@@ -1,4 +1,4 @@
-=== sequental
+=== sequential
 sleep:
 parser.interrupted: response timeout (1 s) exceeded [200]
 loop:

@@ -18,7 +18,7 @@
 #include <netinet/tcp.h> // for TCP_NODELAY
 #endif
 
-volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.154 2026/12/15 02:13:24 moko Exp $" IDENT_PA_HTTP_H; 
+volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.155 2026/12/15 22:44:45 moko Exp $" IDENT_PA_HTTP_H; 
 
 // defines
 
@@ -1352,15 +1352,15 @@ void HTTPD_Server::track_connection(int delta){
 }
 
 void HTTPD_Server::set_mode(const String &value){
-                if(value == "sequental") mode = SEQUENTIAL;
+                if(value == "sequential" || value == "sequental" /* old name */) mode = SEQUENTIAL;
 #ifdef HAVE_TLS
                 else if (value == "threaded") mode = MULTITHREADED;
 #endif
 #ifdef _MSC_VER
-		else throw Exception("httpd.mode", &value, "$MAIN:HTTPD.mode must be 'sequental' or 'threaded'");
+		else throw Exception("httpd.mode", &value, "$MAIN:HTTPD.mode must be 'sequential' or 'threaded'");
 #else
                 else if (value == "parallel") mode = PARALLEL;
-		else throw Exception("httpd.mode", &value, "$MAIN:HTTPD.mode must be 'sequental', 'parallel' or 'threaded'");
+		else throw Exception("httpd.mode", &value, "$MAIN:HTTPD.mode must be 'sequential', 'parallel' or 'threaded'");
 #endif
 }
 
