@@ -20,6 +20,8 @@ $response:x-first[new]
 not sent either
 ^response:stream[^file::create[text;part.txt;2. file
 ]]
+^response:stream[^file::create[text;part.txt;2. file in windows-1251: Пушкин
+; $.charset[windows-1251] ]]
 $response:x-late[too late, not sent]
 ^response:stream[3. number and void: |]
 ^response:stream(3)

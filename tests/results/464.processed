@@ -7,6 +7,7 @@ Content-Type: text/html
 
 1. string, untainted: &lt;b&gt;
 2. file
+2. file in windows-1251: Пушкин
 3. number and void: |3|
 4. part must be string or file (parameter #1 is &apos;hash&apos;)
 4. part must be string or file (parameter #1 is &apos;table&apos;)
