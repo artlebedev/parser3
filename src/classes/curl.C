@@ -18,7 +18,7 @@
 #include "pa_http.h"
 #include "ltdl.h"
 
-volatile const char * IDENT_CURL_C="$Id: curl.C,v 1.89 2026/12/15 17:58:54 moko Exp $";
+volatile const char * IDENT_CURL_C="$Id: curl.C,v 1.90 2026/12/16 02:19:14 moko Exp $";
 
 class MCurl: public Methoded {
 public:
@@ -508,6 +508,9 @@ static void curl_setopt(HashStringValue::key_type key, HashStringValue::value_ty
 
 	if(opt==0)
 		throw Exception("curl", 0, "called with invalid option '%s'", key.cstr());
+
+	if(opt->type == CurlOption::PARSER_CHARSET)
+		return; // processed first, in _curl_options
 
 	CURLcode res = CURLE_OK;
 	Value &v=r.process(*value);
