@@ -16,7 +16,7 @@
 #include "pa_vbool.h"
 #include "pa_vmemcached.h"
 
-volatile const char * IDENT_MEMCACHED_C="$Id: memcached.C,v 1.22 2026/10/13 23:16:35 moko Exp $";
+volatile const char * IDENT_MEMCACHED_C="$Id: memcached.C,v 1.23 2026/12/16 00:19:54 moko Exp $";
 
 class MMemcached: public Methoded {
 public: // VStateless_class
@@ -37,7 +37,7 @@ static void _open(Request& r, MethodParams& params) {
 		String result;
 		for(HashStringValue::Iterator i(*options); i; i.next()){
 			if(i.key() == "skip-connect"){
-				connect=!i.value()->as_bool();
+				connect=!r.process(*i.value()).as_bool();
 			} else if(Value *b=dynamic_cast<VBool*>(i.value())){
 				if(b->as_bool())
 					result << (result.is_empty() ? "--" : " --") << i.key();

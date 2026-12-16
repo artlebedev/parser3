@@ -18,7 +18,7 @@
 #include <netinet/tcp.h> // for TCP_NODELAY
 #endif
 
-volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.155 2026/12/15 22:44:45 moko Exp $" IDENT_PA_HTTP_H; 
+volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.156 2026/12/16 00:19:54 moko Exp $" IDENT_PA_HTTP_H; 
 
 // defines
 
@@ -756,7 +756,7 @@ File_read_http_result pa_internal_file_read_http(Request& r, const String& file_
 		} 
 		if(Value* vtimeout=options->get(HTTP_TIMEOUT_NAME)) {
 			valid_options++;
-			timeout_secs=vtimeout->as_int(); 
+			timeout_secs=r.process(*vtimeout).as_int(); 
 		} 
 		if(vheaders=options->get(HTTP_HEADERS_NAME)) {
 			valid_options++;
@@ -766,11 +766,11 @@ File_read_http_result pa_internal_file_read_http(Request& r, const String& file_
 		} 
 		if(Value* vany_status=options->get(HTTP_ANY_STATUS_NAME)) {
 			valid_options++;
-			fail_on_status_ne_200=!vany_status->as_bool(); 
+			fail_on_status_ne_200=!r.process(*vany_status).as_bool(); 
 		}
 		if(Value* vomit_post_charset=options->get(HTTP_OMIT_POST_CHARSET_NAME)){
 			valid_options++;
-			omit_post_charset=vomit_post_charset->as_bool();
+			omit_post_charset=r.process(*vomit_post_charset).as_bool();
 		}
 		if(Value* vcharset_name=options->get(PA_CHARSET_NAME)) {
 			asked_remote_charset=&pa_charsets.get(vcharset_name->as_string());

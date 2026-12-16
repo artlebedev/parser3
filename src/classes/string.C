@@ -22,7 +22,7 @@
 #include "pa_vregex.h"
 #include "pa_charsets.h"
 
-volatile const char * IDENT_STRING_C="$Id: string.C,v 1.273 2026/12/13 00:20:25 moko Exp $";
+volatile const char * IDENT_STRING_C="$Id: string.C,v 1.274 2026/12/16 00:19:54 moko Exp $";
 
 // class
 
@@ -630,7 +630,7 @@ static void _save(Request& r, MethodParams& params) {
 				valid_options++;
 			}
 			if(Value* vappend=options->get(MODE_APPEND)){
-				do_append=vappend->as_bool();
+				do_append=r.process(*vappend).as_bool();
 				valid_options++;
 			}
 			if(valid_options != options->count())

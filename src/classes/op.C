@@ -23,7 +23,7 @@
 #include "syslog.h"
 #endif
 
-volatile const char * IDENT_OP_C="$Id: op.C,v 1.296 2026/12/15 23:51:53 moko Exp $";
+volatile const char * IDENT_OP_C="$Id: op.C,v 1.297 2026/12/16 00:19:54 moko Exp $";
 
 // defines
 
@@ -156,7 +156,7 @@ static void _process(Request& r, MethodParams& params) {
 					} else if(key == "file") {
 						file_alias=&value->as_string();
 					} else if(key == "lineno") {
-						line_no_alias_offset=value->as_int();
+						line_no_alias_offset=r.process(*value).as_int();
 					} else if(key == "replace") {
 						allow_class_replace=r.process(*value).as_bool();
 					} else
@@ -839,7 +839,7 @@ static void _cache(Request& r, MethodParams& params) {
 		scope.expires=as_expires(*vexpires, now);
 		valid_options++;
 		if(Value* vextend=options->get("extend")) {
-			scope.extend=(time_t)vextend->as_double();
+			scope.extend=(time_t)r.process(*vextend).as_double();
 			valid_options++;
 		}
 		if(valid_options!=options->count())

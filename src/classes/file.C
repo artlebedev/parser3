@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.321 2026/12/15 18:05:11 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.322 2026/12/16 00:19:54 moko Exp $";
 
 // defines
 
@@ -146,7 +146,7 @@ static void _save(Request& r, MethodParams& params) {
 				valid_options++;
 			}
 			if(Value* vappend=options->get(MODE_APPEND)){
-				do_append=vappend->as_bool();
+				do_append=r.process(*vappend).as_bool();
 				valid_options++;
 			}
 			if(valid_options != options->count())

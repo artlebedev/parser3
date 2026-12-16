@@ -20,7 +20,7 @@
 
 #include "smtp.h"
 
-volatile const char * IDENT_MAIL_C="$Id: mail.C,v 1.141 2026/12/10 22:12:06 moko Exp $";
+volatile const char * IDENT_MAIL_C="$Id: mail.C,v 1.142 2026/12/16 00:19:54 moko Exp $";
 
 // defines
 
@@ -191,7 +191,7 @@ static void _send(Request& r, MethodParams& params) {
 
 	bool print_debug=false;
 	if(Value* vdebug=hash->get(MAIL_DEBUG_NAME))
-		print_debug=vdebug->as_bool();
+		print_debug=r.process(*vdebug).as_bool();
 
 	Value* vmail_conf=r.main_class.get_element(mail_name);
 	Value* smtp_server_port=0;
