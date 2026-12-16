@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.486 2026/12/15 23:12:34 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.487 2026/12/16 15:43:54 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -976,6 +976,11 @@ static void output_pieces(Request& r, bool header_only, const String& filename, 
 	SAPI::add_header_attribute(r.sapi_info, "accept-ranges", "bytes");
 
 	const char *range = SAPI::Env::get(r.sapi_info, "HTTP_RANGE");
+
+	if(const char *if_range = range ? SAPI::Env::get(r.sapi_info, "HTTP_IF_RANGE") : 0)
+		if(strcmp(if_range, attributed_meaning_to_string(date, String::L_AS_IS, true).cstr()))
+			range=0; // the range is not sent if the file has changed
+
 	uint64_t offset=0;
 	uint64_t part_length=content_length;
 
