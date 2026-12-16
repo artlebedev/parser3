@@ -1,0 +1,4 @@
+GET /range.html HTTP/1.0
+Range: bytes=5-9
+If-Range: Sat, 01 Jan 2000 00:00:00 GMT
+

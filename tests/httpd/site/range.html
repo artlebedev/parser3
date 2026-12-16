@@ -1,0 +1,3 @@
+@main[]
+# test.txt with a known date for If-Range test
+$response:body[ $.file[test.txt] $.mdate[^date::create[2000-01-01T00:00:00Z]] ]
