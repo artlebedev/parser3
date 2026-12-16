@@ -36,7 +36,7 @@ $NO_PROTOTYPE[
 	]
 }
 
-^if($env:PATH_TRANSLATED eq '403.html'){
+^if($env:PATH_TRANSLATED eq '403.html' || $env:PATH_TRANSLATED eq '235.html'){
 	$MIME-TYPES[^table::create{ext	mime-type
 txt	text/plain
 html	text/html

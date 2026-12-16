@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 3750
+Content-Length: 4270
 
 1 <pre>
 X-Mailer: Parser 3
@@ -61,14 +61,14 @@ Content-Transfer-Encoding: 8bit
 Тело письма
 
 ------------boundary-value
-Content-Type: application/octet-stream; name="235_attach.txt"
+Content-Type: text/plain; name="235_attach.txt"
 Content-Disposition: attachment; filename="235_attach.txt"
 Content-Transfer-Encoding: base64
 
 dGV4dCBhdHRhY2htZW50CndpdGgKd2luZG93cyBsaW5lLWVuZGluZ3MK
 
 ------------boundary-value
-Content-Type: application/octet-stream; name="235_attach.txt"
+Content-Type: text/plain; name="235_attach.txt"
 Content-Disposition: attachment; filename="235_attach.txt"
 Content-Transfer-Encoding: base64
 
@@ -109,7 +109,7 @@ Content-Transfer-Encoding: 8bit
 Тело вложения
 
 ------------boundary-value
-Content-Type: application/octet-stream; name="235_attach.txt"
+Content-Type: text/plain; name="235_attach.txt"
 Content-Disposition: attachment; filename="235_attach.txt"
 Content-Transfer-Encoding: base64
 
@@ -119,7 +119,7 @@ dGV4dCBhdHRhY2htZW50CndpdGgKd2luZG93cyBsaW5lLWVuZGluZ3MK
 
 
 ------------boundary-value
-Content-Type: application/octet-stream; name="235_attach.txt"
+Content-Type: text/plain; name="235_attach.txt"
 Content-Disposition: attachment; filename="235_attach.txt"
 Content-Transfer-Encoding: base64
 
@@ -145,7 +145,7 @@ Content-Transfer-Encoding: 8bit
 Тело письма
 
 ------------boundary-value
-Content-Type: application/octet-stream; name="235_attach.txt"
+Content-Type: text/plain; name="235_attach.txt"
 Content-Disposition: inline; filename="235_attach.txt"
 Content-Id: <C-ID>
 Content-Transfer-Encoding: x-uuencode
@@ -155,6 +155,32 @@ J=&5X="!A='1A8VAM96YT"G=I=&@*=VEN9&]W<R!L:6YE+65N9&EN9W,*
 `
 end
 
+
+------------boundary-value--
+
+</pre>
+<hr />
+6 <pre>
+From: from@parser3test
+To: to@parser3test
+Subject: =?WINDOWS-1251?B?x+Dj7uvu4u7q?=
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="----------boundary-value"
+
+This is a multi-part message in MIME format.
+
+------------boundary-value
+Content-Type: text/plain; charset=WINDOWS-1251
+Content-Transfer-Encoding: 8bit
+
+Тело письма
+
+------------boundary-value
+Content-Type: text/plain; charset=WINDOWS-1251; name="235_charset.txt"
+Content-Disposition: attachment; filename="235_charset.txt"
+Content-Transfer-Encoding: base64
+
+z/P46ujt
 
 ------------boundary-value--
 

@@ -21,7 +21,7 @@
 #include "pa_uue.h"
 #include "pa_threads.h"
 
-volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.160 2026/12/14 04:42:23 moko Exp $" IDENT_PA_VMAIL_H;
+volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.161 2026/12/16 16:47:29 moko Exp $" IDENT_PA_VMAIL_H;
 
 #ifdef WITH_MAILRECEIVE
 extern "C" {
@@ -860,8 +860,12 @@ static const String& file_value_to_string(Request& r, Value* send_value) {
 
 	// Content-Type: application/octet-stream, or $.content-type
 	const String* content_type=info.content_type ? &attributed_meaning_to_string(*info.content_type, String::L_AS_IS) : 0;
-	if(!content_type || content_type->is_empty())
+	if(!content_type || content_type->is_empty()){
 		content_type=&r.mime_type_of(file_name_cstr);
+		// the explicit charset of the bytes, as on output
+		if(vfile->charset() && content_type->starts_with("text/"))
+			content_type=&(*new String << *content_type << "; charset=" << vfile->charset()->NAME_CSTR());
+	}
 	result
 		<< HTTP_CONTENT_TYPE_CAPITALIZED ": "
 		<< content_type->cstr()

@@ -43,6 +43,11 @@ $fBinary[^file::load[binary;$sAttachFileName]]
 	]
 ]
 
+6 ^do[windows-1251;
+	$.text[$sBody]
+	$.file[^file::create[text;235_charset.txt;Пушкин;$.charset[windows-1251]]]
+]
+
 @postprocess[text]
 ^1251[]
 # replace boundary by fixed string
