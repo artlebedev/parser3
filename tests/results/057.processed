@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 626
+Content-Length: 654
 
 <table border=1>
 <tr>
@@ -25,3 +25,4 @@ Comment: 'h' must be number in date ' hren'
 <td>2002:12:02</td><td align=right>2002-12-02 00:00:00</td>
 </tr>
 </table>
+time after spaces: 10:10:10
