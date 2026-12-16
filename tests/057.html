@@ -16,6 +16,9 @@
 $date[^date::create[  10:10:10]]
 time after spaces: ^date.sql-string[time]
 
+$date[^date::create[10  :10:10]]
+spaces before colon: ^date.sql-string[time]
+
 @datecreatestring2show[s]
 $date[^date::create[$s]]
 <tr>

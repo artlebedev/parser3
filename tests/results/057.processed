@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 654
+Content-Length: 684
 
 <table border=1>
 <tr>
@@ -26,3 +26,4 @@ Comment: 'h' must be number in date ' hren'
 </tr>
 </table>
 time after spaces: 10:10:10
+spaces before colon: 10:10:10

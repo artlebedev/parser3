@@ -14,7 +14,7 @@
 #include "pa_vtable.h"
 #include "pa_vbool.h"
 
-volatile const char * IDENT_DATE_C="$Id: date.C,v 1.125 2026/12/16 02:20:07 moko Exp $" IDENT_PA_VDATE_H;
+volatile const char * IDENT_DATE_C="$Id: date.C,v 1.126 2026/12/16 02:25:02 moko Exp $" IDENT_PA_VDATE_H;
 
 // class
 
@@ -113,6 +113,7 @@ static char *skip_number(char* string, const char *valid_delim, char *delim) {
 		str++;
 		// skipping digits
 		while(isdigit(str[0])) str++;
+		char *end=str;
 		// skipping trailing whitespace
 		if(!strchr(valid_delim, ' '))
 			while(isspace(str[0])) str++;
@@ -122,7 +123,7 @@ static char *skip_number(char* string, const char *valid_delim, char *delim) {
 				skip_number_throw(string, c, valid_delim);
 			if(delim)
 				*delim=c;
-			str[0]=0;
+			*end=0; // without trailing whitespace
 			return str+1;
 		}
 	}
@@ -134,6 +135,7 @@ static char *skip_number(char* string, const char *valid_delim, char *delim) {
 static char *skip_number(char** string_ref, const char *valid_delim, char *delim=0) {
 	char *result=*string_ref;
 	*string_ref=skip_number(*string_ref, valid_delim, delim);
+	while(result && isspace(*result)) result++; // without leading whitespace, the year length is checked
 	return result;
 }
 
@@ -194,7 +196,6 @@ tm cstr_to_time_t(char *cstr, const char **tzOut) {
 
 	char delim;
 	char *cur=cstr;
-	while(isspace(*cur)) cur++; // the year length is checked below
 
 	const char *year, *month, *mday;
 	const char *hour, *min, *sec;
