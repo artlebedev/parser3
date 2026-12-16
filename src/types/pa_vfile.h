@@ -8,7 +8,7 @@
 #ifndef PA_VFILE_H
 #define PA_VFILE_H
 
-#define IDENT_PA_VFILE_H "$Id: pa_vfile.h,v 1.93 2026/12/15 18:05:11 moko Exp $"
+#define IDENT_PA_VFILE_H "$Id: pa_vfile.h,v 1.94 2026/12/16 21:47:11 moko Exp $"
 
 // include
 
@@ -74,9 +74,9 @@ public: // usage
 
 	/// WARNING: when setting text files be sure to append terminating zero to avalue_ptr
 	/// WARNING: the content can be modified while creating "text" vfile
-	void set(bool atainted, bool ais_text_mode, char* avalue_ptr, size_t avalue_size, const String* afile_name=0, Value* acontent_type=0, Request* r=0);
+	void set(bool atainted, bool ais_text_mode, char* avalue_ptr, size_t avalue_size, const String* afile_name=0, Value* acontent_type=0, Request* r=0, Charset* acharset=0);
 	void set(VFile& avfile, bool *ais_text_mode, const String* afile_name=0, Value* acontent_type=0, Request* r=0);
-	void set_binary(bool atainted, const char* avalue_ptr, size_t avalue_size, const String* afile_name=0, Value* acontent_type=0, Request* r=0, Charset* acharset=0);
+	void set_binary(bool atainted, const char* avalue_ptr, size_t avalue_size, const String* afile_name=0, Value* acontent_type=0, Request* r=0);
 	void set_binary_string(bool atainted, const char* avalue_ptr, size_t avalue_size);
 
 	void save(Request_charsets& charsets, const String& file_spec, bool is_text, bool do_append=false, Charset* asked_charset=0);
@@ -102,8 +102,8 @@ public: // usage
 
 	/// text mode bytes are in the source charset, if 0
 	Charset* charset() const { return fcharset; }
-	/// the charset parameter is removed if the charset of the bytes is known
-	void set_content_type(Value* acontent_type, const String* afile_name=0, Request* r=0);
+	/// acharset is the charset of the bytes, always set: 0 is the source one in text mode
+	void set_content_type_charset(Value* acontent_type, Charset* acharset, const String* afile_name=0, Request* r=0);
 	/// text/* content-type gets the charset parameter
 	Value* output_content_type(Charset& text_charset);
 
@@ -113,6 +113,9 @@ private:
 	void set_all(bool atainted, bool ais_text_mode, const char* avalue_ptr, size_t avalue_size, const String* afile_name);
 
 	void set_mode(bool ais_text);
+
+	/// the charset parameter is removed if the charset of the bytes is known
+	void set_content_type(Value* acontent_type, const String* afile_name=0, Request* r=0);
 
 	void set_name(const String* afile_name);
 

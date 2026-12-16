@@ -14,7 +14,7 @@
 #include "pa_charsets.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.93 2026/12/15 23:33:51 moko Exp $" IDENT_PA_VFILE_H;
+volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.94 2026/12/16 21:47:11 moko Exp $" IDENT_PA_VFILE_H;
 
 // externs
 
@@ -72,17 +72,16 @@ void VFile::set_all(bool atainted, bool ais_text_mode, const char* avalue_ptr, s
 	set_mode(ais_text_mode);
 }
 
-void VFile::set(bool atainted, bool ais_text_mode, char* avalue_ptr, size_t avalue_size, const String* afile_name, Value* acontent_type, Request* r) {
+void VFile::set(bool atainted, bool ais_text_mode, char* avalue_ptr, size_t avalue_size, const String* afile_name, Value* acontent_type, Request* r, Charset* acharset) {
 	if(ais_text_mode && avalue_ptr && avalue_size) {
 		fix_line_breaks(avalue_ptr, avalue_size);
 	}
 	set_all(atainted, ais_text_mode, avalue_ptr, avalue_size, afile_name);
-	set_content_type(acontent_type, afile_name, r);
+	set_content_type_charset(acontent_type, acharset, afile_name, r);
 }
 
-void VFile::set_binary(bool atainted, const char* avalue_ptr, size_t avalue_size, const String* afile_name, Value* acontent_type, Request* r, Charset* acharset) {
+void VFile::set_binary(bool atainted, const char* avalue_ptr, size_t avalue_size, const String* afile_name, Value* acontent_type, Request* r) {
 	set_all(atainted, false, avalue_ptr, avalue_size, afile_name);
-	fcharset=acharset;
 	set_content_type(acontent_type, afile_name, r);
 }
 
@@ -193,6 +192,11 @@ void VFile::set_content_type(Value* acontent_type, const String* afile_name, Req
 
 	// the charset of the bytes is known, it is added on output
 	ffields.put(content_type_name, fis_text_mode || fcharset ? without_charset(acontent_type) : acontent_type);
+}
+
+void VFile::set_content_type_charset(Value* acontent_type, Charset* acharset, const String* afile_name, Request* r){
+	fcharset=acharset;
+	set_content_type(acontent_type, afile_name, r);
 }
 
 Value* VFile::output_content_type(Charset& text_charset) {

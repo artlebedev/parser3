@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.322 2026/12/16 00:19:54 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.323 2026/12/16 21:47:11 moko Exp $";
 
 // defines
 
@@ -508,6 +508,11 @@ static void pass_cgi_header_attribute(
 	}
 }
 
+// the charset of the content-type, if the text is not transcoded
+static Charset* content_charset(bool raw_text, Value* content_type) {
+	return raw_text && content_type ? detect_charset(content_type->as_string().cstr(), false) : 0;
+}
+
 static void append_to_argv(Request& r, ArrayString& argv, const String* str){
 	argv+=new String(str->cstr_to_string_body_untaint(String::L_AS_IS, r.connection(false), &r.charsets), String::L_AS_IS);
 }
@@ -719,7 +724,7 @@ static void _exec_cgi(Request& r, MethodParams& params, bool cgi) {
 			info.fields=&self.fields();
 			rows.for_each(pass_cgi_header_attribute, &info);
 			if(info.content_type)
-				self.set_content_type(info.content_type);
+				self.set_content_type_charset(info.content_type, content_charset(is_text && !charset, info.content_type));
 		}
 	} else { // ^file::exec
 		// $body
@@ -1198,7 +1203,7 @@ static void _base64(Request& r, MethodParams& params) {
 			char* decoded=0;
 			size_t length=pa_base64_decode(encoded, strlen(encoded), decoded, options);
 
-			self.set(true/*tainted*/, is_text, decoded, length, user_file_name, vcontent_type, &r);
+			self.set(true/*tainted*/, is_text, decoded, length, user_file_name, vcontent_type, &r, content_charset(is_text, vcontent_type));
 		} else {
 			// encode: ^f.base64[options]
 			Base64Options options = base64_encode_options(r, params.count() > 0 ? params.as_hash(0) : NULL);
