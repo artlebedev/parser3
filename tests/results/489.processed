@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 1813
+Content-Length: 1956
 
 1. text created in windows-1251: text/csv, WINDOWS-1251, 6 bytes, text: Пушкин<br>
 2. saved in UTF-8: 12 bytes<br>
@@ -13,11 +13,12 @@ Content-Length: 1813
 10. file::cgi binary keeps the charset of the script: text/plain; charset=windows-1251, no charset, 8 bytes<br>
 11. text from it with another name, the charset is in its content-type: text/plain, UTF-8, 16 bytes, text: проверка<br>
 12. file::cgi text has no stale charset: text/plain, UTF-8, 16 bytes, text: проверка<br>
-13. xdoc.file: text/xml, WINDOWS-1251, 60 bytes<br>
-14. text from xdoc.file: text/xml, UTF-8, 66 bytes, text: Пушкин<br>
+13. xdoc.file: text/xml, WINDOWS-1251, 60 bytes, text: Пушкин<br>
+14. text from xdoc.file: text/xml, WINDOWS-1251, 60 bytes, text: Пушкин<br>
 15. text loaded: text/plain, UTF-8, 16 bytes, text: проверка<br>
 16. text from the file::cgi binary with a content-type without a charset, the charset is in the copied one: text/csv, UTF-8, 16 bytes, text: проверка<br>
 17. stdin from the text in windows-1251 for a program in windows-1251: Пушкин<br>
 18. stdin from the text in windows-1251 for a program in the source charset: Пушкин<br>
 19. text in windows-1251 from a binary with CRLF line breaks: "name\tage\nПушкин\t37\n"<br>
 20. the type of a URL name is by the name without the query: report.csv, text/csv<br>
+21. file::base64 text with a charset in the content-type: text/plain, WINDOWS-1251, 6 bytes, text: Пушкин<br>
