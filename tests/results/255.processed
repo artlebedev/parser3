@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 598
+Content-Length: 778
 
 Результат: Много букв в кодировке windows-1251
 {
@@ -32,3 +32,8 @@ Content-Length: 598
 		"value":"sample2"
 	}
 }
+error message in the source charset, the pointer is under the error: Exception type: json.parse,
+Source: parse,
+Comment: unexpected character at line 1
+{"Пушкин": x}
+           ^

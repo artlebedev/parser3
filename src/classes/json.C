@@ -20,7 +20,7 @@
 #include "pa_vxdoc.h"
 #endif
 
-volatile const char * IDENT_JSON_C="$Id: json.C,v 1.73 2026/12/12 13:48:06 moko Exp $";
+volatile const char * IDENT_JSON_C="$Id: json.C,v 1.74 2026/12/17 20:42:16 moko Exp $";
 
 // class
 
@@ -342,6 +342,10 @@ void json_exception_with_source(Request& r, const char* msg, const char* json, i
 			String s_source(pa_strdup(source,source_offset));
 			source_offset=s_source.length(r.charsets.source());
 		}
+	} else { // the json was transcoded to UTF-8 for parsing
+		source=(char *)fixUTF8(source);
+		source_offset=Charset::transcode(String::C(source, source_offset), pa_UTF8_charset, r.charsets.source()).length;
+		source=(char *)Charset::transcode(String::C(source, strlen(source)), pa_UTF8_charset, r.charsets.source()).str;
 	}
 
 	throw Exception("json.parse", 0, "%s at line %d\n%s\n%*s", msg, line+1, source, source_offset+1, "^");

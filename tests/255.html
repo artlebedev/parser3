@@ -10,5 +10,7 @@ $o[^json:parse[$s][ $.array[hash] $.distinct[all] ]]
 
 ^print[^json:string[$o; $.indent(1)]]
 
+error message in the source charset, the pointer is under the error: ^try-catch{$o[^json:parse[{"Пушкин": x}]]}
+
 @print[s]
 $result[^s.replace[e+0;e+]]
