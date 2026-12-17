@@ -14,7 +14,7 @@
 #include "pa_charsets.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.94 2026/12/16 21:47:11 moko Exp $" IDENT_PA_VFILE_H;
+volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.95 2026/12/17 02:37:34 moko Exp $" IDENT_PA_VFILE_H;
 
 // externs
 
@@ -83,6 +83,12 @@ void VFile::set(bool atainted, bool ais_text_mode, char* avalue_ptr, size_t aval
 void VFile::set_binary(bool atainted, const char* avalue_ptr, size_t avalue_size, const String* afile_name, Value* acontent_type, Request* r) {
 	set_all(atainted, false, avalue_ptr, avalue_size, afile_name);
 	set_content_type(acontent_type, afile_name, r);
+}
+
+void VFile::set_binary_text(bool atainted, const char* avalue_ptr, size_t avalue_size, const String* afile_name, Value* acontent_type, Charset& acharset) {
+	set_all(atainted, false /*binary content*/, avalue_ptr, avalue_size, afile_name);
+	set_mode(true);
+	set_content_type_charset(acontent_type, &acharset);
 }
 
 void VFile::set_binary_string(bool atainted, const char* avalue_ptr, size_t avalue_size) {

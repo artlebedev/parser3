@@ -11,7 +11,7 @@
 #ifndef PA_CHARSETS_H
 #define PA_CHARSETS_H
 
-#define IDENT_PA_CHARSETS_H "$Id: pa_charsets.h,v 1.25 2026/11/26 21:25:03 moko Exp $"
+#define IDENT_PA_CHARSETS_H "$Id: pa_charsets.h,v 1.26 2026/12/17 02:37:34 moko Exp $"
 
 #include "pa_hash.h"
 #include "pa_charset.h"
@@ -24,6 +24,7 @@ public:
 
 	Charset& get(String::Body ANAME);
 	Charset& get_direct(const char *ANAME);
+	Charset* get_if_exists(const char *ANAME);
 	Charset& get_file_charset(String::Body ANAME);
 
 	void load_charset(Request_charsets& charsets, String::Body ANAME, const String& afile_spec);

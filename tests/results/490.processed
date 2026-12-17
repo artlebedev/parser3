@@ -1,0 +1,5 @@
+Content-Type: text/html
+Content-Length: 157
+
+1. in windows-1251: text/plain, text, WINDOWS-1251, 8 bytes, text: "Пушкин\n"<br>
+2. in an unknown charset: text/plain, binary, no charset, 8 bytes<br>

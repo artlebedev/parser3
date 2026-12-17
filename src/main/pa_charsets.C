@@ -8,7 +8,7 @@
 #include "pa_charsets.h"
 #include "pa_convert_utf.h"
 
-volatile const char * IDENT_PA_CHARSETS_C="$Id: pa_charsets.C,v 1.32 2026/12/11 15:26:50 moko Exp $" IDENT_PA_CHARSETS_H;
+volatile const char * IDENT_PA_CHARSETS_C="$Id: pa_charsets.C,v 1.33 2026/12/17 02:37:34 moko Exp $" IDENT_PA_CHARSETS_H;
 
 // defines for globals
 
@@ -54,6 +54,10 @@ Charset& Charsets::get_direct(const char *ANAME) {
 		return *result;
 	else
 		throw Exception(PARSER_RUNTIME, new String(ANAME, String::L_TAINTED), "unknown charset");
+}
+
+Charset* Charsets::get_if_exists(const char *ANAME) {
+	return HashString<value_type>::get(str_upper(ANAME));
 }
 
 static void utf16_to_utf8(char *&body, size_t &body_size, bool big_endian){

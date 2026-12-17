@@ -1,0 +1,39 @@
+# mail:parse: an attachment in a known charset is a text in it with the bytes as is, else it is binary
+@main[]
+$request:charset[UTF-8]
+$response:charset[UTF-8]
+$MIME-TYPES[^table::create{ext	mime-type
+txt	text/plain
+}]
+
+$m[^mail:parse[From: from@parser3test
+To: to@parser3test
+Subject: attachments
+MIME-Version: 1.0
+Content-Type: multipart/mixed^; boundary="b"
+
+--b
+Content-Type: text/plain^; charset=UTF-8
+
+body
+--b
+Content-Type: text/plain^; charset=windows-1251^; name="a.txt"
+Content-Disposition: attachment^; filename="a.txt"
+Content-Transfer-Encoding: base64
+
+z/P46ujtDQo=
+--b
+Content-Type: text/plain^; charset=x-unknown^; name="u.txt"
+Content-Disposition: attachment^; filename="u.txt"
+Content-Transfer-Encoding: base64
+
+z/P46ujtDQo=
+--b--
+]]
+
+1. in windows-1251: ^show[$m.file1.value]
+
+2. in an unknown charset: ^show[$m.file2.value]
+
+@show[f]
+$f.content-type, $f.mode, ^if(def $f.charset){$f.charset}{no charset}, $f.size bytes^if($f.mode eq "text"){, text: ^json:string[$f.text]}<br>

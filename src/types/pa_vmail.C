@@ -21,7 +21,7 @@
 #include "pa_uue.h"
 #include "pa_threads.h"
 
-volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.161 2026/12/16 16:47:29 moko Exp $" IDENT_PA_VMAIL_H;
+volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.162 2026/12/17 02:37:34 moko Exp $" IDENT_PA_VMAIL_H;
 
 #ifdef WITH_MAILRECEIVE
 extern "C" {
@@ -313,8 +313,15 @@ static void MimePart2body(GMimeObject *parent, GMimeObject *part, gpointer data)
 				if(partType==P_FILE) {
 					char *content=readStream(gstream, length);
 					const char* content_filename=transcode(g_mime_part_get_filename(gpart));
+					Value* vfile_content_type=content_filename ? new VString(info.r->mime_type_of(content_filename)) : 0;
+					// a text in a known charset, the bytes are as is
+					Value *vcharset=vcontent_type->hash().get("Charset");
+					Charset* charset=vcharset ? pa_charsets.get_if_exists(vcharset->as_string().cstr()) : 0;
 					VFile* vfile(new VFile);
-					vfile->set_binary(true/*tainted*/, content, length, new String(content_filename), content_filename ? new VString(info.r->mime_type_of(content_filename)) : 0);
+					if(charset)
+						vfile->set_binary_text(true /*tainted*/, content, length, new String(content_filename), vfile_content_type, *charset);
+					else
+						vfile->set_binary(true /*tainted*/, content, length, new String(content_filename), vfile_content_type);
 					putReceived(partHash, VALUE_NAME, vfile);
 				} else {
 					// P_TEXT, P_HTML
