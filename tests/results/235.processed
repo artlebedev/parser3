@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 4270
+Content-Length: 4315
 
 1 <pre>
 X-Mailer: Parser 3
@@ -61,7 +61,7 @@ Content-Transfer-Encoding: 8bit
 Тело письма
 
 ------------boundary-value
-Content-Type: text/plain; name="235_attach.txt"
+Content-Type: text/plain; charset=UTF-8; name="235_attach.txt"
 Content-Disposition: attachment; filename="235_attach.txt"
 Content-Transfer-Encoding: base64
 
@@ -109,7 +109,7 @@ Content-Transfer-Encoding: 8bit
 Тело вложения
 
 ------------boundary-value
-Content-Type: text/plain; name="235_attach.txt"
+Content-Type: text/plain; charset=UTF-8; name="235_attach.txt"
 Content-Disposition: attachment; filename="235_attach.txt"
 Content-Transfer-Encoding: base64
 
@@ -145,7 +145,7 @@ Content-Transfer-Encoding: 8bit
 Тело письма
 
 ------------boundary-value
-Content-Type: text/plain; name="235_attach.txt"
+Content-Type: text/plain; charset=UTF-8; name="235_attach.txt"
 Content-Disposition: inline; filename="235_attach.txt"
 Content-Id: <C-ID>
 Content-Transfer-Encoding: x-uuencode

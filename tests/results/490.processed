@@ -1,6 +1,8 @@
 Content-Type: text/html
-Content-Length: 245
+Content-Length: 446
 
 1. in windows-1251: text/plain, text, WINDOWS-1251, 8 bytes, text: "Пушкин\n"<br>
 2. in an unknown charset: text/plain, binary, no charset, 8 bytes<br>
 3. in UTF-8 with the BOM: text/plain, text, UTF-8, 14 bytes, text: "Пушкин\n"<br>
+4. sent as a text in the source charset: text/plain, text, UTF-8, 12 bytes, text: "Пушкин"<br>
+5. sent as a text in it set explicitly: text/plain, text, UTF-8, 12 bytes, text: "Пушкин"<br>
