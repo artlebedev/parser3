@@ -1,0 +1,18 @@
+# mail:parse: a text part is transcoded to the source charset as the headers, the chars absent there are &#NNNN; then, they were lost
+@main[]
+$request:charset[windows-1251]
+$response:charset[UTF-8]
+
+$m[^mail:parse[From: from@parser3test
+To: to@parser3test
+Subject: =?UTF-8?B?0J/Rg9GI0LrQuNC9IOKIkjEg4oK9?=
+MIME-Version: 1.0
+Content-Type: text/plain^; charset=UTF-8
+Content-Transfer-Encoding: base64
+
+0J/Rg9GI0LrQuNC9IOKIkjEg4oK9
+]]
+
+subject: $m.subject
+
+text: $m.text.value
