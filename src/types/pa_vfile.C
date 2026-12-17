@@ -14,7 +14,7 @@
 #include "pa_charsets.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.101 2026/12/17 23:44:24 moko Exp $" IDENT_PA_VFILE_H;
+volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.102 2026/12/17 23:47:06 moko Exp $" IDENT_PA_VFILE_H;
 
 // externs
 
@@ -258,8 +258,13 @@ void VFile::transcode(Charset* from_charset, Charset* to_charset){
 
 void VFile::save(Request_charsets& charsets, const String& file_spec, bool is_text, bool do_append, Charset* asked_charset) {
 	if(fvalue_ptr) {
-		Request_charsets bytes_charsets(fcharset ? *fcharset : charsets.source(), charsets.client(), charsets.mail()); // text mode bytes can be not in the source charset
-		file_write(bytes_charsets, file_spec, fvalue_ptr, fvalue_size, is_text, do_append, asked_charset);
+		char* ptr=(char*)fvalue_ptr;
+		size_t size=fvalue_size;
+		Charset* charset=fcharset;
+		if(is_text && asked_charset && !fis_text_content) // transcoded as on loading a text: the BOM is skipped, the file is not changed
+			charset=pa_charsets.checkBOM(ptr, size, charset);
+		Request_charsets bytes_charsets(charset ? *charset : charsets.source(), charsets.client(), charsets.mail()); // text mode bytes can be not in the source charset
+		file_write(bytes_charsets, file_spec, ptr, size, is_text, do_append, asked_charset);
 	} else
 		throw Exception(PARSER_RUNTIME, &file_spec, "saving stat-ed file");
 }

@@ -85,6 +85,16 @@ $saved[^file::load[binary;489_dir/g.txt]]
 ^file:delete[489_dir/g.txt]
 24. the file::cgi binary saved as text in UTF-8: $saved.size bytes<br>
 
+$bom[^file::base64[binary;b.csv;77u/0J/Rg9GI0LrQuNC9DQo=]]
+^bom.save[text;489_dir/b.csv; $.charset[windows-1251] ]
+$saved[^file::load[text;489_dir/b.csv; $.charset[windows-1251] ]]
+25. a binary with the UTF-8 BOM saved as text in windows-1251 skips it: ^json:string[$saved.text]<br>
+
+^bom.save[text;489_dir/b.csv; $.charset[UTF-16] ]
+$saved[^file::load[binary;489_dir/b.csv]]
+^file:delete[489_dir/b.csv]
+26. in UTF-16 there is one BOM: $saved.size bytes<br>
+
 @show[f]
 $f.content-type, ^if(def $f.charset){$f.charset}{no charset}, $f.size bytes^if($f.mode eq "text"){, text: ^untag[$f.text]}<br>
 

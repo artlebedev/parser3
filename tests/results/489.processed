@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 2138
+Content-Length: 2276
 
 1. text created in windows-1251: text/csv, WINDOWS-1251, 6 bytes, text: Пушкин<br>
 2. saved in UTF-8: 12 bytes<br>
@@ -25,3 +25,5 @@ Content-Length: 2138
 22. the file::cgi binary renamed keeps the charset: text/csv, WINDOWS-1251, 8 bytes<br>
 23. text from it: text/csv, UTF-8, 16 bytes, text: проверка<br>
 24. the file::cgi binary saved as text in UTF-8: 16 bytes<br>
+25. a binary with the UTF-8 BOM saved as text in windows-1251 skips it: "Пушкин\n"<br>
+26. in UTF-16 there is one BOM: 18 bytes<br>
