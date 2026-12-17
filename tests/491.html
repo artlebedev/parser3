@@ -1,0 +1,13 @@
+# file::load: the URL is transcoded to the charset of the server once. the script returns the query as is
+@main[]
+$request:charset[UTF-8]
+$response:charset[UTF-8]
+
+1. in UTF-8: ^load[Пушкин;UTF-8]
+
+2. in windows-1251: ^load[Пушкин;windows-1251]
+
+3. tainted in windows-1251: ^load[^taint[uri][Пушкин];windows-1251]
+
+@load[query;charset]
+$f[^file::load[text;http://www.parser.ru/_/tests/491.pl?q=$query; $.charset[$charset] ]]$f.text

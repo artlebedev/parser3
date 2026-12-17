@@ -1,0 +1,6 @@
+Content-Type: text/html
+Content-Length: 112
+
+1. in UTF-8: q=Пушкин
+2. in windows-1251: q=Пушкин
+3. tainted in windows-1251: q=%CF%F3%F8%EA%E8%ED

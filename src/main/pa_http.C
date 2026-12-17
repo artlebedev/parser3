@@ -18,7 +18,7 @@
 #include <netinet/tcp.h> // for TCP_NODELAY
 #endif
 
-volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.156 2026/12/16 00:19:54 moko Exp $" IDENT_PA_HTTP_H; 
+volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.157 2026/12/17 13:09:34 moko Exp $" IDENT_PA_HTTP_H; 
 
 // defines
 
@@ -821,7 +821,7 @@ File_read_http_result pa_internal_file_read_http(Request& r, const String& file_
 		// influence URLencoding of tainted pieces to String::L_URI lang
 		Temp_client_charset temp(r.charsets, *asked_remote_charset);
 
-		const char* connect_string_cstr=connect_string.untaint_and_transcode_cstr(String::L_URI, &(r.charsets));
+		const char* connect_string_cstr=connect_string.cstr_to_string_body_untaint(String::L_URI, 0, &(r.charsets)).cstr(); // transcoded with the head
 
 		const char* current=connect_string_cstr;
 		if(strncmp(current, "http://", 7)!=0)
