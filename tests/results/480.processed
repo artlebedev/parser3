@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 7128
+Content-Length: 7894
 
 addresses
 <pre>From: =?UTF-8?B?0JjQstCw0L3QvtCyLCDQmNCy0LDQvQ==?= <иван@xn--80a1acny.xn--p1ai>
@@ -126,6 +126,36 @@ text
 ------------boundary-value
 Content-Type: application/octet-stream; name="=?WINDOWS-1251?B?6Oz/IPTg6evgLnR4dA==?="
 Content-Disposition: attachment; filename="=?WINDOWS-1251?B?6Oz/IPTg6evgLnR4dA==?="
+Content-Transfer-Encoding: base64
+
+YWJj
+
+------------boundary-value--
+</pre>
+nested message in ISO-8859-1: the file name of the outer message is in its charset
+<pre>From: from@parser3test
+To: to@parser3test
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="----------boundary-value"
+
+This is a multi-part message in MIME format.
+
+------------boundary-value
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+text
+
+------------boundary-value
+MIME-Version: 1.0
+Content-Type: text/plain; charset=ISO-8859-1
+Content-Transfer-Encoding: 8bit
+
+text
+
+------------boundary-value
+Content-Type: application/octet-stream; name="=?UTF-8?B?0J/Rg9GI0LrQuNC9LnBkZg==?="
+Content-Disposition: attachment; filename="=?UTF-8?B?0J/Rg9GI0LrQuNC9LnBkZg==?="
 Content-Transfer-Encoding: base64
 
 YWJj

@@ -37,6 +37,11 @@
 	$.file[^file::create[text;имя файла.txt;abc]]
 ]
 
+^do[nested message in ISO-8859-1: the file name of the outer message is in its charset;
+	$.message[ $.charset[ISO-8859-1] $.text[text] ]
+	$.file[^file::create[binary;Пушкин.pdf;abc]]
+]
+
 untaint: ^untaint[mail-header]{^taint[Привет, мир!^#0Ax-passed: 1]}
 
 ^try-catch{^do[;$.reply-to[Вася Пупкин]]}

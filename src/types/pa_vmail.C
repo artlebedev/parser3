@@ -21,7 +21,7 @@
 #include "pa_uue.h"
 #include "pa_threads.h"
 
-volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.163 2026/12/17 18:22:35 moko Exp $" IDENT_PA_VMAIL_H;
+volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.164 2026/12/17 18:30:39 moko Exp $" IDENT_PA_VMAIL_H;
 
 #ifdef WITH_MAILRECEIVE
 extern "C" {
@@ -1075,7 +1075,9 @@ const String& VMail::message_hash_to_string(Request& r, HashStringValue* message
 			
 			const String* dummy_from;
 			String* dummy_to;
+			Charset& mail_charset=r.charsets.mail(); // a nested message sets its own
 			result << message_hash_to_string(r, messages.get(i)->get_hash(), dummy_from, false, dummy_to);
+			r.charsets.set_mail(mail_charset);
 		}
 	}
 	
