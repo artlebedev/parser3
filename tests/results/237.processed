@@ -1,4 +1,4 @@
-Content-Type: application/octet-stream
+Content-Type: application/octet-stream; charset=WINDOWS-1251
 Content-Length: 67
 
 буквы в utf8, которые должны преобразоваться в буквы в windows-1251

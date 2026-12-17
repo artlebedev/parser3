@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 2831
+Content-Length: 3527
 
 1. <h2>curl</h2>
 --------------------------boundary-value
@@ -46,6 +46,16 @@ bbb file B
 Content-Disposition: form-data; name="f6_mixed"
 
 mixed string
+--------------------------boundary-value
+Content-Disposition: form-data; name="f7_charset_removed_is_added"; filename="c.json"
+Content-Type: application/json; charset=UTF-8
+
+{}
+--------------------------boundary-value
+Content-Disposition: form-data; name="f8_explicit_charset_is_added"; filename="e.json"
+Content-Type: application/json; charset=WINDOWS-1251
+
+{}
 --------------------------boundary-value--
 
 <hr />
@@ -94,6 +104,16 @@ bbb file B
 Content-Disposition: form-data; name="f6_mixed"
 
 mixed string
+------------boundary-value
+Content-Disposition: form-data; name="f7_charset_removed_is_added"; filename="c.json"
+Content-Type: application/json; charset=UTF-8
+
+{}
+------------boundary-value
+Content-Disposition: form-data; name="f8_explicit_charset_is_added"; filename="e.json"
+Content-Type: application/json; charset=WINDOWS-1251
+
+{}
 ------------boundary-value--
 <hr />
 3. exceptions:

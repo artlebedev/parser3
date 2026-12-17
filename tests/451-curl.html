@@ -14,6 +14,8 @@ row-2}]
 		$.m_file[$file_b]
 		$.m_str[mixed string]
 	]
+	$.f7_charset_removed_is_added[^file::create[text;c.json;{}; $.content-type[application/json^; charset=windows-1251] ]]
+	$.f8_explicit_charset_is_added[^file::create[text;e.json;{}; $.charset[windows-1251] $.content-type[application/json] ]]
 ]
 
 1. ^do[curl;$hForm]
