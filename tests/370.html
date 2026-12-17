@@ -23,3 +23,6 @@ binary exec + binary stdin (input not converted, output not converted): $ft.text
 
 $ft[^file::exec[$script; $.stdin[АБВ] $.charset[windows-1251] ;env;CONTENT_LENGTH]]
 CONTENT_LENGTH is the length of the converted stdin: $ft.text
+
+$ft[^file::exec[$script; $.stdin[^taint[uri][АБВ]] $.charset[windows-1251] ;stdin]]
+URI pieces of stdin are in the charset of the script as in env: $ft.text

@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 449
+Content-Length: 523
 
 binary with first 0x00 byte:{
 "class":"file",
@@ -14,3 +14,4 @@ text stdin (input converted, output converted back): АБВ
 binary stdin (input not converted, output converted win->utf): РђР‘Р’
 binary exec + binary stdin (input not converted, output not converted): АБВ
 CONTENT_LENGTH is the length of the converted stdin: 3АБВ
+URI pieces of stdin are in the charset of the script as in env: %C0%C1%C2

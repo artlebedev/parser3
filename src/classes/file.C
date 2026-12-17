@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.324 2026/12/17 15:29:22 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.325 2026/12/17 19:51:55 moko Exp $";
 
 // defines
 
@@ -573,7 +573,8 @@ static void _exec_cgi(Request& r, MethodParams& params, bool cgi) {
 			// $.stdin
 			if(info.vstdin) {
 				if(const String* sstdin=info.vstdin->get_string()) {
-					// untaint stdin
+					// untaint stdin, URI pieces in the charset of the script as in env and argv
+					Temp_client_charset temp(r.charsets, charset ? *charset : r.charsets.source());
 					in = String::C(sstdin->cstr_to_string_body_untaint(String::L_AS_IS, r.connection(false), &r.charsets));
 				} else
 					if(VFile* vfile=dynamic_cast<VFile *>(info.vstdin)){
