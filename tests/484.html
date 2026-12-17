@@ -1,4 +1,4 @@
-# chars after U+FFFF (emoji): ^string.upper/lower keep them, js-escape writes them as a surrogate pair, js-unescape and unescape[js] read it
+# chars after U+FFFF (emoji): ^string.upper/lower keep them, js-escape writes them as a surrogate pair, js-unescape and unescape[js] read it;
 @main[]
 $s[z😀б]
 1. $u[^s.upper[]]$u
@@ -7,3 +7,8 @@ $s[z😀б]
 4. ^s.js-escape[]
 5. $u[^string:js-unescape[%uD83D%uDE00]]$u ^u.length[]
 6. ^string:unescape[js;\uD83D\uDE00%u0431]
+
+# greek iota, mu and final sigma are uppercased
+$g[μιας ϕ ÿŸ Ω]
+7. ^g.upper[]
+8. ^g.lower[]
