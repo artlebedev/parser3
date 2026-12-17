@@ -14,7 +14,7 @@
 #include "pa_charsets.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.99 2026/12/17 22:39:21 moko Exp $" IDENT_PA_VFILE_H;
+volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.100 2026/12/17 23:34:39 moko Exp $" IDENT_PA_VFILE_H;
 
 // externs
 
@@ -120,7 +120,7 @@ void VFile::set(VFile& avfile, bool *ais_text_mode, const String* afile_name, Va
 		set_content_type(acontent_type, afile_name, r);
 	else if(Value* content_type=ffields.get(content_type_name)){
 		set_content_type(content_type); // the copied one
-		if(fis_text_mode) // a binary copy of a text in the source charset is output as is: the parameter with the output charset would be wrong
+		if(fis_text_mode || fcharset) // a binary copy of a text in the source charset is output as is: the parameter with the output charset would be wrong
 			fis_charset_parameter_removed|=avfile.fis_charset_parameter_removed; // removed from it already
 	}
 }
@@ -219,10 +219,20 @@ void VFile::set_content_type_charset(Value* acontent_type, Charset* acharset, co
 Value* VFile::output_content_type(Charset& text_charset) {
 	Value* vcontent_type=ffields.get(content_type_name);
 	const String* content_type=vcontent_type ? vcontent_type->get_string() : 0;
-	if(!content_type || !(fcharset || fis_charset_parameter_removed || (fis_text_mode && !pa_strncasecmp(content_type->cstr(), "text/"))))
+	if(!content_type)
 		return vcontent_type;
+
+	Charset* charset=0;
+	if(fcharset) // the charset of the bytes is known: to any type
+		charset=fcharset;
+	else if(fis_charset_parameter_removed || (fis_text_mode && !pa_strncasecmp(content_type->cstr(), "text/"))) // a text in the source charset is output in text_charset
+		charset=&text_charset;
+
+	if(!charset) // a binary without a known charset is output as is
+		return vcontent_type;
+
 	String& result=*new String;
-	result << *content_type << "; charset=" << (fcharset ? fcharset : &text_charset)->NAME_CSTR();
+	result << *content_type << "; charset=" << charset->NAME_CSTR();
 	return new VString(result);
 }
 

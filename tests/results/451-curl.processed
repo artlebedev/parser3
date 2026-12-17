@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 3527
+Content-Length: 3901
 
 1. <h2>curl</h2>
 --------------------------boundary-value
@@ -56,6 +56,11 @@ Content-Disposition: form-data; name="f8_explicit_charset_is_added"; filename="e
 Content-Type: application/json; charset=WINDOWS-1251
 
 {}
+--------------------------boundary-value
+Content-Disposition: form-data; name="f9_charset_removed_is_kept_by_binary_copy"; filename="j.js"
+Content-Type: application/javascript; charset=UTF-8
+
+x
 --------------------------boundary-value--
 
 <hr />
@@ -114,6 +119,11 @@ Content-Disposition: form-data; name="f8_explicit_charset_is_added"; filename="e
 Content-Type: application/json; charset=WINDOWS-1251
 
 {}
+------------boundary-value
+Content-Disposition: form-data; name="f9_charset_removed_is_kept_by_binary_copy"; filename="j.js"
+Content-Type: application/javascript; charset=UTF-8
+
+x
 ------------boundary-value--
 <hr />
 3. exceptions:

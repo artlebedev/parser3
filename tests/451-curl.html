@@ -16,6 +16,7 @@ row-2}]
 	]
 	$.f7_charset_removed_is_added[^file::create[text;c.json;{}; $.content-type[application/json^; charset=windows-1251] ]]
 	$.f8_explicit_charset_is_added[^file::create[text;e.json;{}; $.charset[windows-1251] $.content-type[application/json] ]]
+	$.f9_charset_removed_is_kept_by_binary_copy[^file::create[^file::create[^file::base64[binary;j.js;eA==; $.content-type[application/javascript^; charset=windows-1251] ]]; $.mode[text] ]]
 ]
 
 1. ^do[curl;$hForm]
