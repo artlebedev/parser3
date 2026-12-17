@@ -43,13 +43,16 @@ Content-Transfer-Encoding: base64
 
 3. in UTF-8 with the BOM: ^show[$m.file3.value]
 
-$sent[^mail:send[ $.from[from@parser3test] $.to[to@parser3test] $.text[body] $.file1[^file::create[text;s.txt;Пушкин]] $.file2[^file::create[text;e.txt;Пушкин; $.charset[UTF-8] ]] $.file3[^file::base64[binary;b.txt;z/P46ujt; $.content-type[text/plain^; charset=windows-1251] ]] $.print-debug(1) ]]
+$c[^file::create[text;c.txt;Пушкин; $.charset[windows-1251] ]]
+$sent[^mail:send[ $.from[from@parser3test] $.to[to@parser3test] $.text[body] $.file1[^file::create[text;s.txt;Пушкин]] $.file2[^file::create[text;e.txt;Пушкин; $.charset[UTF-8] ]] $.file3[^file::base64[binary;b.txt;z/P46ujt; $.content-type[text/plain^; charset=windows-1251] ]] $.file4[ $.value[$c] $.content-type[$c.content-type] ] $.print-debug(1) ]]
 $s[^mail:parse[$sent]]
 4. sent as a text in the source charset: ^show[$s.file1.value]
 
 5. sent as a text in it set explicitly: ^show[$s.file2.value]
 
 6. sent as a binary with the charset in its content-type: ^show[$s.file3.value]
+
+7. sent with its own content-type given explicitly: ^show[$s.file4.value]
 
 @show[f]
 $f.content-type, $f.mode, ^if(def $f.charset){$f.charset}{no charset}, $f.size bytes^if($f.mode eq "text"){, text: ^json:string[$f.text]}<br>

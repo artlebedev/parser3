@@ -14,7 +14,7 @@
 #include "pa_charsets.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.100 2026/12/17 23:34:39 moko Exp $" IDENT_PA_VFILE_H;
+volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.101 2026/12/17 23:44:24 moko Exp $" IDENT_PA_VFILE_H;
 
 // externs
 
@@ -216,19 +216,21 @@ void VFile::set_content_type_charset(Value* acontent_type, Charset* acharset, co
 	set_content_type(acontent_type, afile_name, r);
 }
 
+Charset* VFile::output_charset(const String& content_type, Charset& text_charset) {
+	if(charset_parameter(content_type.cstr())) // an explicit or unknown one is kept
+		return 0;
+	if(fcharset) // the charset of the bytes is known: to any type
+		return fcharset;
+	if(fis_charset_parameter_removed || (fis_text_mode && !pa_strncasecmp(content_type.cstr(), "text/"))) // a text in the source charset is output in text_charset
+		return &text_charset;
+	return 0; // a binary without a known charset is output as is
+}
+
 Value* VFile::output_content_type(Charset& text_charset) {
 	Value* vcontent_type=ffields.get(content_type_name);
 	const String* content_type=vcontent_type ? vcontent_type->get_string() : 0;
-	if(!content_type)
-		return vcontent_type;
-
-	Charset* charset=0;
-	if(fcharset) // the charset of the bytes is known: to any type
-		charset=fcharset;
-	else if(fis_charset_parameter_removed || (fis_text_mode && !pa_strncasecmp(content_type->cstr(), "text/"))) // a text in the source charset is output in text_charset
-		charset=&text_charset;
-
-	if(!charset) // a binary without a known charset is output as is
+	Charset* charset=content_type ? output_charset(*content_type, text_charset) : 0;
+	if(!charset)
 		return vcontent_type;
 
 	String& result=*new String;
