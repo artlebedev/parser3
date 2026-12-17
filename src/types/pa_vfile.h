@@ -8,7 +8,7 @@
 #ifndef PA_VFILE_H
 #define PA_VFILE_H
 
-#define IDENT_PA_VFILE_H "$Id: pa_vfile.h,v 1.96 2026/12/17 13:42:07 moko Exp $"
+#define IDENT_PA_VFILE_H "$Id: pa_vfile.h,v 1.97 2026/12/17 21:48:26 moko Exp $"
 
 // include
 
@@ -113,7 +113,7 @@ private:
 
 	void set_all(bool atainted, bool ais_text_mode, const char* avalue_ptr, size_t avalue_size, const String* afile_name);
 
-	void set_mode(bool ais_text);
+	void set_text_mode(bool ais_text);
 
 	/// the charset parameter is removed if the charset of the bytes is known
 	void set_content_type(Value* acontent_type, const String* afile_name=0, Request* r=0);

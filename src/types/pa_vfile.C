@@ -14,7 +14,7 @@
 #include "pa_charsets.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.96 2026/12/17 13:42:07 moko Exp $" IDENT_PA_VFILE_H;
+volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.97 2026/12/17 21:48:26 moko Exp $" IDENT_PA_VFILE_H;
 
 // externs
 
@@ -69,7 +69,7 @@ void VFile::set_all(bool atainted, bool ais_text_mode, const char* avalue_ptr, s
 
 	set_name(afile_name);
 	ffields.put(size_name, new VDouble(fvalue_size));
-	set_mode(ais_text_mode);
+	set_text_mode(ais_text_mode);
 }
 
 void VFile::set(bool atainted, bool ais_text_mode, char* avalue_ptr, size_t avalue_size, const String* afile_name, Value* acontent_type, Request* r, Charset* acharset) {
@@ -88,7 +88,7 @@ void VFile::set_binary(bool atainted, const char* avalue_ptr, size_t avalue_size
 void VFile::set_binary_text(bool atainted, const char* avalue_ptr, size_t avalue_size, const String* afile_name, Value* acontent_type, Charset& acharset) {
 	Charset* charset=pa_charsets.checkBOM((char*&)avalue_ptr, avalue_size, &acharset); // as ^file::create[text] from a binary, checkBOM can alter ptr, but not the content
 	set_all(atainted, false /*binary content*/, avalue_ptr, avalue_size, afile_name);
-	set_mode(true);
+	set_text_mode(true);
 	set_content_type_charset(acontent_type, charset);
 }
 
@@ -109,7 +109,7 @@ void VFile::set(VFile& avfile, bool *ais_text_mode, const String* afile_name, Va
 			ffields.put(*new String(i.key(), String::L_TAINTED), i.value());
 
 	if(ais_text_mode)
-		set_mode(*ais_text_mode);
+		set_text_mode(*ais_text_mode);
 	fcharset=avfile.fcharset;
 
 	if(afile_name)
@@ -142,7 +142,7 @@ const char* VFile::text_cstr() {
 	return copy_ptr;
 }
 
-void VFile::set_mode(bool ais_text_mode){
+void VFile::set_text_mode(bool ais_text_mode){
 	fis_text_mode=ais_text_mode;
 	if(fvalue_ptr)
 		ffields.put(mode_name, new VString(ais_text_mode? mode_value_text : mode_value_binary ));
