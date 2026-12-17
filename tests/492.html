@@ -1,0 +1,21 @@
+# the BOM of a text is skipped and sets its charset as on loading: file::base64, file::exec; file::cgi keeps it: BOM is after the header, the charset is to be set in the header
+@main[]
+$request:charset[windows-1251]
+$response:charset[UTF-8]
+
+$bom[77u/0J/Rg9GI0LrQuNC9DQo=]
+$bin[^file::base64[binary;b.csv;$bom]]
+$cgi[^file::base64[binary;c.txt;Q29udGVudC1UeXBlOiB0ZXh0L2NzdjsgY2hhcnNldD1VVEYtOA0KDQrvu7/Qn9GD0YjQutC40L0NCg==]]
+
+1. file::base64: ^show[^file::base64[text;a.csv;$bom]]
+
+2. file::base64 in UTF-8: ^show[^file::base64[text;a.csv;$bom; $.content-type[text/csv^; charset=UTF-8] ]]
+
+3. file::exec: ^show[^file::exec[text;./cat^os[-windows].sh; $.stdin[$bin] ;stdin]]
+
+4. file::exec in UTF-8: ^show[^file::exec[text;./cat^os[-windows].sh; $.stdin[$bin] $.charset[UTF-8] ;stdin]]
+
+5. file::cgi with the charset in the header: ^show[^file::cgi[text;./cat^os[-windows].sh; $.stdin[$cgi] ;stdin]]
+
+@show[f]
+$f.charset, $f.size bytes, text: ^json:string[$f.text]<br>

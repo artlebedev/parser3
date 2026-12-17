@@ -1,0 +1,8 @@
+Content-Type: text/html
+Content-Length: 366
+
+1. file::base64: UTF-8, 13 bytes, text: "Пушкин\n"<br>
+2. file::base64 in UTF-8: UTF-8, 13 bytes, text: "Пушкин\n"<br>
+3. file::exec: WINDOWS-1251, 7 bytes, text: "Пушкин\n"<br>
+4. file::exec in UTF-8: WINDOWS-1251, 7 bytes, text: "Пушкин\n"<br>
+5. file::cgi with the charset in the header: UTF-8, 16 bytes, text: "&#65279;Пушкин\n"<br>

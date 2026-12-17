@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.323 2026/12/16 21:47:11 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.324 2026/12/17 15:29:22 moko Exp $";
 
 // defines
 
@@ -649,6 +649,8 @@ static void _exec_cgi(Request& r, MethodParams& params, bool cgi) {
 		real_err=&Charset::transcode(*real_err, *charset, r.charsets.source());
 
 	if(file_out->length && is_text){
+		if(!cgi) // the BOM is skipped as on loading a text; not in cgi: it is after the header there, and the charset is to be set in the header
+			charset=pa_charsets.checkBOM(file_out->str, file_out->length, charset);
 		fix_line_breaks(file_out->str, file_out->length);
 		// treat output as string
 		String *real_out = new String(file_out->str);
@@ -1203,7 +1205,10 @@ static void _base64(Request& r, MethodParams& params) {
 			char* decoded=0;
 			size_t length=pa_base64_decode(encoded, strlen(encoded), decoded, options);
 
-			self.set(true/*tainted*/, is_text, decoded, length, user_file_name, vcontent_type, &r, content_charset(is_text, vcontent_type));
+			Charset* charset=content_charset(is_text, vcontent_type);
+			if(is_text) // the BOM is skipped as on loading a text
+				charset=pa_charsets.checkBOM(decoded, length, charset);
+			self.set(true /*tainted*/, is_text, decoded, length, user_file_name, vcontent_type, &r, charset);
 		} else {
 			// encode: ^f.base64[options]
 			Base64Options options = base64_encode_options(r, params.count() > 0 ? params.as_hash(0) : NULL);
