@@ -14,7 +14,7 @@
 #include "pa_charsets.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.95 2026/12/17 02:37:34 moko Exp $" IDENT_PA_VFILE_H;
+volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.96 2026/12/17 13:42:07 moko Exp $" IDENT_PA_VFILE_H;
 
 // externs
 
@@ -86,9 +86,10 @@ void VFile::set_binary(bool atainted, const char* avalue_ptr, size_t avalue_size
 }
 
 void VFile::set_binary_text(bool atainted, const char* avalue_ptr, size_t avalue_size, const String* afile_name, Value* acontent_type, Charset& acharset) {
+	Charset* charset=pa_charsets.checkBOM((char*&)avalue_ptr, avalue_size, &acharset); // as ^file::create[text] from a binary, checkBOM can alter ptr, but not the content
 	set_all(atainted, false /*binary content*/, avalue_ptr, avalue_size, afile_name);
 	set_mode(true);
-	set_content_type_charset(acontent_type, &acharset);
+	set_content_type_charset(acontent_type, charset);
 }
 
 void VFile::set_binary_string(bool atainted, const char* avalue_ptr, size_t avalue_size) {

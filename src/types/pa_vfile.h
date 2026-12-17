@@ -8,7 +8,7 @@
 #ifndef PA_VFILE_H
 #define PA_VFILE_H
 
-#define IDENT_PA_VFILE_H "$Id: pa_vfile.h,v 1.95 2026/12/17 02:37:34 moko Exp $"
+#define IDENT_PA_VFILE_H "$Id: pa_vfile.h,v 1.96 2026/12/17 13:42:07 moko Exp $"
 
 // include
 
@@ -39,7 +39,7 @@ class VFile: public VStateless_object {
 	size_t fvalue_size;
 	bool ftext_tainted;
 	bool fis_text_mode;
-	bool fis_text_content;
+	bool fis_text_content; // false in text mode: the content as is without the BOM, line breaks are fixed in the text only
 	Charset* fcharset; // charset of the bytes, if known: file::create $.charset, xdoc.file; 0 for text mode in source charset
 	HashStringValue ffields;
 
