@@ -8,7 +8,7 @@
 #ifndef PA_VFILE_H
 #define PA_VFILE_H
 
-#define IDENT_PA_VFILE_H "$Id: pa_vfile.h,v 1.97 2026/12/17 21:48:26 moko Exp $"
+#define IDENT_PA_VFILE_H "$Id: pa_vfile.h,v 1.98 2026/12/17 22:31:52 moko Exp $"
 
 // include
 
@@ -41,6 +41,7 @@ class VFile: public VStateless_object {
 	bool fis_text_mode;
 	bool fis_text_content; // false in text mode: the content as is without the BOM, line breaks are fixed in the text only
 	Charset* fcharset; // charset of the bytes, if known: file::create $.charset, xdoc.file; 0 for text mode in source charset
+	bool fis_charset_parameter_removed; // the charset parameter was removed from the content-type: it is added on output to any type, not to text/* only
 	HashStringValue ffields;
 
 public: // Value
@@ -68,9 +69,9 @@ public: // Value
 
 public: // usage
 
-	VFile(): fvalue_ptr(0), fvalue_size(0), ftext_tainted(false), fis_text_mode(false), fis_text_content(false), fcharset(0){}
+	VFile(): fvalue_ptr(0), fvalue_size(0), ftext_tainted(false), fis_text_mode(false), fis_text_content(false), fcharset(0), fis_charset_parameter_removed(false){}
 
-	VFile(HashStringValue& afields): fvalue_ptr(0), fvalue_size(0), ftext_tainted(false), fis_text_mode(false), fis_text_content(false), fcharset(0), ffields(afields) {}
+	VFile(HashStringValue& afields): fvalue_ptr(0), fvalue_size(0), ftext_tainted(false), fis_text_mode(false), fis_text_content(false), fcharset(0), fis_charset_parameter_removed(false), ffields(afields) {}
 
 	/// WARNING: when setting text files be sure to append terminating zero to avalue_ptr
 	/// WARNING: the content can be modified while creating "text" vfile
@@ -105,7 +106,7 @@ public: // usage
 	Charset* charset() const { return fcharset; }
 	/// acharset is the charset of the bytes, always set: 0 is the source one in text mode
 	void set_content_type_charset(Value* acontent_type, Charset* acharset, const String* afile_name=0, Request* r=0);
-	/// text/* content-type gets the charset parameter
+	/// gets the charset parameter: text/* in text mode, any type if the charset of the bytes is known or the parameter was removed
 	Value* output_content_type(Charset& text_charset);
 
 private:
@@ -117,6 +118,7 @@ private:
 
 	/// the charset parameter is removed if the charset of the bytes is known
 	void set_content_type(Value* acontent_type, const String* afile_name=0, Request* r=0);
+	Value* without_charset(Value* vcontent_type);
 
 	void set_name(const String* afile_name);
 

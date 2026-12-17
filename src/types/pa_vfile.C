@@ -14,7 +14,7 @@
 #include "pa_charsets.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.97 2026/12/17 21:48:26 moko Exp $" IDENT_PA_VFILE_H;
+volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.98 2026/12/17 22:31:52 moko Exp $" IDENT_PA_VFILE_H;
 
 // externs
 
@@ -64,6 +64,7 @@ void VFile::set_all(bool atainted, bool ais_text_mode, const char* avalue_ptr, s
 	ftext_tainted=atainted;
 	fis_text_content=ais_text_mode;
 	fcharset=0;
+	fis_charset_parameter_removed=false;
 
 	ffields.clear();
 
@@ -117,8 +118,11 @@ void VFile::set(VFile& avfile, bool *ais_text_mode, const String* afile_name, Va
 
 	if(acontent_type || afile_name || ( ais_text_mode && content_type_is_default(ffields.get(content_type_name)) ))
 		set_content_type(acontent_type, afile_name, r);
-	else if(Value* content_type=ffields.get(content_type_name))
+	else if(Value* content_type=ffields.get(content_type_name)){
 		set_content_type(content_type); // the copied one
+		if(fis_text_mode) // a binary copy of a text in the source charset is output as is: the parameter with the output charset would be wrong
+			fis_charset_parameter_removed|=avfile.fis_charset_parameter_removed; // removed from it already
+	}
 }
 
 const char* VFile::text_cstr() {
@@ -177,12 +181,13 @@ static const char* charset_parameter(const char* content_type) {
 	return 0;
 }
 
-static Value* without_charset(Value* vcontent_type) {
+Value* VFile::without_charset(Value* vcontent_type) {
 	const String* content_type=vcontent_type->get_string();
 	const char* ct=content_type ? content_type->cstr() : 0;
 	const char* charset=ct ? charset_parameter(ct) : 0;
 	if(!charset)
 		return vcontent_type;
+	fis_charset_parameter_removed=true; // the removed parameter is added on output
 	String& result=*new String;
 	result << content_type->mid(0, charset-ct);
 	if(const char* next=strchr(charset+1, ';'))
@@ -197,7 +202,8 @@ void VFile::set_content_type(Value* acontent_type, const String* afile_name, Req
 	if(!acontent_type)
 		acontent_type=new VString(fis_text_mode ? content_type_text : content_type_binary);
 
-	// the charset of the bytes is known, it is added on output
+	fis_charset_parameter_removed=false;
+	// the charset of the bytes is known: the parameter is removed, it is added on output
 	ffields.put(content_type_name, fis_text_mode || fcharset ? without_charset(acontent_type) : acontent_type);
 }
 
@@ -209,7 +215,7 @@ void VFile::set_content_type_charset(Value* acontent_type, Charset* acharset, co
 Value* VFile::output_content_type(Charset& text_charset) {
 	Value* vcontent_type=ffields.get(content_type_name);
 	const String* content_type=vcontent_type ? vcontent_type->get_string() : 0;
-	if((!fis_text_mode && !fcharset) || !content_type || pa_strncasecmp(content_type->cstr(), "text/"))
+	if(!content_type || !(fcharset || fis_charset_parameter_removed || (fis_text_mode && !pa_strncasecmp(content_type->cstr(), "text/"))))
 		return vcontent_type;
 	String& result=*new String;
 	result << *content_type << "; charset=" << (fcharset ? fcharset : &text_charset)->NAME_CSTR();
