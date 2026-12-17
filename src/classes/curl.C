@@ -18,7 +18,7 @@
 #include "pa_http.h"
 #include "ltdl.h"
 
-volatile const char * IDENT_CURL_C="$Id: curl.C,v 1.90 2026/12/16 02:19:14 moko Exp $";
+volatile const char * IDENT_CURL_C="$Id: curl.C,v 1.91 2026/12/17 18:28:31 moko Exp $";
 
 class MCurl: public Methoded {
 public:
@@ -96,6 +96,7 @@ struct ParserOptions : public PA_Allocated {
 
 	// stuff for internal use
 	const char *url;
+	const String *source_url; // as given, url is transcoded to the remote charset
 	struct curl_httppost *f_post;
 	struct curl_slist *headers;
 	FILE *f_stderr;
@@ -112,7 +113,7 @@ struct ParserOptions : public PA_Allocated {
 	bool is_post;
 	bool has_content_length;
 
-	ParserOptions() : filename(0), content_type(0), is_text(true), charset(0), response_charset(0), url(0), f_post(0), headers(0), f_stderr(0), resolve(0),
+	ParserOptions() : filename(0), content_type(0), is_text(true), charset(0), response_charset(0), url(0), source_url(0), f_post(0), headers(0), f_stderr(0), resolve(0),
 			  parser_resolve(curl_parser_resolve), resolve_family(CURL_IPRESOLVE_V4), port(0), no_body(false), is_post(false), has_content_length(false){}
 	~ParserOptions() {
 		f_curl_formfree(f_post);
@@ -534,6 +535,7 @@ static void curl_setopt(HashStringValue::key_type key, HashStringValue::value_ty
 			if(!url.starts_with("http://") && !url.starts_with("https://"))
 				throw Exception("curl", 0, "failed to set option '%s': invalid url scheme '%s'", key.cstr(), url.cstr());
 			options().url=curl_urlencode(url, r);
+			options().source_url=&v.as_string();
 			res=f_curl_easy_setopt(curl(), opt->id, options().url);
 			break;
 		}
@@ -935,7 +937,7 @@ static void _curl_load_action(Request& r, MethodParams& params){
 	}
 
 	const String *content_type = PA_DEFAULT(options().content_type, response.content_type.is_empty() ? 0 : new String(response.content_type, String::L_TAINTED));
-	const String *filename = PA_DEFAULT(options().filename, new String(options().url));
+	const String *filename = PA_DEFAULT(options().filename, options().source_url);
 
 	result.set(true/*tainted*/, options().is_text, body.buf, body.length, filename, content_type ? new VString(*content_type) : 0, &r);
 
