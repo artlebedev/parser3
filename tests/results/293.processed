@@ -1,5 +1,5 @@
 Content-Type: text/html; charset=UTF-8
-Content-Length: 4606
+Content-Length: 4627
 
 json:"abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ\n0123456789\n\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000B\f\r\u000E\u000F\u0010\n\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001A\u001B\u001C\u001D\u001E\u001F\n\t`+-=~!@#$%^&*()_\n[]{}<>;:'\",.\/?\n\nабвгдеёжзийклмнопрстуфхцчшщъыьэюя\tАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
 json:"abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ\n0123456789\n\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000B\f\r\u000E\u000F\u0010\n\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001A\u001B\u001C\u001D\u001E\u001F\n\t`+-=~!@#$%^&*()_\n[]{}<>;:'\",.\/?\n\nабвгдеёжзийклмнопрстуфхцчшщъыьэюя\tАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
@@ -28,7 +28,7 @@ abcdefghijklmnopqrstuvwxyz%20ABCDEFGHIJKLMNOPQRSTUVWXYZ%0A0123456789%0A%01%02%03
 tainting http-header:
 abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789 	    	`+-=~!@#$%^&*()_ []{}<>;:'",./?  абвгдеёжзийклмнопрстуфхцчшщъыьэюя	АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ
 tainting mail-header:
-abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789 =?UTF-8?B?AQIDBAUGBwgJIAsMIA4PECAREhMUFRYXGBkaGxwdHh8=?= 	`+-=~!@#$%^&*()_ []{}<>;:'",./?  =?UTF-8?B?4OHi4+TluObn6Onq6+zt7u/w8fLz9PX29/j5+vv8/f7/CcDBwsPExajGx8jJ?= =?UTF-8?B?ysvMzc7P0NHS09TV1tfY2drb3N3e3w==?=
+abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789 =?WINDOWS-1251?B?AQIDBAUGBwgJIAsMIA4PECAREhMUFRYXGBkaGxwdHh8=?= 	`+-=~!@#$%^&*()_ []{}<>;:'",./?  =?WINDOWS-1251?B?4OHi4+TluObn6Onq6+zt7u/w8fLz9PX29/j5+vv8/f7/CcDBwsPExajG?= =?WINDOWS-1251?B?x8jJysvMzc7P0NHS09TV1tfY2drb3N3e3w==?=
 tainting js:
 abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ\n0123456789\n	\n\r\n\n	`+-=~!@#$%^\x26*()_\n[]{}\x3C\x3E;:\x27\x22,./?\n\nабвгдеёжзийклмнопрстуфхцчшщъыьэю\я	АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ
 tainting json:

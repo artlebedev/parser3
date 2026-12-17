@@ -43,6 +43,9 @@ untaint: ^untaint[mail-header]{^taint[Привет, мир!^#0Ax-passed: 1]}
 ^try-catch{^do[;$.to[Alice <a@b.ru> Bob <c@d.ru>]]}
 ^try-catch{^do[;$.to[a@b.ru (note) c@d.ru]]}
 
+# mail-header above is encoded on output in the source charset, not in the charset of the last message
+$sent[^mail:send[ $.from[from@parser3test] $.to[to@parser3test] $.text[text] $.charset[windows-1251] $.print-debug(1) ]]
+
 @do[title;headers][message]
 $message[
 	$.from[from@parser3test]

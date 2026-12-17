@@ -5,7 +5,7 @@
 	Authors: Konstantin Morshnev <moko@design.ru>, Alexandr Petrosian <paf@design.ru>
 */
 
-volatile const char * IDENT_UNTAINT_C="$Id: untaint.C,v 1.185 2026/12/10 15:36:25 moko Exp $";
+volatile const char * IDENT_UNTAINT_C="$Id: untaint.C,v 1.186 2026/12/17 13:07:46 moko Exp $";
 
 
 #include "pa_string.h"
@@ -365,7 +365,7 @@ int cstr_to_string_body_block(String::Language to_lang, size_t fragment_length, 
 			// skip source [we use recoded version]
 			pa_CORD_pos_advance(info->pos, mail_size);
 
-			to_string(pa_mail_header_encode(String::C(mail_ptr, mail_size), info->charsets->mail(), 0));
+			to_string(pa_mail_header_encode(String::C(mail_ptr, mail_size), info->charsets->source(), 0)); // the bytes are in the source charset
 		} else
 			ec_append(info->result, optimize, whitespace, info->pos, fragment_length);
 		break;
