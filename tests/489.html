@@ -74,6 +74,17 @@ $u[^file::create[binary;http://www.parser.ru/report.csv?name=test.txt;Пушки
 $bt[^file::base64[text;b.txt;z/P46ujt; $.content-type[text/plain^; charset=windows-1251] ]]
 21. file::base64 text with a charset in the content-type: ^show[$bt]
 
+$gr[^file::create[$g; $.name[g.csv] ]]
+22. the file::cgi binary renamed keeps the charset: ^show[$gr]
+
+$grt[^file::create[$gr; $.mode[text] ]]
+23. text from it: ^show[$grt]
+
+^g.save[text;489_dir/g.txt; $.charset[UTF-8] ]
+$saved[^file::load[binary;489_dir/g.txt]]
+^file:delete[489_dir/g.txt]
+24. the file::cgi binary saved as text in UTF-8: $saved.size bytes<br>
+
 @show[f]
 $f.content-type, ^if(def $f.charset){$f.charset}{no charset}, $f.size bytes^if($f.mode eq "text"){, text: ^untag[$f.text]}<br>
 

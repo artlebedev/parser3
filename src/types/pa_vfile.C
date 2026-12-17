@@ -14,7 +14,7 @@
 #include "pa_charsets.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.98 2026/12/17 22:31:52 moko Exp $" IDENT_PA_VFILE_H;
+volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.99 2026/12/17 22:39:21 moko Exp $" IDENT_PA_VFILE_H;
 
 // externs
 
@@ -201,6 +201,10 @@ void VFile::set_content_type(Value* acontent_type, const String* afile_name, Req
 
 	if(!acontent_type)
 		acontent_type=new VString(fis_text_mode ? content_type_text : content_type_binary);
+
+	if(!fis_text_mode) // a binary keeps a known charset of the content-type as $f.charset
+		if(Charset* charset=detect_charset(acontent_type->as_string().cstr(), false /*fail_on_unknown*/))
+			fcharset=charset;
 
 	fis_charset_parameter_removed=false;
 	// the charset of the bytes is known: the parameter is removed, it is added on output

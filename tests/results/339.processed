@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 2871
+Content-Length: 2851
 
 file : {
 	"class":"file",
@@ -91,4 +91,4 @@ file : {
 	"status":200,
 	"text":"Incoming test header: русский\nRussian body test: ����\nPOST: имя=русский\n"
 }
-binary keeps the charset of the server: text/plain; charset=WINDOWS-1251, no charset
+binary keeps the charset of the server: text/plain, WINDOWS-1251
