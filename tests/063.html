@@ -1,3 +1,4 @@
+@main[]
 $var(5)
 ^var.inc[]$var<br>
 ^var.inc(7)$var<br>
@@ -29,3 +30,35 @@ $n.CLASS_NAME
 
 $n vs $var
 ^n.--[] $n
+
+13. a literal in a parameter and in an array is changed as a copy: ^for[i](1;3){^param(1)}[ ] ^for[i](1;3){^element[]}[ ]
+14. in hash.set and in a parameter named result too: ^for[i](1;3){^hash_set[]}[ ] ^for[i](1;3){^result_param(1)}[ ]
+15. in *args too: ^for[i](1;3){^args(1)}[ ]
+16. changing it in another method is an exception: ^try{^caller_param(1)}{$exception.handled(true)$exception.comment}, ^try{^args_passed(1)}{$exception.handled(true)$exception.comment}
+
+@param[n]
+^n.inc[]$n
+
+@element[]
+$a[^array::create(0)]^a.0.inc[]$a.0
+
+@hash_set[]
+$h[ $.a[x] ]^h.set[first](1)^h.a.inc[]$h.a
+
+@result_param[result]
+^result.inc[]
+
+@args[*args]
+^args.0.inc[]$args.0
+
+@caller_param[n]
+^caller_inc[]$n
+
+@caller_inc[]
+^caller.n.inc[]
+
+@args_passed[*args]
+^args_inc[$args]
+
+@args_inc[h]
+^h.0.inc[]
