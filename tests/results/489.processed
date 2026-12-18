@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 2276
+Content-Length: 2488
 
 1. text created in windows-1251: text/csv, WINDOWS-1251, 6 bytes, text: Пушкин<br>
 2. saved in UTF-8: 12 bytes<br>
@@ -27,3 +27,11 @@ Content-Length: 2276
 24. the file::cgi binary saved as text in UTF-8: 16 bytes<br>
 25. a binary with the UTF-8 BOM saved as text in windows-1251 skips it: "Пушкин\n"<br>
 26. in UTF-16 there is one BOM: 18 bytes<br>
+27. json of a binary keeps the charset in the content-type for restoring: {
+"class":"file",
+"name":"b.csv",
+"size":6,
+"mode":"binary",
+"content-type":"text\/csv; charset=WINDOWS-1251",
+"base64":"z\/P46ujt"
+}<br>

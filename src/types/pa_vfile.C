@@ -14,7 +14,7 @@
 #include "pa_charsets.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.102 2026/12/17 23:47:06 moko Exp $" IDENT_PA_VFILE_H;
+volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.103 2026/12/18 00:06:46 moko Exp $" IDENT_PA_VFILE_H;
 
 // externs
 
@@ -331,8 +331,11 @@ const String* VFile::get_json_string(Json_options& options){
 	for(HashStringValue::Iterator i(ffields); i; i.next() ){
 		String::Body key=i.key();
 		if(key != text_name){
+			Value* value=i.value();
+			if(key == content_type_name && (fcharset || fis_charset_parameter_removed)) // for restoring, as before the parameter was removed
+				value=output_content_type(pa_thread_request().charsets.source());
 			indent ? result << *indent : result << ",\n\"";
-			result << String(key, String::L_JSON) << "\":" << value_json_string(key, *i.value(), options);
+			result << String(key, String::L_JSON) << "\":" << value_json_string(key, *value, options);
 		}
 	}
 

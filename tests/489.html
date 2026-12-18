@@ -95,6 +95,9 @@ $saved[^file::load[binary;489_dir/b.csv]]
 ^file:delete[489_dir/b.csv]
 26. in UTF-16 there is one BOM: $saved.size bytes<br>
 
+$bj[^file::base64[binary;b.csv;z/P46ujt; $.content-type[text/csv^; charset=windows-1251] ]]
+27. json of a binary keeps the charset in the content-type for restoring: ^json:string[$bj; $.file[base64] ]<br>
+
 @show[f]
 $f.content-type, ^if(def $f.charset){$f.charset}{no charset}, $f.size bytes^if($f.mode eq "text"){, text: ^untag[$f.text]}<br>
 
