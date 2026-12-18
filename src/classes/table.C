@@ -26,7 +26,7 @@
 #include "pa_array.h"
 #include "pa_varray.h"
 
-volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.393 2026/12/18 01:21:21 moko Exp $";
+volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.394 2026/12/18 01:34:50 moko Exp $";
 
 // class
 
@@ -1370,6 +1370,11 @@ static void join_named_row(Table& src, Table* dest) {
 	for(size_t dest_column=0; dest_column<dest_columns_count; dest_column++) {
 		const String* src_item=src.item(*dest_columns->get(dest_column));
 		*dest_row+=src_item?src_item:new String;
+	}
+	if(src.columns()) { // the cells after the named columns are kept too
+		Table::element_type src_row=src[src.current()];
+		for(size_t column=src.columns()->count(); column<src_row->count(); column++)
+			*dest_row+=src_row->get(column);
 	}
 	*dest+=dest_row;
 }

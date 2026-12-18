@@ -19,8 +19,20 @@ bb}]
 $joined[^table::create[nameless]{xx}]^joined.join[$n]^joined.offset[set](1)$joined.0[joined]
 $selected[^n.select($n.0 eq bb)]$selected.0[selected]
 rows changed after nameless join and select, source is intact: ^n.menu{$n.0}[,] ^joined.menu{$joined.0}[,] ^selected.menu{$selected.0}[,]<br>
+$s[^table::create{a	b
+1	2	3
+}]
+$same[^table::create{a	b
+}]^same.join[$s]
+$other[^table::create{b	a
+}]^other.join[$s]
+named join keeps the cells after the columns: ^cells[$same] ^cells[$other]<br>
 
 @test[action]
 $dest[^table::create[$dest0]]
 $action
 ^dest.menu{$dest.a}[,]<br>
+
+@cells[t]
+$c[^t.cells[]]
+$result[^c.foreach[;v]{$v}[,]]
