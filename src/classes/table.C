@@ -26,7 +26,7 @@
 #include "pa_array.h"
 #include "pa_varray.h"
 
-volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.391 2026/12/15 23:59:51 moko Exp $";
+volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.392 2026/12/18 01:19:49 moko Exp $";
 
 // class
 
@@ -1068,7 +1068,7 @@ static void _array(Request& r, MethodParams& params) {
 
 static void _cells(Request& r, MethodParams& params) {
 	Table& self_table=GET_SELF(r, VTable).table();
-	size_t row_size=self_table[self_table.current()]->count(); // number of columns in current row
+	size_t row_size=self_table.valid(self_table.current()) ? self_table[self_table.current()]->count() : 0; // number of columns in current row, none in an empty table
 
 	if(params.count()){
 		int limit=params.as_int(params.count()-1, "limit must be expression", r);

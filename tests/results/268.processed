@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 397
+Content-Length: 439
 
 ^t1.count[]: 3<br />
 ^t1.count[columns]: 3<br />
@@ -19,6 +19,7 @@ Line: 3: ^t2.count[cells]: 2
 <hr />
 ^t3.count[]: 0<br />
 ^t3.count[columns]: 0<br />
+^t3.cells[] of an empty table: 0 elements
 <hr />
 0	1	2
 1	2
