@@ -18,7 +18,7 @@
 #include "pa_vtable.h"
 #include "pa_charset.h"
 
-volatile const char * IDENT_PA_VFORM_C="$Id: pa_vform.C,v 1.138 2026/12/18 00:38:22 moko Exp $" IDENT_PA_VFORM_H;
+volatile const char * IDENT_PA_VFORM_C="$Id: pa_vform.C,v 1.139 2026/12/18 00:46:43 moko Exp $" IDENT_PA_VFORM_H;
 
 // defines
 
@@ -194,7 +194,7 @@ void VForm::ParseMimeInput(
 						const char* data, size_t length, Charset* client_charset) {
 /* Scan for mime-presented pairs, storing them as they are found. */
 	const char* boundary=pa_tolower(getAttributeValue(content_type, "boundary=", strlen(content_type)));
-	if(!boundary)
+	if(!boundary || !*boundary)
 		throw Exception(0, 0, "VForm::ParseMimeInput no boundary attribute of Content-Type");
 
 	const char* lastData=&data[length];
