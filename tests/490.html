@@ -34,6 +34,12 @@ Content-Disposition: attachment^; filename="b.txt"
 Content-Transfer-Encoding: base64
 
 77u/0J/Rg9GI0LrQuNC9DQo=
+--b
+Content-Type: text/plain^; charset=UTF8^; name="u8.txt"
+Content-Disposition: attachment^; filename="u8.txt"
+Content-Transfer-Encoding: base64
+
+0J/Rg9GI0LrQuNC9DQo=
 --b--
 ]]
 
@@ -53,6 +59,8 @@ $s[^mail:parse[$sent]]
 6. sent as a binary with the charset in its content-type: ^show[$s.file3.value]
 
 7. sent with its own content-type given explicitly: ^show[$s.file4.value]
+
+8. in UTF8, a synonym of UTF-8: ^show[$m.file4.value]
 
 @show[f]
 $f.content-type, $f.mode, ^if(def $f.charset){$f.charset}{no charset}, $f.size bytes^if($f.mode eq "text"){, text: ^json:string[$f.text]}<br>

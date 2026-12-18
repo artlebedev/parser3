@@ -8,7 +8,7 @@
 #include "pa_charsets.h"
 #include "pa_convert_utf.h"
 
-volatile const char * IDENT_PA_CHARSETS_C="$Id: pa_charsets.C,v 1.33 2026/12/17 02:37:34 moko Exp $" IDENT_PA_CHARSETS_H;
+volatile const char * IDENT_PA_CHARSETS_C="$Id: pa_charsets.C,v 1.34 2026/12/18 01:03:16 moko Exp $" IDENT_PA_CHARSETS_H;
 
 // defines for globals
 
@@ -34,6 +34,7 @@ Charsets::Charsets() {
 	put(pa_UTF8_charset.NAME(), &pa_UTF8_charset);
 	put(latin1_charset.NAME(), &latin1_charset);
 	put("US-ASCII", &latin1_charset);
+	put("UTF8", &pa_UTF8_charset); // a common misspelling, a WHATWG label
 }
 
 Charset& Charsets::get(String::Body ANAME) {
