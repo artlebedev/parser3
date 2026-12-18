@@ -11,3 +11,11 @@ columns: ^t.count[columns]
 $tf[^t.flip[]]
 ^tf.count[]<br />
 ^tf.menu{^for[i](0;5){'$tf.$i'}[, ]}[<br />]
+
+$n[^table::create{a	b
+1	10
+2	20	check_this
+}]
+$nf[^n.flip[]]
+named, the cell after the columns is kept: ^nf.count[]<br />
+^nf.menu{^for[i](0;1){'$nf.$i'}[, ]}[<br />]

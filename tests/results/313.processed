@@ -1,6 +1,8 @@
 Content-Type: text/html
-Content-Length: 125
+Content-Length: 223
 
 columns: 3
 3<br />
 '5', '4', '3', '2', '1', '0'<br />'50', '40', '30', '20', '10', '00'<br />'', '', 'check_this', '', '', ''
+named, the cell after the columns is kept: 3<br />
+'1', '2'<br />'10', '20'<br />'', 'check_this'

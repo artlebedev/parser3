@@ -26,7 +26,7 @@
 #include "pa_array.h"
 #include "pa_varray.h"
 
-volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.392 2026/12/18 01:19:49 moko Exp $";
+volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.393 2026/12/18 01:21:21 moko Exp $";
 
 // class
 
@@ -1203,7 +1203,7 @@ static void _flip(Request& r, MethodParams&) {
 	Table& old_table=GET_SELF(r, VTable).table();
 	Table& new_table=*new Table(0);
 	if(size_t old_count=old_table.count())
-		if(size_t old_cols=old_table.columns()?old_table.columns()->count():old_table.max_cells())
+		if(size_t old_cols=max(old_table.columns() ? old_table.columns()->count() : 0, old_table.max_cells())) // cells after the named columns are kept too
 			for(size_t column=0; column<old_cols; column++) {
 				Table::element_type new_row(new ArrayString(old_count));
 				for(size_t i=0; i<old_count; i++) {
