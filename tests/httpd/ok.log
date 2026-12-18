@@ -789,7 +789,7 @@ name:
 =============
 running test 057.txt
 HTTP/1.0 200 OK
-Content-Type: application/json
+Content-Type: application/json; charset=UTF-8
 Server: Parser3
 Connection: close
 Content-Disposition: inline; filename="m.json"; filename*=WINDOWS-1251''m.json

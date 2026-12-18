@@ -18,7 +18,7 @@
 #include "pa_vtable.h"
 #include "pa_charset.h"
 
-volatile const char * IDENT_PA_VFORM_C="$Id: pa_vform.C,v 1.137 2026/12/15 17:58:54 moko Exp $" IDENT_PA_VFORM_H;
+volatile const char * IDENT_PA_VFORM_C="$Id: pa_vform.C,v 1.138 2026/12/18 00:38:22 moko Exp $" IDENT_PA_VFORM_H;
 
 // defines
 
@@ -204,9 +204,11 @@ void VForm::ParseMimeInput(
 			*dataStart=searchAttribute(data, boundary, lastData-data), 
 			*dataEnd=searchAttribute(dataStart, boundary, lastData-dataStart);
 
-		size_t headerSize=getHeader(dataStart, lastData-dataStart);
+		if(!dataStart || !dataEnd) break;
 
-		if(!dataStart || !dataEnd || !headerSize) break;
+		size_t headerSize=getHeader(dataStart, dataEnd-dataStart); // within the part
+		if(!headerSize || (size_t)(dataEnd-dataStart) < headerSize+5+strlen(boundary)) break;
+
 		if(searchAttribute(dataStart, "content-disposition: form-data", headerSize)) {
 			size_t valueSize=(dataEnd-dataStart)-headerSize-5-strlen(boundary);
 			char *attr=getAttributeValue(dataStart, "name=", headerSize), 
