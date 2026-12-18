@@ -23,7 +23,7 @@
 #include "syslog.h"
 #endif
 
-volatile const char * IDENT_OP_C="$Id: op.C,v 1.297 2026/12/16 00:19:54 moko Exp $";
+volatile const char * IDENT_OP_C="$Id: op.C,v 1.298 2026/12/18 15:56:47 moko Exp $";
 
 // defines
 
@@ -977,7 +977,7 @@ static void _a_operator(Request& r, MethodParams& params) {
 
 	int count=params.count();
 	for(int i=0; i<count; i++)
-		array+=&r.process(params[i]);
+		array+=&copy_literal(r.process(params[i]));
 	array.confirm_all_used();
 
 	r.write(result);

@@ -8,7 +8,7 @@
 #ifndef PA_VDOUBLE_H
 #define PA_VDOUBLE_H
 
-#define IDENT_PA_VDOUBLE_H "$Id: pa_vdouble.h,v 1.81 2026/12/14 21:16:57 moko Exp $"
+#define IDENT_PA_VDOUBLE_H "$Id: pa_vdouble.h,v 1.82 2026/12/18 15:56:47 moko Exp $"
 
 // includes
 
@@ -104,5 +104,17 @@ private:
 	double fdouble;
 
 };
+
+/// a numeric literal: an immutable number written in the parser code
+class VDoubleLiteral: public VDouble {
+public:
+	VDoubleLiteral(double adouble): VDouble(adouble) {}
+	override bool is_numeric_literal() const { return true; }
+};
+
+/// where a literal can be changed, it is copied
+inline Value& copy_literal(Value& value) {
+	return value.is_numeric_literal() ? *new VDouble(value.as_double()) : value;
+}
 
 #endif

@@ -8,7 +8,7 @@
 #ifndef PA_VMETHOD_FRAME_H
 #define PA_VMETHOD_FRAME_H
 
-#define IDENT_PA_VMETHOD_FRAME_H "$Id: pa_vmethod_frame.h,v 1.150 2026/12/13 00:20:25 moko Exp $"
+#define IDENT_PA_VMETHOD_FRAME_H "$Id: pa_vmethod_frame.h,v 1.151 2026/12/18 15:56:47 moko Exp $"
 
 #include "pa_symbols.h"
 #include "pa_wcontext.h"
@@ -203,6 +203,8 @@ public: // usage
 			throw Exception(PARSER_RUNTIME, method.name, "method of '%s' is not allowed to be called %s", 
 				self().type(), call_type==Method::CT_STATIC ? "statically" : "dynamically");
 	}
+
+	virtual bool replace_param(Value* /*original*/, Value* /*replacement*/) { return false; }
 
 public:
 
@@ -404,6 +406,24 @@ public: // usage
 				set_my_variable(fname, VVoid::get());
 			}
 		}
+	}
+
+	override bool replace_param(Value* original, Value* replacement) {
+		for(size_t i=0; i<method.params_count; i++) {
+			const String& name=*(*method.params_names)[i];
+			if((SYMBOLS_EQ(name,RESULT_SYMBOL) ? my_result : my.get(name))==original) { // a parameter named result is stored apart
+				set_my_variable(name, replacement);
+				return true;
+			}
+		}
+		if(method.extra_params) // the rest of the parameters are in the *args hash
+			if(HashStringValue* args=get_element(*method.extra_params)->get_hash())
+				for(HashStringValue::Iterator i(*args); i; i.next())
+					if(i.value()==original) {
+						i.pair()->value=replacement;
+						return true;
+					}
+		return false;
 	}
 
 	void call(Request &r);

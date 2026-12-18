@@ -13,7 +13,7 @@
 #include "pa_vint.h"
 #include "pa_vbool.h"
 
-volatile const char * IDENT_DOUBLE_C="$Id: double.C,v 1.80 2026/05/06 20:19:02 moko Exp $" IDENT_PA_VDOUBLE_H;
+volatile const char * IDENT_DOUBLE_C="$Id: double.C,v 1.81 2026/12/18 15:56:47 moko Exp $" IDENT_PA_VDOUBLE_H;
 
 // externs
 
@@ -55,8 +55,21 @@ static void __mul(VDouble& vdouble, double param) { vdouble.mul(param); }
 static void __div(VDouble& vdouble, double param) { vdouble.div(param); }
 static void __mod(VDouble& vdouble, double param) { vdouble.mod(param); }
 
-static void vdouble_op(Request& r, MethodParams& params, vdouble_op_func_ptr func) {
+// a literal is not changed: the parameter of the calling method is replaced by a copy to change
+// otherwise (^caller.param.inc[], an element of $args passed further) an exception
+static VDouble& mutable_self(Request& r) {
 	VDouble& vdouble=GET_SELF(r, VDouble);
+	if(vdouble.is_numeric_literal()) {
+		VDouble& copy=*new VDouble(vdouble.get_double());
+		if(!r.get_method_frame()->caller()->replace_param(&vdouble, &copy))
+			throw Exception(PARSER_RUNTIME, 0, "numeric literal can be changed only in the method it is passed to");
+		return copy;
+	}
+	return vdouble;
+}
+
+static void vdouble_op(Request& r, MethodParams& params, vdouble_op_func_ptr func) {
+	VDouble& vdouble=mutable_self(r);
 	double param=params.count() ? params.as_double(0, "param must be double", r) : 1/*used in inc/dec*/;
 	(*func)(vdouble, param);
 }
@@ -68,13 +81,13 @@ static void _div(Request& r, MethodParams& params) { vdouble_op(r, params, &__di
 static void _mod(Request& r, MethodParams& params) { vdouble_op(r, params, &__mod); }
 
 static void _plus_plus(Request& r, MethodParams& params) {
-	VDouble& vdouble=GET_SELF(r, VDouble);
+	VDouble& vdouble=mutable_self(r);
 	r.write(*new VDouble(vdouble));
 	vdouble.inc(1);
 }
 
 static void _minus_minus(Request& r, MethodParams& params) {
-	VDouble& vdouble=GET_SELF(r, VDouble);
+	VDouble& vdouble=mutable_self(r);
 	r.write(*new VDouble(vdouble));
 	vdouble.inc(-1);
 }

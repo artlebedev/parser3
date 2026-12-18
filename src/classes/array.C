@@ -17,7 +17,7 @@
 #include "pa_vbool.h"
 #include "pa_vmethod_frame.h"
 
-volatile const char * IDENT_ARRAY_C="$Id: array.C,v 1.49 2026/12/13 15:56:15 moko Exp $";
+volatile const char * IDENT_ARRAY_C="$Id: array.C,v 1.50 2026/12/18 15:56:47 moko Exp $";
 
 // class
 
@@ -610,7 +610,7 @@ static void _create_or_append_or_push(Request& r, MethodParams& params) {
 	int count=params.count();
 
 	for(int i=0; i<count; i++){
-		array+=&r.process(params[i]);
+		array+=&copy_literal(r.process(params[i]));
 		if(array.count()==1)
 			array.confirm_all_used(); // was empty, the count is unknown there
 		else
@@ -625,7 +625,7 @@ static void _insert(Request& r, MethodParams& params) {
 	size_t index=VArray::index(params.as_int(0, PARAM_INDEX, r));
 
 	for(int i=1; i<count; i++){
-		array.insert(index++, &r.process(params[i]));
+		array.insert(index++, &copy_literal(r.process(params[i])));
 		array.change_used(+1); // after each element, since an exception can occur
 	}
 }
@@ -938,15 +938,15 @@ static void _set(Request& r, MethodParams& params) {
 
 	if(count && pos >= 0 && (size_t)pos < count){
 		if(count == array.count()){
-			array.put(pos, &r.process(params[1]));
+			array.put(pos, &copy_literal(r.process(params[1])));
 			return;
 		} else if((size_t)pos == count-1){
-			array.put(array.count()-1, &r.process(params[1]));
+			array.put(array.count()-1, &copy_literal(r.process(params[1])));
 			return;
 		} else {
 			for(ArrayValue::Iterator i(array); i; i.next() ){
 				if(i.value() && !(pos--)){
-					array.put(i.index(), &r.process(params[1]));
+					array.put(i.index(), &copy_literal(r.process(params[1])));
 					return;
 				}
 			}

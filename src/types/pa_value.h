@@ -8,7 +8,7 @@
 #ifndef PA_VALUE_H
 #define PA_VALUE_H
 
-#define IDENT_PA_VALUE_H "$Id: pa_value.h,v 1.178 2026/04/25 13:38:46 moko Exp $"
+#define IDENT_PA_VALUE_H "$Id: pa_value.h,v 1.179 2026/12/18 15:56:47 moko Exp $"
 
 #include "pa_common.h"
 #include "pa_array.h"
@@ -142,6 +142,9 @@ public: // Value
 
 	/// is this value number?
 	virtual bool is_evaluated_expr() const { return false; }
+
+	/// is this value a numeric literal? see VDoubleLiteral
+	virtual bool is_numeric_literal() const { return false; }
 
 	/// what's the meaning of this value in context of expression?
 	virtual Value& as_expr_result() {

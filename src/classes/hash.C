@@ -18,7 +18,7 @@
 #include "pa_vbool.h"
 #include "pa_vmethod_frame.h"
 
-volatile const char * IDENT_HASH_C="$Id: hash.C,v 1.178 2026/12/13 15:46:04 moko Exp $";
+volatile const char * IDENT_HASH_C="$Id: hash.C,v 1.179 2026/12/18 15:56:47 moko Exp $";
 
 // class
 
@@ -652,14 +652,14 @@ static void _set(Request& r, MethodParams& params) {
 	if(count && pos >= 0 && (size_t)pos < count){
 #ifdef HASH_ORDER
 		if((size_t)pos == count-1) {
-			hash.last_pair()->value=&r.process(params[1]);
+			hash.last_pair()->value=&copy_literal(r.process(params[1]));
 			return;
 		} else
 #endif
 		{
 			for(HashStringValue::Iterator i(hash); i; i.next(), pos-- )
 				if(!pos){
-					i.pair()->value=&r.process(params[1]);
+					i.pair()->value=&copy_literal(r.process(params[1]));
 					return;
 				}
 		}
