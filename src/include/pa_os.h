@@ -8,7 +8,7 @@
 #ifndef PA_OS_H
 #define PA_OS_H
 
-#define IDENT_PA_OS_H "$Id: pa_os.h,v 1.21 2026/11/21 23:38:25 moko Exp $"
+#define IDENT_PA_OS_H "$Id: pa_os.h,v 1.22 2026/12/18 16:22:56 moko Exp $"
 
 #define PA_LOCK_ATTEMPTS 20
 #define PA_LOCK_WAIT_TIMEOUT_SECS 0
@@ -39,7 +39,7 @@ typedef void *pa_timer;
 
 /// calls the signal handler in the calling thread after secs seconds and then every interval seconds if it is not 0
 /// The handler interrupts the blocking calls (EINTR), it must be async-signal-safe, one handler is used by all timers
-/// needs PA_RESPONSE_TIMEOUT (Linux, FreeBSD), returns false elsewhere or on error
+/// needs PA_RESPONSE_TIMEOUT (Linux, FreeBSD, macOS), returns false elsewhere or on error
 bool pa_timer_start(pa_timer *timer, int secs, int interval, void (*handler)(int));
 void pa_timer_stop(pa_timer timer);
 
