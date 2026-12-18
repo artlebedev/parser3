@@ -8,7 +8,7 @@
 #ifndef PA_VSTATELESS_CLASS_H
 #define PA_VSTATELESS_CLASS_H
 
-#define IDENT_PA_VSTATELESS_CLASS_H "$Id: pa_vstateless_class.h,v 1.102 2026/10/23 20:48:48 moko Exp $"
+#define IDENT_PA_VSTATELESS_CLASS_H "$Id: pa_vstateless_class.h,v 1.103 2026/12/18 19:31:25 moko Exp $"
 
 // include
 
@@ -119,7 +119,7 @@ public: // Value
 
 public: // usage
 
-	static bool gall_vars_local; // @conf[] $MAIN:LOCALS, not thread local: never changes
+	static THREAD_LOCAL bool gall_vars_local; // @conf[] $MAIN:LOCALS, reset for each request in VClassMAIN_create
 
 	VStateless_class(VStateless_class* amethoded_donor=0):
 		flocked(false),

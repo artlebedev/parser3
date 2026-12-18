@@ -11,9 +11,9 @@
 #include "pa_symbols.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VSTATELESS_CLASS_C="$Id: pa_vstateless_class.C,v 1.72 2026/10/23 20:48:48 moko Exp $" IDENT_PA_VSTATELESS_CLASS_H IDENT_PA_METHOD_H;
+volatile const char * IDENT_PA_VSTATELESS_CLASS_C="$Id: pa_vstateless_class.C,v 1.73 2026/12/18 19:31:25 moko Exp $" IDENT_PA_VSTATELESS_CLASS_H IDENT_PA_METHOD_H;
 
-bool VStateless_class::gall_vars_local=false;
+THREAD_LOCAL bool VStateless_class::gall_vars_local=false;
 
 override Value& VStateless_class::as_expr_result() {
 	return VBool::get(as_bool());

@@ -23,7 +23,7 @@
 #include "syslog.h"
 #endif
 
-volatile const char * IDENT_OP_C="$Id: op.C,v 1.298 2026/12/18 15:56:47 moko Exp $";
+volatile const char * IDENT_OP_C="$Id: op.C,v 1.299 2026/12/18 19:31:25 moko Exp $";
 
 // defines
 
@@ -1110,6 +1110,9 @@ VClassMAIN::VClassMAIN(): VClass(MAIN_CLASS_NAME) {
 // constructor & configurator
 
 VStateless_class& VClassMAIN_create() {
+	// used in VStateless_class constructor, resetting here, before MAIN is constructed
+	VStateless_class::gall_vars_local=false;
+
 	// adding native methods from a singleton
 	static VClassMAIN* prototype=new VClassMAIN;
 	return *new VClassMAIN(*prototype);
