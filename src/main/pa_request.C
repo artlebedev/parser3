@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.488 2026/12/16 22:46:58 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.489 2026/12/18 19:16:19 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -748,7 +748,7 @@ void Request::use_file(const String& afile_name, const String* use_filespec/*abs
 void Request::use_file(const String& file_name, const String* use_filespec/*absolute*/, Operation::Origin origin) {
 	static String use("USE");
 	try {
-		static VHash* voptions=new VHash();
+		VHash* voptions=new VHash();
 		if(const Method *method=main_class.get_method(use_method_name)){
 			Value *params[]={new VString(file_name), voptions};
 			voptions->hash().put(origin_key, new VString(*use_filespec));
