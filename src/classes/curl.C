@@ -18,7 +18,7 @@
 #include "pa_http.h"
 #include "ltdl.h"
 
-volatile const char * IDENT_CURL_C="$Id: curl.C,v 1.91 2026/12/17 18:28:31 moko Exp $";
+volatile const char * IDENT_CURL_C="$Id: curl.C,v 1.92 2026/12/18 00:21:53 moko Exp $";
 
 class MCurl: public Methoded {
 public:
@@ -938,8 +938,10 @@ static void _curl_load_action(Request& r, MethodParams& params){
 
 	const String *content_type = PA_DEFAULT(options().content_type, response.content_type.is_empty() ? 0 : new String(response.content_type, String::L_TAINTED));
 	const String *filename = PA_DEFAULT(options().filename, options().source_url);
+	// an explicit content-type of a binary keeps the charset of the server one, as file::create keeps the copied one
+	Charset* charset=options().content_type && !options().is_text && !response.content_type.is_empty() ? detect_charset(response.content_type.cstr(), false /*fail_on_unknown*/) : 0;
 
-	result.set(true/*tainted*/, options().is_text, body.buf, body.length, filename, content_type ? new VString(*content_type) : 0, &r);
+	result.set(true/*tainted*/, options().is_text, body.buf, body.length, filename, content_type ? new VString(*content_type) : 0, &r, charset);
 
 	long http_status = 0;
 	if(f_curl_easy_getinfo(curl(), CURLINFO_RESPONSE_CODE, &http_status) == CURLE_OK){

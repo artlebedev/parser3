@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 2964
+Content-Length: 3125
 
 curl : {
 	"class":"file",
@@ -93,3 +93,5 @@ curl : {
 }
 binary keeps the charset of the server: text/plain, WINDOWS-1251
 text with a charset in the explicit content-type: text/plain, UTF-8
+binary with an explicit content-type keeps the charset of the server: text/csv, WINDOWS-1251
+binary with a charset in the explicit content-type: text/csv, UTF-8
