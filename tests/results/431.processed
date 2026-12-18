@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 2020
+Content-Length: 2117
 
 0.1 Exception type: number.format,
 Source: copy,
@@ -208,3 +208,4 @@ Exception type: parser.runtime,
 Source: bug,
 Comment: param must be empty or 'undef'
 3.11 2 v1
+3.12 a constant is not a key-maker: Exception: key-maker must be code (parameter #3 is 'double')

@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 313
+Content-Length: 411
 
 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0<br />
 3: 7<br />
@@ -11,6 +11,7 @@ Content-Length: 313
 9: 1<br />
 0, 1, 10, 2, 3, 4, 5, 6, 7, 8, 9<br />
 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10<br />
+a constant is not a key-maker: Exception: key-maker must be code (parameter #1 is 'double')<br />
 <br />
 2<br />
 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10<br />00, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100

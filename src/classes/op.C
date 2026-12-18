@@ -23,7 +23,7 @@
 #include "syslog.h"
 #endif
 
-volatile const char * IDENT_OP_C="$Id: op.C,v 1.299 2026/12/18 19:31:25 moko Exp $";
+volatile const char * IDENT_OP_C="$Id: op.C,v 1.300 2026/12/18 19:41:43 moko Exp $";
 
 // defines
 
@@ -354,7 +354,7 @@ static void _for(Request& r, MethodParams& params) {
 }
 
 static void _eval(Request& r, MethodParams& params) {
-	Value& expr=params.as_junction(0, "need expression");
+	Value& expr=params.as_expression(0, "need expression");
 	// evaluate expresion
 	Value& value_result=r.process(expr).as_expr_result();
 	if(params.count()>1) {

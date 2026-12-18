@@ -8,4 +8,5 @@ $t[^table::create{a	b
 ^if(^t.locate($t.a==2)[$.offset(2)]){$t.b}{-n-}
 ^if(^t.locate[a;1]){$t.b}{-n-}
 ^if(^t.locate[a;1;$.offset(1)]){$t.b}{-n-}
+a constant is not an expression: ^try-catch-comment{^if(^t.locate(true)){$t.b}}
 

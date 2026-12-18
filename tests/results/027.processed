@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 116
+Content-Length: 208
 
 {
 "a":"2",
@@ -19,3 +19,4 @@ Content-Length: 116
 "a":"2",
 "d":"1"
 }
+a constant is not a key-maker: Exception: key-maker must be code (parameter #3 is 'double')
