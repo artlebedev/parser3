@@ -8,7 +8,7 @@
 #ifndef PA_VMETHOD_FRAME_H
 #define PA_VMETHOD_FRAME_H
 
-#define IDENT_PA_VMETHOD_FRAME_H "$Id: pa_vmethod_frame.h,v 1.152 2026/12/19 01:11:45 moko Exp $"
+#define IDENT_PA_VMETHOD_FRAME_H "$Id: pa_vmethod_frame.h,v 1.153 2026/12/19 14:23:27 moko Exp $"
 
 #include "pa_symbols.h"
 #include "pa_wcontext.h"
@@ -341,7 +341,7 @@ public: // usage
 				HashStringValue& args = vargs.hash();
 
 				for(; i<count; i++) {
-					args.put(String::Body::uitoa(args.count()), params[i]);
+					args.put(String::Body::uitoa(args.count()), &copy_literal(*params[i]));
 				}
 
 				set_my_variable(*method.extra_params, &vargs);
@@ -408,13 +408,6 @@ public: // usage
 				return true;
 			}
 		}
-		if(method.extra_params) // the rest of the parameters are in the *args hash
-			if(HashStringValue* args=get_element(*method.extra_params)->get_hash())
-				for(HashStringValue::Iterator i(*args); i; i.next())
-					if(i.value()==original) {
-						i.pair()->value=replacement;
-						return true;
-					}
 		return false;
 	}
 

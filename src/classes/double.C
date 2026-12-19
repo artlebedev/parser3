@@ -13,7 +13,7 @@
 #include "pa_vint.h"
 #include "pa_vbool.h"
 
-volatile const char * IDENT_DOUBLE_C="$Id: double.C,v 1.81 2026/12/18 15:56:47 moko Exp $" IDENT_PA_VDOUBLE_H;
+volatile const char * IDENT_DOUBLE_C="$Id: double.C,v 1.82 2026/12/19 14:23:27 moko Exp $" IDENT_PA_VDOUBLE_H;
 
 // externs
 
@@ -56,7 +56,7 @@ static void __div(VDouble& vdouble, double param) { vdouble.div(param); }
 static void __mod(VDouble& vdouble, double param) { vdouble.mod(param); }
 
 // a literal is not changed: the parameter of the calling method is replaced by a copy to change
-// otherwise (^caller.param.inc[], an element of $args passed further) an exception
+// otherwise (^caller.param.inc[]) an exception
 static VDouble& mutable_self(Request& r) {
 	VDouble& vdouble=GET_SELF(r, VDouble);
 	if(vdouble.is_numeric_literal()) {
