@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 488
+Content-Length: 604
 
 6<br>
 13<br>
@@ -23,3 +23,5 @@ double
 15. in *args too: 2 2 2
 16. changing it in another method is an exception: numeric literal can be changed only in the method it is passed to
 17. a copy of *args and *args passed further share the number with it: 2/2 2/2 2/2 2
+18. a negative number is a literal too: -4 -4 -4
+19. an expression is evaluated on each read, its change is lost: 5
