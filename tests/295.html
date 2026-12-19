@@ -3,6 +3,18 @@
 $o[^c::create[]]
 ^o.method[]
 
+$p[^p::create[]]
+^p.replace[]
+^p.catch[]
+without locals ^$match and ^$exception stay in the object fields: ^json:string[^reflection:fields[$p]]
+$l[^p::create[]]
+^l.replace_local[]
+^l.catch_local[]
+declared local they do not: ^json:string[^reflection:fields[$l]]
+$m[^pm::create[]]
+^m.replace[]
+with a method match the json fails: ^try-catch-comment{^json:string[$m]}
+
 @CLASS
 c
 
@@ -26,3 +38,31 @@ $h[^hash::create[ $.1[v1] $.2[v2]]]
 ^h.foreach[k;v]{ $k = $v }
 
 ^for[i](1;5){$i}[,]
+
+@CLASS
+p
+
+@create[]
+$self.a[1]
+
+@replace[][s]
+$s[Pushkin]
+$s[^s.match[s][g]{z}]
+
+@catch[]
+^try{^throw[test;Pushkin]}{$exception.handled(true)}
+
+@replace_local[][s;match]
+$s[Pushkin]
+$s[^s.match[s][g]{z}]
+
+@catch_local[][exception]
+^try{^throw[test;Pushkin]}{$exception.handled(true)}
+
+@CLASS
+pm
+
+@BASE
+p
+
+@match[]

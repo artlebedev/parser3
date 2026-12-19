@@ -1,6 +1,15 @@
 Content-Type: text/html
-Content-Length: 48
+Content-Length: 279
 
 y 2002, m 01, d 01
 table
 1 = v1 2 = v2 0,0,0,0,0
+without locals $match and $exception stay in the object fields: {
+"a":"1",
+"match":null,
+"exception":null
+}
+declared local they do not: {
+"a":"1"
+}
+with a method match the json fails: Exception: Unsupported value's type (junction)
