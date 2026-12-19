@@ -8,7 +8,7 @@
 	
 */
 
-volatile const char * IDENT_COMPILE_Y = "$Id: compile.y,v 1.309 2026/12/19 15:03:51 moko Exp $";
+volatile const char * IDENT_COMPILE_Y = "$Id: compile.y,v 1.310 2026/12/19 15:26:51 moko Exp $";
 
 /**
 	@todo parser4: 
@@ -755,7 +755,14 @@ expr:
 |	'\'' string_inside_quotes_value '\'' { $$ = $2; }
 |	'(' expr ')' { $$ = $2; }
 /* stack: operand // stack: @operand */
-|	'-' expr %prec NUNARY { $$=$2;  O(*$$, OP::OP_NEG); }
+|	'-' expr %prec NUNARY {
+	$$=$2;
+	Value* value=LA2V(*$$);
+	if($$->count()==3 && value && value->is_numeric_literal()) // a negative number is a literal too
+		$$->put(2/*opcode+origin*/, new VDoubleLiteral(-value->as_double()));
+	else
+		O(*$$, OP::OP_NEG);
+}
 |	'+' expr %prec NUNARY { $$=$2; }
 |	'~' expr { $$=$2;	 O(*$$, OP::OP_INV); }
 |	'!' expr { $$=$2;  O(*$$, OP::OP_NOT); }
