@@ -78,7 +78,7 @@
 	
 */
 
-volatile const char * IDENT_COMPILE_Y = "$Id: compile.tab.C,v 1.198 2026/11/27 23:58:36 moko Exp $";
+volatile const char * IDENT_COMPILE_Y = "$Id: compile.tab.C,v 1.199 2026/12/19 15:04:34 moko Exp $";
 
 /**
 	@todo parser4: 
@@ -789,23 +789,23 @@ static const yytype_int8 yytranslate[] =
 static const yytype_int16 yyrline[] =
 {
        0,   154,   154,   159,   161,   161,   162,   164,   164,   166,
-     242,   242,   243,   243,   244,   245,   245,   247,   247,   295,
-     295,   296,   297,   297,   298,   298,   300,   300,   304,   304,
-     306,   306,   307,   307,   308,   308,   308,   312,   343,   344,
-     344,   345,   347,   348,   349,   398,   399,   399,   403,   416,
-     417,   418,   419,   441,   446,   449,   450,   451,   453,   457,
-     453,   472,   473,   475,   482,   489,   490,   491,   493,   499,
-     500,   500,   504,   515,   518,   515,   567,   583,   583,   585,
-     586,   587,   589,   592,   589,   595,   596,   598,   599,   602,
-     603,   606,   607,   609,   612,   625,   630,   631,   632,   637,
-     637,   639,   639,   640,   641,   653,   662,   665,   666,   667,
-     668,   669,   671,   675,   684,   687,   684,   697,   701,   706,
-     706,   707,   713,   714,   716,   735,   745,   747,   748,   749,
-     750,   751,   752,   753,   754,   756,   757,   758,   759,   760,
-     761,   762,   763,   764,   766,   767,   768,   769,   770,   771,
-     772,   773,   774,   775,   776,   777,   778,   779,   780,   781,
-     782,   783,   784,   785,   786,   787,   788,   789,   790,   791,
-     792,   795,   800,   821,   826,   827,   828,   830
+     244,   244,   245,   245,   246,   247,   247,   249,   249,   297,
+     297,   298,   299,   299,   300,   300,   302,   302,   306,   306,
+     308,   308,   309,   309,   310,   310,   310,   314,   345,   346,
+     346,   347,   349,   350,   351,   400,   401,   401,   405,   418,
+     419,   420,   421,   443,   448,   451,   452,   453,   455,   459,
+     455,   474,   475,   477,   484,   491,   492,   493,   495,   501,
+     502,   502,   506,   517,   520,   517,   569,   585,   585,   587,
+     588,   589,   591,   594,   591,   597,   598,   600,   601,   604,
+     605,   608,   609,   611,   614,   627,   632,   633,   634,   639,
+     639,   641,   641,   642,   643,   655,   664,   667,   668,   669,
+     670,   671,   673,   677,   686,   689,   686,   699,   703,   708,
+     708,   709,   715,   716,   718,   737,   747,   749,   750,   751,
+     752,   753,   754,   755,   756,   758,   759,   760,   761,   762,
+     763,   764,   765,   766,   768,   769,   770,   771,   772,   773,
+     774,   775,   776,   777,   778,   779,   780,   781,   782,   783,
+     784,   785,   786,   787,   788,   789,   790,   791,   792,   793,
+     794,   797,   802,   823,   828,   829,   830,   832
 };
 #endif
 
@@ -1982,6 +1982,8 @@ yyreduce:
 			} else if(option==Symbols::PARTIAL_SYMBOL){
 				if(PC.cclass_new){
 					if(VStateless_class* existed=PC.get_existed_class(PC.cclass_new)){
+						if(PC.options_set())
+							YYERROR1("'partial' option should be used straight after @" CLASS_NAME);
 						if(!PC.reuse_existed_class(existed))
 							YYERROR3("can't append methods to '", PC.cclass_new->type(), "' - the class wasn't marked as partial");
 					} else {
@@ -2004,17 +2006,17 @@ yyreduce:
 		YYERROR3("'", command.cstr(), "' invalid special name. valid names are '" CLASS_NAME "', '" USE_CONTROL_METHOD_NAME "', '" BASE_NAME "' and '" OPTIONS_CONTROL_METHOD_NAME "'.");
 	}
 }
-#line 2008 "compile.tab.C"
+#line 2010 "compile.tab.C"
     break;
 
   case 13: /* control_strings: control_strings control_string  */
-#line 243 "compile.y"
+#line 245 "compile.y"
                                                                  { yyval=yyvsp[-1]; P(*yyval, *yyvsp[0]); }
-#line 2014 "compile.tab.C"
+#line 2016 "compile.tab.C"
     break;
 
   case 17: /* @1: %empty  */
-#line 247 "compile.y"
+#line 249 "compile.y"
                                                                                            { 
 	CLASS_ADD;
 	PC.explicit_result=false;
@@ -2053,11 +2055,11 @@ yyreduce:
 
 	*reinterpret_cast<Method**>(&yyval)=method;
 }
-#line 2057 "compile.tab.C"
+#line 2059 "compile.tab.C"
     break;
 
   case 18: /* code_method: '@' STRING bracketed_maybe_strings maybe_bracketed_strings maybe_comment '\n' @1 maybe_codes  */
-#line 284 "compile.y"
+#line 286 "compile.y"
               {
 		Method* method=reinterpret_cast<Method*>(yyvsp[-1]);
 		// fill in the code
@@ -2068,29 +2070,29 @@ yyreduce:
 		PC.cclass->set_method(PC.alias_method(name), method);
 		RECORD(METHOD, &PC.alias_method(name), method);
 }
-#line 2072 "compile.tab.C"
+#line 2074 "compile.tab.C"
     break;
 
   case 21: /* bracketed_maybe_strings: '[' maybe_strings ']'  */
-#line 296 "compile.y"
+#line 298 "compile.y"
                                                {yyval=yyvsp[-1];}
-#line 2078 "compile.tab.C"
+#line 2080 "compile.tab.C"
     break;
 
   case 25: /* strings: strings ';' STRING  */
-#line 298 "compile.y"
+#line 300 "compile.y"
                                      { yyval=yyvsp[-2]; P(*yyval, *yyvsp[0]); }
-#line 2084 "compile.tab.C"
+#line 2086 "compile.tab.C"
     break;
 
   case 31: /* codes: codes code  */
-#line 306 "compile.y"
+#line 308 "compile.y"
                          { yyval=yyvsp[-1]; P(*yyval, *yyvsp[0]); }
-#line 2090 "compile.tab.C"
+#line 2092 "compile.tab.C"
     break;
 
   case 37: /* get: get_value  */
-#line 312 "compile.y"
+#line 314 "compile.y"
                {
 	yyval=N();
 	YYSTYPE code=yyvsp[0];
@@ -2122,23 +2124,23 @@ yyreduce:
 
 	P(*yyval, *code);
 }
-#line 2126 "compile.tab.C"
+#line 2128 "compile.tab.C"
     break;
 
   case 38: /* get_value: '$' get_name_value  */
-#line 343 "compile.y"
+#line 345 "compile.y"
                               { yyval=yyvsp[0]; }
-#line 2132 "compile.tab.C"
+#line 2134 "compile.tab.C"
     break;
 
   case 41: /* name_in_curly_rdive: '{' name_without_curly_rdive '}'  */
-#line 345 "compile.y"
+#line 347 "compile.y"
                                                       { yyval=yyvsp[-1]; }
-#line 2138 "compile.tab.C"
+#line 2140 "compile.tab.C"
     break;
 
   case 44: /* name_without_curly_rdive_read: name_without_curly_rdive_code  */
-#line 349 "compile.y"
+#line 351 "compile.y"
                                                              {
 	yyval=N(); 
 	YYSTYPE diving_code=yyvsp[0];
@@ -2188,23 +2190,23 @@ yyreduce:
 #endif
 	/* diving code; stack: current context */
 }
-#line 2192 "compile.tab.C"
+#line 2194 "compile.tab.C"
     break;
 
   case 45: /* name_without_curly_rdive_class: class_prefix name_without_curly_rdive_code  */
-#line 398 "compile.y"
+#line 400 "compile.y"
                                                                            { yyval=yyvsp[-1]; P(*yyval, *yyvsp[0]); }
-#line 2198 "compile.tab.C"
+#line 2200 "compile.tab.C"
     break;
 
   case 47: /* name_without_curly_rdive_code: name_path name_advance2  */
-#line 399 "compile.y"
+#line 401 "compile.y"
                                                                        { yyval=yyvsp[-1]; P(*yyval, *yyvsp[0]); }
-#line 2204 "compile.tab.C"
+#line 2206 "compile.tab.C"
     break;
 
   case 48: /* put: '$' name_expr_wdive construct  */
-#line 403 "compile.y"
+#line 405 "compile.y"
                                    {
 	yyval=N();
 #ifdef OPTIMIZE_BYTECODE_CONSTRUCT
@@ -2217,11 +2219,11 @@ yyreduce:
 		P(*yyval, *yyvsp[0]); /* stack: context,name,constructor_value */
 	}
 }
-#line 2221 "compile.tab.C"
+#line 2223 "compile.tab.C"
     break;
 
   case 52: /* name_expr_wdive_root: name_expr_dive_code  */
-#line 419 "compile.y"
+#line 421 "compile.y"
                                           {
 	yyval=N();
 	YYSTYPE diving_code=yyvsp[0];
@@ -2244,45 +2246,45 @@ yyreduce:
 	}
 	/* diving code; stack: current context */
 }
-#line 2248 "compile.tab.C"
+#line 2250 "compile.tab.C"
     break;
 
   case 53: /* name_expr_wdive_write: '.' name_expr_dive_code  */
-#line 441 "compile.y"
+#line 443 "compile.y"
                                                {
 	yyval=N(); 
 	O(*yyval, OP::OP_WITH_WRITE); /* stack: starting context */
 	P(*yyval, *yyvsp[0]); /* diving code; stack: context,name */
 }
-#line 2258 "compile.tab.C"
+#line 2260 "compile.tab.C"
     break;
 
   case 54: /* name_expr_wdive_class: class_prefix name_expr_dive_code  */
-#line 446 "compile.y"
+#line 448 "compile.y"
                                                         { yyval=yyvsp[-1]; P(*yyval, *yyvsp[0]); }
-#line 2264 "compile.tab.C"
+#line 2266 "compile.tab.C"
     break;
 
   case 58: /* @2: %empty  */
-#line 453 "compile.y"
+#line 455 "compile.y"
                       {
 	// allow $result_or_other_variable[ letters here any time ]
 	*reinterpret_cast<bool*>(&yyval)=PC.explicit_result; PC.explicit_result=false;
 	PC.array=false; // no need to save current value as if() is right after PC.array=true;
 }
-#line 2274 "compile.tab.C"
+#line 2276 "compile.tab.C"
     break;
 
   case 59: /* $@3: %empty  */
-#line 457 "compile.y"
+#line 459 "compile.y"
                               {
 	PC.explicit_result=*reinterpret_cast<bool*>(&yyvsp[-1]);
 }
-#line 2282 "compile.tab.C"
+#line 2284 "compile.tab.C"
     break;
 
   case 60: /* construct_square: '[' @2 any_constructor_code_values $@3 ']'  */
-#line 459 "compile.y"
+#line 461 "compile.y"
       {
 	// stack: context, name
 	if(!PC.array){
@@ -2294,61 +2296,61 @@ yyreduce:
 		PC.array=false;
 	}
 }
-#line 2298 "compile.tab.C"
+#line 2300 "compile.tab.C"
     break;
 
   case 61: /* any_constructor_code_values: any_constructor_code_value  */
-#line 472 "compile.y"
+#line 474 "compile.y"
                                    { yyval = yyvsp[0]; }
-#line 2304 "compile.tab.C"
+#line 2306 "compile.tab.C"
     break;
 
   case 62: /* any_constructor_code_values: any_constructor_code_values ';' any_constructor_code_value  */
-#line 473 "compile.y"
+#line 475 "compile.y"
                                                                      { yyval = yyvsp[-2]; P(*yyval, *yyvsp[0]); PC.array=true; }
-#line 2310 "compile.tab.C"
+#line 2312 "compile.tab.C"
     break;
 
   case 63: /* construct_round: '(' expr_value ')'  */
-#line 475 "compile.y"
+#line 477 "compile.y"
                                     { 
 	yyval=N(); 
 	// stack: context, name
 	P(*yyval, *yyvsp[-1]); // stack: context, name, value
 	O(*yyval, OP::OP_CONSTRUCT_EXPR); /* value=pop->as_expr_result; name=pop; context=pop; construct(context,name,value) */
 }
-#line 2321 "compile.tab.C"
+#line 2323 "compile.tab.C"
     break;
 
   case 64: /* construct_curly: '{' maybe_codes '}'  */
-#line 482 "compile.y"
+#line 484 "compile.y"
                                      {
 	// stack: context, name
 	yyval=N(); 
 	OA(*yyval, OP::OP_CURLY_CODE__CONSTRUCT, yyvsp[-1]); /* code=pop; name=pop; context=pop; construct(context,name,junction(code)) */
 }
-#line 2331 "compile.tab.C"
+#line 2333 "compile.tab.C"
     break;
 
   case 68: /* constructor_code_value: constructor_code  */
-#line 493 "compile.y"
+#line 495 "compile.y"
                                          {
 	yyval=N(); 
 	OA(*yyval, OP::OP_OBJECT_POOL, yyvsp[0]); /* stack: empty write context */
 	/* some code that writes to that context */
 	/* context=pop; stack: context.value() */
 }
-#line 2342 "compile.tab.C"
+#line 2344 "compile.tab.C"
     break;
 
   case 71: /* codes__excluding_sole_str_literal: code codes  */
-#line 500 "compile.y"
+#line 502 "compile.y"
                                                        { yyval=yyvsp[-1]; P(*yyval, *yyvsp[0]); }
-#line 2348 "compile.tab.C"
+#line 2350 "compile.tab.C"
     break;
 
   case 72: /* call: call_value  */
-#line 504 "compile.y"
+#line 506 "compile.y"
                  {
 	size_t count=yyvsp[0]->count();
 #ifdef OPTIMIZE_BYTECODE_CUT_REM_OPERATOR
@@ -2360,27 +2362,27 @@ yyreduce:
 			change_or_append(*yyval, count-2 /* second last */, OP::OP_CALL, /*=>*/ OP::OP_CALL__WRITE, /*or */ OP::OP_WRITE_VALUE); /* value=pop; wcontext.write(value) */
 	}
 }
-#line 2364 "compile.tab.C"
+#line 2366 "compile.tab.C"
     break;
 
   case 73: /* $@4: %empty  */
-#line 515 "compile.y"
+#line 517 "compile.y"
                 { 
 	PC.in_call_value=true; 
 }
-#line 2372 "compile.tab.C"
+#line 2374 "compile.tab.C"
     break;
 
   case 74: /* $@5: %empty  */
-#line 518 "compile.y"
+#line 520 "compile.y"
           {
 	PC.in_call_value=false;
 }
-#line 2380 "compile.tab.C"
+#line 2382 "compile.tab.C"
     break;
 
   case 75: /* call_value: '^' $@4 call_name $@5 store_params EON  */
-#line 521 "compile.y"
+#line 523 "compile.y"
                  { /* ^field.$method{vasya} */
 #ifdef OPTIMIZE_BYTECODE_CUT_REM_OPERATOR
 #ifdef OPTIMIZE_BYTECODE_GET_ELEMENT
@@ -2426,11 +2428,11 @@ yyreduce:
 				}
 		}
 }
-#line 2430 "compile.tab.C"
+#line 2432 "compile.tab.C"
     break;
 
   case 76: /* call_name: name_without_curly_rdive  */
-#line 567 "compile.y"
+#line 569 "compile.y"
                                     {
 #ifdef FEATURE_GET_ELEMENT4CALL
 	size_t count=yyvsp[0]->count();
@@ -2446,78 +2448,78 @@ yyreduce:
 	}
 #endif
 }
-#line 2450 "compile.tab.C"
+#line 2452 "compile.tab.C"
     break;
 
   case 78: /* store_params: store_params store_param  */
-#line 583 "compile.y"
+#line 585 "compile.y"
                                                      { yyval=yyvsp[-1]; P(*yyval, *yyvsp[0]); }
-#line 2456 "compile.tab.C"
+#line 2458 "compile.tab.C"
     break;
 
   case 82: /* @6: %empty  */
-#line 589 "compile.y"
+#line 591 "compile.y"
                         {
 	// allow ^call[ letters here any time ]
 	*reinterpret_cast<bool*>(&yyval)=PC.explicit_result; PC.explicit_result=false;
 }
-#line 2465 "compile.tab.C"
+#line 2467 "compile.tab.C"
     break;
 
   case 83: /* $@7: %empty  */
-#line 592 "compile.y"
+#line 594 "compile.y"
                          {
 	PC.explicit_result=*reinterpret_cast<bool*>(&yyvsp[-1]);
 }
-#line 2473 "compile.tab.C"
+#line 2475 "compile.tab.C"
     break;
 
   case 84: /* store_square_param: '[' @6 store_code_param_parts $@7 ']'  */
-#line 594 "compile.y"
+#line 596 "compile.y"
       {yyval=yyvsp[-2];}
-#line 2479 "compile.tab.C"
+#line 2481 "compile.tab.C"
     break;
 
   case 85: /* store_round_param: '(' store_expr_param_parts ')'  */
-#line 595 "compile.y"
+#line 597 "compile.y"
                                                   {yyval=yyvsp[-1];}
-#line 2485 "compile.tab.C"
+#line 2487 "compile.tab.C"
     break;
 
   case 86: /* store_curly_param: '{' store_curly_param_parts '}'  */
-#line 596 "compile.y"
+#line 598 "compile.y"
                                                    {yyval=yyvsp[-1];}
-#line 2491 "compile.tab.C"
+#line 2493 "compile.tab.C"
     break;
 
   case 88: /* store_code_param_parts: store_code_param_parts ';' store_code_param_part  */
-#line 599 "compile.y"
+#line 601 "compile.y"
                                                          { yyval=yyvsp[-2]; P(*yyval, *yyvsp[0]); }
-#line 2497 "compile.tab.C"
+#line 2499 "compile.tab.C"
     break;
 
   case 90: /* store_expr_param_parts: store_expr_param_parts ';' store_expr_param_part  */
-#line 603 "compile.y"
+#line 605 "compile.y"
                                                          { yyval=yyvsp[-2]; P(*yyval, *yyvsp[0]); }
-#line 2503 "compile.tab.C"
+#line 2505 "compile.tab.C"
     break;
 
   case 92: /* store_curly_param_parts: store_curly_param_parts ';' store_curly_param_part  */
-#line 607 "compile.y"
+#line 609 "compile.y"
                                                            { yyval=yyvsp[-2]; P(*yyval, *yyvsp[0]); }
-#line 2509 "compile.tab.C"
+#line 2511 "compile.tab.C"
     break;
 
   case 93: /* store_code_param_part: code_param_value  */
-#line 609 "compile.y"
+#line 611 "compile.y"
                                         {
 	yyval=yyvsp[0];
 }
-#line 2517 "compile.tab.C"
+#line 2519 "compile.tab.C"
     break;
 
   case 94: /* store_expr_param_part: expr_value  */
-#line 612 "compile.y"
+#line 614 "compile.y"
                                   {
 	YYSTYPE expr_code=yyvsp[0];
 	if(expr_code->count()==3
@@ -2531,32 +2533,32 @@ yyreduce:
 		OA(*yyval, OP::OP_EXPR_CODE__STORE_PARAM, code);
 	}
 }
-#line 2535 "compile.tab.C"
+#line 2537 "compile.tab.C"
     break;
 
   case 95: /* store_curly_param_part: maybe_codes  */
-#line 625 "compile.y"
+#line 627 "compile.y"
                                     {
 	yyval=N(); 
 	OA(*yyval, OP::OP_CURLY_CODE__STORE_PARAM, yyvsp[0]);
 }
-#line 2544 "compile.tab.C"
+#line 2546 "compile.tab.C"
     break;
 
   case 100: /* name_expr_dive_code: name_path name_expr_value  */
-#line 637 "compile.y"
+#line 639 "compile.y"
                                                                  { yyval=yyvsp[-1]; P(*yyval, *yyvsp[0]); }
-#line 2550 "compile.tab.C"
+#line 2552 "compile.tab.C"
     break;
 
   case 102: /* name_path: name_path name_step  */
-#line 639 "compile.y"
+#line 641 "compile.y"
                                            { yyval=yyvsp[-1]; P(*yyval, *yyvsp[0]); }
-#line 2556 "compile.tab.C"
+#line 2558 "compile.tab.C"
     break;
 
   case 104: /* name_advance1: name_expr_value  */
-#line 641 "compile.y"
+#line 643 "compile.y"
                                {
 	// we know that name_advance1 not called from ^xxx context
 	// so we'll not check for operator call possibility as we do in name_advance2
@@ -2569,11 +2571,11 @@ yyreduce:
 	O(*yyval, OP::OP_GET_ELEMENT); /* name=pop; context=pop; stack: context.get_element(name) */
 #endif
 }
-#line 2573 "compile.tab.C"
+#line 2575 "compile.tab.C"
     break;
 
   case 105: /* name_advance2: name_expr_value  */
-#line 653 "compile.y"
+#line 655 "compile.y"
                                {
 	/* stack: context */
 	yyval=yyvsp[0]; /* stack: context,name */
@@ -2583,20 +2585,20 @@ yyreduce:
 	O(*yyval, OP::OP_GET_ELEMENT); /* name=pop; context=pop; stack: context.get_element(name) */
 #endif
 }
-#line 2587 "compile.tab.C"
+#line 2589 "compile.tab.C"
     break;
 
   case 112: /* name_expr_subvar_value: '$' subvar_ref_name_rdive  */
-#line 671 "compile.y"
+#line 673 "compile.y"
                                                   {
 	yyval=yyvsp[0];
 	O(*yyval, OP::OP_GET_ELEMENT);
 }
-#line 2596 "compile.tab.C"
+#line 2598 "compile.tab.C"
     break;
 
   case 113: /* name_expr_with_subvar_value: STRING subvar_get_writes  */
-#line 675 "compile.y"
+#line 677 "compile.y"
                                                       {
 	YYSTYPE code;
 	{
@@ -2606,28 +2608,28 @@ yyreduce:
 	yyval=N(); 
 	OA(*yyval, OP::OP_STRING_POOL, code);
 }
-#line 2610 "compile.tab.C"
+#line 2612 "compile.tab.C"
     break;
 
   case 114: /* @8: %empty  */
-#line 684 "compile.y"
+#line 686 "compile.y"
                             {
 	// allow $result_or_other_variable[ letters here any time ]
 	*reinterpret_cast<bool*>(&yyval)=PC.explicit_result; PC.explicit_result=false;
 }
-#line 2619 "compile.tab.C"
+#line 2621 "compile.tab.C"
     break;
 
   case 115: /* $@9: %empty  */
-#line 687 "compile.y"
+#line 689 "compile.y"
         {
 	PC.explicit_result=*reinterpret_cast<bool*>(&yyvsp[-1]);
 }
-#line 2627 "compile.tab.C"
+#line 2629 "compile.tab.C"
     break;
 
   case 116: /* name_square_code_value: '[' @8 codes $@9 ']'  */
-#line 689 "compile.y"
+#line 691 "compile.y"
       {
 	yyval=N();
 	if(!maybe_append_simple_diving_code(*yyval, *yyvsp[-2])) {
@@ -2636,45 +2638,45 @@ yyreduce:
 		/* context=pop; stack: context.value() */
 	}
 }
-#line 2640 "compile.tab.C"
+#line 2642 "compile.tab.C"
     break;
 
   case 117: /* name_round_expr_value: '(' expr_value ')'  */
-#line 697 "compile.y"
+#line 699 "compile.y"
                                           {
 	yyval = N();
 	P(*yyval, *yyvsp[-1]);
 }
-#line 2649 "compile.tab.C"
+#line 2651 "compile.tab.C"
     break;
 
   case 118: /* subvar_ref_name_rdive: STRING  */
-#line 701 "compile.y"
+#line 703 "compile.y"
                               {
 	yyval=N(); 
 	O(*yyval, OP::OP_WITH_READ);
 	P(*yyval, *yyvsp[0]);
 }
-#line 2659 "compile.tab.C"
+#line 2661 "compile.tab.C"
     break;
 
   case 120: /* subvar_get_writes: subvar_get_writes subvar__get_write  */
-#line 706 "compile.y"
+#line 708 "compile.y"
                                                                            { yyval=yyvsp[-1]; P(*yyval, *yyvsp[0]); }
-#line 2665 "compile.tab.C"
+#line 2667 "compile.tab.C"
     break;
 
   case 121: /* subvar__get_write: '$' subvar_ref_name_rdive  */
-#line 707 "compile.y"
+#line 709 "compile.y"
                                              {
 	yyval=yyvsp[0];
 	O(*yyval, OP::OP_GET_ELEMENT__WRITE);
 }
-#line 2674 "compile.tab.C"
+#line 2676 "compile.tab.C"
     break;
 
   case 124: /* class_static_prefix: STRING ':'  */
-#line 716 "compile.y"
+#line 718 "compile.y"
                                 {
 	yyval=yyvsp[-1]; // stack: class name string
 	OP::OPCODE code = OP::OP_VALUE__GET_CLASS;
@@ -2694,265 +2696,265 @@ yyreduce:
 	// optimized OP_VALUE+origin+string+OP_GET_CLASS => OP_VALUE__GET_CLASS+origin+string
 	change_first(*yyval, OP::OP_VALUE, code);
 }
-#line 2698 "compile.tab.C"
+#line 2700 "compile.tab.C"
     break;
 
   case 125: /* class_constructor_prefix: class_static_prefix ':'  */
-#line 735 "compile.y"
+#line 737 "compile.y"
                                                   {
 	yyval=yyvsp[-1];
 	if(!PC.in_call_value)
 		YYERROR1(":: not allowed here");
 	O(*yyval, OP::OP_PREPARE_TO_CONSTRUCT_OBJECT);
 }
-#line 2709 "compile.tab.C"
+#line 2711 "compile.tab.C"
     break;
 
   case 132: /* expr: '"' string_inside_quotes_value '"'  */
-#line 752 "compile.y"
+#line 754 "compile.y"
                                            { yyval = yyvsp[-1]; }
-#line 2715 "compile.tab.C"
+#line 2717 "compile.tab.C"
     break;
 
   case 133: /* expr: '\'' string_inside_quotes_value '\''  */
-#line 753 "compile.y"
+#line 755 "compile.y"
                                              { yyval = yyvsp[-1]; }
-#line 2721 "compile.tab.C"
+#line 2723 "compile.tab.C"
     break;
 
   case 134: /* expr: '(' expr ')'  */
-#line 754 "compile.y"
+#line 756 "compile.y"
                      { yyval = yyvsp[-1]; }
-#line 2727 "compile.tab.C"
+#line 2729 "compile.tab.C"
     break;
 
   case 135: /* expr: '-' expr  */
-#line 756 "compile.y"
+#line 758 "compile.y"
                               { yyval=yyvsp[0];  O(*yyval, OP::OP_NEG); }
-#line 2733 "compile.tab.C"
+#line 2735 "compile.tab.C"
     break;
 
   case 136: /* expr: '+' expr  */
-#line 757 "compile.y"
+#line 759 "compile.y"
                               { yyval=yyvsp[0]; }
-#line 2739 "compile.tab.C"
+#line 2741 "compile.tab.C"
     break;
 
   case 137: /* expr: '~' expr  */
-#line 758 "compile.y"
+#line 760 "compile.y"
                  { yyval=yyvsp[0];	 O(*yyval, OP::OP_INV); }
-#line 2745 "compile.tab.C"
+#line 2747 "compile.tab.C"
     break;
 
   case 138: /* expr: '!' expr  */
-#line 759 "compile.y"
+#line 761 "compile.y"
                  { yyval=yyvsp[0];  O(*yyval, OP::OP_NOT); }
-#line 2751 "compile.tab.C"
+#line 2753 "compile.tab.C"
     break;
 
   case 139: /* expr: "def" expr  */
-#line 760 "compile.y"
+#line 762 "compile.y"
                    { yyval=yyvsp[0];  O(*yyval, OP::OP_DEF); }
-#line 2757 "compile.tab.C"
+#line 2759 "compile.tab.C"
     break;
 
   case 140: /* expr: "in" expr  */
-#line 761 "compile.y"
+#line 763 "compile.y"
                   { yyval=yyvsp[0];  O(*yyval, OP::OP_IN); }
-#line 2763 "compile.tab.C"
+#line 2765 "compile.tab.C"
     break;
 
   case 141: /* expr: "-f" expr  */
-#line 762 "compile.y"
+#line 764 "compile.y"
                   { yyval=yyvsp[0];  O(*yyval, OP::OP_FEXISTS); }
-#line 2769 "compile.tab.C"
+#line 2771 "compile.tab.C"
     break;
 
   case 142: /* expr: "-d" expr  */
-#line 763 "compile.y"
+#line 765 "compile.y"
                   { yyval=yyvsp[0];  O(*yyval, OP::OP_DEXISTS); }
-#line 2775 "compile.tab.C"
+#line 2777 "compile.tab.C"
     break;
 
   case 143: /* expr: "-l" expr  */
-#line 764 "compile.y"
+#line 766 "compile.y"
                   { yyval=yyvsp[0];  O(*yyval, OP::OP_LEXISTS); }
-#line 2781 "compile.tab.C"
+#line 2783 "compile.tab.C"
     break;
 
   case 144: /* expr: expr '-' expr  */
-#line 766 "compile.y"
+#line 768 "compile.y"
                       {	yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_SUB); }
-#line 2787 "compile.tab.C"
+#line 2789 "compile.tab.C"
     break;
 
   case 145: /* expr: expr '+' expr  */
-#line 767 "compile.y"
+#line 769 "compile.y"
                       { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_ADD); }
-#line 2793 "compile.tab.C"
+#line 2795 "compile.tab.C"
     break;
 
   case 146: /* expr: expr '*' expr  */
-#line 768 "compile.y"
+#line 770 "compile.y"
                       { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_MUL); }
-#line 2799 "compile.tab.C"
+#line 2801 "compile.tab.C"
     break;
 
   case 147: /* expr: expr '/' expr  */
-#line 769 "compile.y"
+#line 771 "compile.y"
                       { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_DIV); }
-#line 2805 "compile.tab.C"
+#line 2807 "compile.tab.C"
     break;
 
   case 148: /* expr: expr '%' expr  */
-#line 770 "compile.y"
+#line 772 "compile.y"
                       { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_MOD); }
-#line 2811 "compile.tab.C"
+#line 2813 "compile.tab.C"
     break;
 
   case 149: /* expr: expr '\\' expr  */
-#line 771 "compile.y"
+#line 773 "compile.y"
                        { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_INTDIV); }
-#line 2817 "compile.tab.C"
+#line 2819 "compile.tab.C"
     break;
 
   case 150: /* expr: expr "<<" expr  */
-#line 772 "compile.y"
+#line 774 "compile.y"
                        { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_BIN_SL); }
-#line 2823 "compile.tab.C"
+#line 2825 "compile.tab.C"
     break;
 
   case 151: /* expr: expr ">>" expr  */
-#line 773 "compile.y"
+#line 775 "compile.y"
                        { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_BIN_SR); }
-#line 2829 "compile.tab.C"
+#line 2831 "compile.tab.C"
     break;
 
   case 152: /* expr: expr '&' expr  */
-#line 774 "compile.y"
+#line 776 "compile.y"
                       { yyval=yyvsp[-2]; 	P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_BIN_AND); }
-#line 2835 "compile.tab.C"
+#line 2837 "compile.tab.C"
     break;
 
   case 153: /* expr: expr '|' expr  */
-#line 775 "compile.y"
+#line 777 "compile.y"
                       { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_BIN_OR); }
-#line 2841 "compile.tab.C"
+#line 2843 "compile.tab.C"
     break;
 
   case 154: /* expr: expr "!|" expr  */
-#line 776 "compile.y"
+#line 778 "compile.y"
                        { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_BIN_XOR); }
-#line 2847 "compile.tab.C"
+#line 2849 "compile.tab.C"
     break;
 
   case 155: /* expr: expr "&&" expr  */
-#line 777 "compile.y"
+#line 779 "compile.y"
                        { yyval=yyvsp[-2];  OA(*yyval, OP::OP_NESTED_CODE, yyvsp[0]);  O(*yyval, OP::OP_LOG_AND); }
-#line 2853 "compile.tab.C"
+#line 2855 "compile.tab.C"
     break;
 
   case 156: /* expr: expr "||" expr  */
-#line 778 "compile.y"
+#line 780 "compile.y"
                        { yyval=yyvsp[-2];  OA(*yyval, OP::OP_NESTED_CODE, yyvsp[0]);  O(*yyval, OP::OP_LOG_OR); }
-#line 2859 "compile.tab.C"
+#line 2861 "compile.tab.C"
     break;
 
   case 157: /* expr: expr "!||" expr  */
-#line 779 "compile.y"
+#line 781 "compile.y"
                         { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_LOG_XOR); }
-#line 2865 "compile.tab.C"
+#line 2867 "compile.tab.C"
     break;
 
   case 158: /* expr: expr '<' expr  */
-#line 780 "compile.y"
+#line 782 "compile.y"
                       { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_NUM_LT); }
-#line 2871 "compile.tab.C"
+#line 2873 "compile.tab.C"
     break;
 
   case 159: /* expr: expr '>' expr  */
-#line 781 "compile.y"
+#line 783 "compile.y"
                       { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_NUM_GT); }
-#line 2877 "compile.tab.C"
+#line 2879 "compile.tab.C"
     break;
 
   case 160: /* expr: expr "<=" expr  */
-#line 782 "compile.y"
+#line 784 "compile.y"
                        { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_NUM_LE); }
-#line 2883 "compile.tab.C"
+#line 2885 "compile.tab.C"
     break;
 
   case 161: /* expr: expr ">=" expr  */
-#line 783 "compile.y"
+#line 785 "compile.y"
                        { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_NUM_GE); }
-#line 2889 "compile.tab.C"
+#line 2891 "compile.tab.C"
     break;
 
   case 162: /* expr: expr "==" expr  */
-#line 784 "compile.y"
+#line 786 "compile.y"
                        { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_NUM_EQ); }
-#line 2895 "compile.tab.C"
+#line 2897 "compile.tab.C"
     break;
 
   case 163: /* expr: expr "!=" expr  */
-#line 785 "compile.y"
+#line 787 "compile.y"
                        { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_NUM_NE); }
-#line 2901 "compile.tab.C"
+#line 2903 "compile.tab.C"
     break;
 
   case 164: /* expr: expr "lt" expr  */
-#line 786 "compile.y"
+#line 788 "compile.y"
                        { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_STR_LT); }
-#line 2907 "compile.tab.C"
+#line 2909 "compile.tab.C"
     break;
 
   case 165: /* expr: expr "gt" expr  */
-#line 787 "compile.y"
+#line 789 "compile.y"
                        { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_STR_GT); }
-#line 2913 "compile.tab.C"
+#line 2915 "compile.tab.C"
     break;
 
   case 166: /* expr: expr "le" expr  */
-#line 788 "compile.y"
+#line 790 "compile.y"
                        { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_STR_LE); }
-#line 2919 "compile.tab.C"
+#line 2921 "compile.tab.C"
     break;
 
   case 167: /* expr: expr "ge" expr  */
-#line 789 "compile.y"
+#line 791 "compile.y"
                        { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_STR_GE); }
-#line 2925 "compile.tab.C"
+#line 2927 "compile.tab.C"
     break;
 
   case 168: /* expr: expr "eq" expr  */
-#line 790 "compile.y"
+#line 792 "compile.y"
                        { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_STR_EQ); }
-#line 2931 "compile.tab.C"
+#line 2933 "compile.tab.C"
     break;
 
   case 169: /* expr: expr "ne" expr  */
-#line 791 "compile.y"
+#line 793 "compile.y"
                        { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_STR_NE); }
-#line 2937 "compile.tab.C"
+#line 2939 "compile.tab.C"
     break;
 
   case 170: /* expr: expr "is" expr  */
-#line 792 "compile.y"
+#line 794 "compile.y"
                        { yyval=yyvsp[-2];  P(*yyval, *yyvsp[0]);  O(*yyval, OP::OP_IS); }
-#line 2943 "compile.tab.C"
+#line 2945 "compile.tab.C"
     break;
 
   case 171: /* double_or_STRING: STRING  */
-#line 795 "compile.y"
+#line 797 "compile.y"
                          {
 	// optimized OP_STRING => OP_VALUE for doubles
 	maybe_change_string_literal_to_double_literal(*(yyval=yyvsp[0]));
 }
-#line 2952 "compile.tab.C"
+#line 2954 "compile.tab.C"
     break;
 
   case 172: /* string_inside_quotes_value: maybe_codes  */
-#line 800 "compile.y"
+#line 802 "compile.y"
                                         {
 #ifdef OPTIMIZE_BYTECODE_STRING_POOL
 	// it brakes ^if(" 09 "){...}
@@ -2971,44 +2973,44 @@ yyreduce:
 	/* some code that writes to that context */
 	/* context=pop; stack: context.get_string() */
 }
-#line 2975 "compile.tab.C"
+#line 2977 "compile.tab.C"
     break;
 
   case 173: /* write_string: STRING  */
-#line 821 "compile.y"
+#line 823 "compile.y"
                      {
 	// optimized OP_STRING+OP_WRITE_VALUE => OP_STRING__WRITE
 	change_string_literal_to_write_string_literal(*(yyval=yyvsp[0]));
 }
-#line 2984 "compile.tab.C"
+#line 2986 "compile.tab.C"
     break;
 
   case 174: /* empty_value: %empty  */
-#line 826 "compile.y"
+#line 828 "compile.y"
                          { yyval=VL(/*we know that we will not change it*/const_cast<VString*>(&vempty), 0, 0, 0); }
-#line 2990 "compile.tab.C"
+#line 2992 "compile.tab.C"
     break;
 
   case 175: /* true_value: "true"  */
-#line 827 "compile.y"
+#line 829 "compile.y"
                    { yyval = VL(/*we know that we will not change it*/const_cast<VBool*>(&vtrue), 0, 0, 0); }
-#line 2996 "compile.tab.C"
+#line 2998 "compile.tab.C"
     break;
 
   case 176: /* false_value: "false"  */
-#line 828 "compile.y"
+#line 830 "compile.y"
                      { yyval = VL(/*we know that we will not change it*/const_cast<VBool*>(&vfalse), 0, 0, 0); }
-#line 3002 "compile.tab.C"
+#line 3004 "compile.tab.C"
     break;
 
   case 177: /* empty: %empty  */
-#line 830 "compile.y"
+#line 832 "compile.y"
                    { yyval=N(); }
-#line 3008 "compile.tab.C"
+#line 3010 "compile.tab.C"
     break;
 
 
-#line 3012 "compile.tab.C"
+#line 3014 "compile.tab.C"
 
       default: break;
     }
@@ -3232,7 +3234,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 832 "compile.y"
+#line 834 "compile.y"
 
 #endif
 
