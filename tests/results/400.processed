@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 209
+Content-Length: 272
 
 1: result
 2: result
@@ -14,3 +14,8 @@ Y: no result
 Z: code
 first call wcontext: "w  W" "w    W" "w  W" "w    W"
 first call result: "R" null "R" null
+void output, the first call gives a string: [
+"",
+null,
+null
+]

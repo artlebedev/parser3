@@ -19,6 +19,7 @@ Z: ^gpf345[]
 
 first call wcontext: ^json:string[^v1[]]  ^json:string[^v1[R]] ^json:string[^v1[]]  ^json:string[^v1[R]]
 first call result:   ^json:string[^v2[R]] ^json:string[^v2[]]  ^json:string[^v2[R]] ^json:string[^v2[]]
+void output, the first call gives a string: ^json:string[^A[^void_output[];^void_output[];^void_output[]]]
 
 @test[value]
 no result
@@ -55,3 +56,6 @@ w ^if($r eq 'R'){ $result[R] } W
 
 @v2[r]
 w ^if($r eq 'R'){ $result[R] } W
+
+@void_output[]
+$missing
