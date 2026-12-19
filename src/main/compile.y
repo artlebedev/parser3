@@ -8,7 +8,7 @@
 	
 */
 
-volatile const char * IDENT_COMPILE_Y = "$Id: compile.y,v 1.308 2026/11/27 23:56:54 moko Exp $";
+volatile const char * IDENT_COMPILE_Y = "$Id: compile.y,v 1.309 2026/12/19 15:03:51 moko Exp $";
 
 /**
 	@todo parser4: 
@@ -217,6 +217,8 @@ control_method: '@' STRING '\n'
 			} else if(option==Symbols::PARTIAL_SYMBOL){
 				if(PC.cclass_new){
 					if(VStateless_class* existed=PC.get_existed_class(PC.cclass_new)){
+						if(PC.options_set())
+							YYERROR1("'partial' option should be used straight after @" CLASS_NAME);
 						if(!PC.reuse_existed_class(existed))
 							YYERROR3("can't append methods to '", PC.cclass_new->type(), "' - the class wasn't marked as partial");
 					} else {

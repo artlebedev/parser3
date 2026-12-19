@@ -5,7 +5,7 @@
 	Authors: Konstantin Morshnev <moko@design.ru>, Alexandr Petrosian <paf@design.ru>
 */
 
-volatile const char * IDENT_COMPILE_C="$Id: compile.C,v 1.92 2026/12/12 12:59:26 moko Exp $";
+volatile const char * IDENT_COMPILE_C="$Id: compile.C,v 1.93 2026/12/19 15:03:51 moko Exp $";
 
 #include "pa_request.h"
 #include "compile_tools.h"
@@ -78,6 +78,8 @@ ArrayClass& Code_cache::replay(Request& r, VStateless_class& aclass) {
 					pc.set_all_vars_local();
 				else if(*action.name==Symbols::PARTIAL_SYMBOL) {
 					if(VStateless_class* existed=pc.get_existed_class(pc.cclass_new)) {
+						if(pc.options_set())
+							throw Exception("parser.compile", 0, "'partial' option should be used straight after @CLASS");
 						if(!pc.reuse_existed_class(existed))
 							throw Exception("parser.compile", 0, "can't append methods to '%s' - the class wasn't marked as partial", pc.cclass_new->type());
 					} else

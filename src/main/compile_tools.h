@@ -8,7 +8,7 @@
 #ifndef COMPILE_TOOLS
 #define COMPILE_TOOLS
 
-#define IDENT_COMPILE_TOOLS_H "$Id: compile_tools.h,v 1.124 2026/10/05 17:50:18 moko Exp $"
+#define IDENT_COMPILE_TOOLS_H "$Id: compile_tools.h,v 1.125 2026/12/19 15:03:51 moko Exp $"
 
 #include "pa_opcode.h"
 #include "pa_types.h"
@@ -86,6 +86,7 @@ public:
 	bool explicit_result;
 	bool append;
 	bool array;
+	VStateless_class* options_class; ///< the class the last option was set on
 	//@}
 	
 	/// output: filled input 'methods' and 'error' if any
@@ -121,6 +122,7 @@ public:
 		explicit_result(false),
 		append(false),
 		array(false),
+		options_class(0),
 		error("")
 #ifdef CODE_CACHE
 		, code_cache(0)
@@ -162,11 +164,18 @@ public:
 		}
 	}
 
+	/// options before partial are set on the new class, which is dropped when an existing class is extended
+	bool options_set(){
+		return options_class==cclass_new;
+	}
+
 	void set_all_vars_local(){
+		options_class=cclass_new;
 		(cclass_new ? cclass_new : cclass)->set_all_vars_local();
 	}
 
 	void set_methods_call_type(Method::Call_type call_type){
+		options_class=cclass_new;
 		(cclass_new ? cclass_new : cclass)->set_methods_call_type(call_type);
 	}
 
