@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 495
+Content-Length: 517
 
 ^a:a1[]: a1<br />
 ^a:a2[]: a2<br />
@@ -28,3 +28,4 @@ used files: /tests/results/auto.p
 /tests/182_dir/a4.p
 /tests/182_dir/a5.p
 /tests/182_dir/a7.p
+^b:b1[]: new b1<br />

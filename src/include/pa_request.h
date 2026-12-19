@@ -8,7 +8,7 @@
 #ifndef PA_REQUEST_H
 #define PA_REQUEST_H
 
-#define IDENT_PA_REQUEST_H "$Id: pa_request.h,v 1.295 2026/12/15 23:12:34 moko Exp $"
+#define IDENT_PA_REQUEST_H "$Id: pa_request.h,v 1.296 2026/12/19 14:37:19 moko Exp $"
 
 #include "pa_pool.h"
 #include "pa_hash.h"
@@ -548,12 +548,13 @@ public:
 ///	Auto-object used for temporary changing Request::allow_class_replace.
 class Temp_class_replace {
 	Request& frequest;
+	bool saved;
 public:
-	Temp_class_replace(Request& arequest, bool avalue) : frequest(arequest){
+	Temp_class_replace(Request& arequest, bool avalue) : frequest(arequest), saved(arequest.allow_class_replace){
 		frequest.allow_class_replace=avalue;
 	}
 	~Temp_class_replace() {
-		frequest.allow_class_replace=false;
+		frequest.allow_class_replace=saved; // a nested @USE does not cancel it
 	}
 };
 
