@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 470
+Content-Length: 488
 
 6<br>
 13<br>
@@ -21,4 +21,5 @@ double
 13. a literal in a parameter and in an array is changed as a copy: 2 2 2 1 1 1
 14. in hash.set and in a parameter named result too: 2 2 2 2 2 2
 15. in *args too: 2 2 2
-16. changing it in another method is an exception: numeric literal can be changed only in the method it is passed to, numeric literal can be changed only in the method it is passed to
+16. changing it in another method is an exception: numeric literal can be changed only in the method it is passed to
+17. a copy of *args and *args passed further share the number with it: 2/2 2/2 2/2 2

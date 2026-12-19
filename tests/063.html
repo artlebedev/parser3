@@ -34,7 +34,8 @@ $n vs $var
 13. a literal in a parameter and in an array is changed as a copy: ^for[i](1;3){^param(1)}[ ] ^for[i](1;3){^element[]}[ ]
 14. in hash.set and in a parameter named result too: ^for[i](1;3){^hash_set[]}[ ] ^for[i](1;3){^result_param(1)}[ ]
 15. in *args too: ^for[i](1;3){^args(1)}[ ]
-16. changing it in another method is an exception: ^try{^caller_param(1)}{$exception.handled(true)$exception.comment}, ^try{^args_passed(1)}{$exception.handled(true)$exception.comment}
+16. changing it in another method is an exception: ^try{^caller_param(1)}{$exception.handled(true)$exception.comment}
+17. a copy of *args and *args passed further share the number with it: ^for[i](1;3){^args_copy(1)}[ ] ^args_passed(1)
 
 @param[n]
 ^n.inc[]$n
@@ -57,8 +58,11 @@ $h[ $.a[x] ]^h.set[first](1)^h.a.inc[]$h.a
 @caller_inc[]
 ^caller.n.inc[]
 
+@args_copy[*args][c]
+$c[^hash::create[$args]]^c.0.inc[]$c.0/$args.0
+
 @args_passed[*args]
-^args_inc[$args]
+^args_inc[$args]$args.0
 
 @args_inc[h]
 ^h.0.inc[]
