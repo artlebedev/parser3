@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 802
+Content-Length: 918
 
 1. break in method string param
 =
@@ -31,3 +31,6 @@ Comment: continue is not allowed in expression passed to native method (paramete
 Source: if,
 Comment: break is not allowed in expression passed to native method (parameter #1)
 %
+11. a call broken in its params does not lose result of the next calls of the method
+11.0 [result string]
+11.1 [11]

@@ -10,7 +10,7 @@
 #include "pa_request.h"
 #include "pa_vfile.h"
 
-volatile const char * IDENT_PA_VMETHOD_FRAME_C="$Id: pa_vmethod_frame.C,v 1.55 2026/10/28 01:17:38 moko Exp $" IDENT_PA_VMETHOD_FRAME_H IDENT_PA_VCALLER_WRAPPER_H;
+volatile const char * IDENT_PA_VMETHOD_FRAME_C="$Id: pa_vmethod_frame.C,v 1.56 2026/12/19 01:11:45 moko Exp $" IDENT_PA_VMETHOD_FRAME_H IDENT_PA_VCALLER_WRAPPER_H;
 
 // MethodParams: methods
 
@@ -83,6 +83,17 @@ void VParserMethodFrame::call(Request &r){
 	check_call_type();
 	r.recursion_checked_execute(*method.parser_code);
 	r.check_skip_return();
+#ifdef OPTIMIZE_RESULT
+	if(method.result_optimization==Method::RO_UNKNOWN && !r.get_skip()){ // a call can be interrupted even while its args are processed: $result usage is unknown then
+		// here only once, as the optimization is determined below
+		// CO_WITHOUT_WCONTEXT means subsequent writes will be to the parent context, and the result() won't be called.
+
+		((Method *)&method)->result_optimization=Method::RO_USE_WCONTEXT;
+#ifdef OPTIMIZE_CALL // nested as CO_WITHOUT_WCONTEXT assumes that $result not used
+		((Method *)&method)->call_optimization=Method::CO_WITHOUT_WCONTEXT;
+#endif
+	}
+#endif
 }
 
 VParserMethodFrame::VParserMethodFrame(const Method& amethod, VMethodFrame *acaller, Value& aself) : VMethodFrame(amethod, acaller, aself), my_result(NULL) {

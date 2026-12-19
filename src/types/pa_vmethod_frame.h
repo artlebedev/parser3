@@ -8,7 +8,7 @@
 #ifndef PA_VMETHOD_FRAME_H
 #define PA_VMETHOD_FRAME_H
 
-#define IDENT_PA_VMETHOD_FRAME_H "$Id: pa_vmethod_frame.h,v 1.151 2026/12/18 15:56:47 moko Exp $"
+#define IDENT_PA_VMETHOD_FRAME_H "$Id: pa_vmethod_frame.h,v 1.152 2026/12/19 01:11:45 moko Exp $"
 
 #include "pa_symbols.h"
 #include "pa_wcontext.h"
@@ -309,14 +309,6 @@ public: // WContext
 #ifdef OPTIMIZE_RESULT
 		if(method.result_optimization==Method::RO_USE_RESULT)
 			return VVoid::get();
-
-		// Due to call optimization, the following code is called only once.
-		// CO_WITHOUT_WCONTEXT means subsequent writes will be to the parent context, and the result() won't be called.
-
-		((Method *)&method)->result_optimization=Method::RO_USE_WCONTEXT;
-#ifdef OPTIMIZE_CALL // nested as CO_WITHOUT_WCONTEXT assumes that $result not used
-		((Method *)&method)->call_optimization=Method::CO_WITHOUT_WCONTEXT;
-#endif
 #endif
 		return WContext::result();
 	}

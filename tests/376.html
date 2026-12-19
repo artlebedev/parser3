@@ -22,6 +22,9 @@
 10. break in native methods expression params is not allowed
     10.0 ^while(1){ ^test10[] }
     10.1 ^while(1){ ^test10-1[] }
+11. a call broken in its params does not lose result of the next calls of the method
+    11.0 ^while(1){ ^method11[^break[]] } [^method11[string]]
+    11.1 ^while(1){ $v(^method11-1(^break[])) } [^method11-1(1)]
 
 @test1[]
 ^method1[%^break[]%;gpf]
@@ -88,6 +91,12 @@ $c{1 ^continue[]}
 
 @method10[cond;yes;no]
 %^if($cond){$yes}{$no}%
+
+@method11[p]
+$result[result $p]
+
+@method11-1[p]
+$result($p+10)
 
 @CLASS
 O
