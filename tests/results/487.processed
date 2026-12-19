@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 151
+Content-Length: 288
 
 1. x after<br>
 2. x after<br>
@@ -10,3 +10,6 @@ Content-Length: 151
 7. 1 f <br>
 8. 1 f f 3 f <br>
 9. x after<br>
+10. an exception cancels ^return in finally: after<br>
+11. and in catch not handling it: after<br>
+12. and ^break in finally: 1 2 3 <br>

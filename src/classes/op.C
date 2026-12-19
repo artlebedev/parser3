@@ -23,7 +23,7 @@
 #include "syslog.h"
 #endif
 
-volatile const char * IDENT_OP_C="$Id: op.C,v 1.300 2026/12/18 19:41:43 moko Exp $";
+volatile const char * IDENT_OP_C="$Id: op.C,v 1.301 2026/12/19 02:05:29 moko Exp $";
 
 // defines
 
@@ -562,6 +562,7 @@ static Try_catch_result try_catch(Request& r, Value& body_code(Request&, I), I i
 
 		details.expire_trace();
 		if(!bhandled){
+			r.set_skip(Request::SKIP_NOTHING); // the exception cancels break/continue/return of the catch code
 			r.exception_trace.set_range(trace_bottom, trace_top);
 			rethrow;
 		}
@@ -916,6 +917,7 @@ static void _try_operator(Request& r, MethodParams& params) {
 			r.exception_trace.set_bottom_index(trace_top);
 			Temp_skip temp(r);
 			/* Value &finally_result= */ r.process(*finally_code);
+			r.set_skip(Request::SKIP_NOTHING); // the exception cancels break/continue/return of finally too
 			r.exception_trace.set_range(trace_bottom, trace_top);
 		}
 		rethrow;

@@ -9,6 +9,9 @@
 7. ^for[i](1;3){ $i ^try{ ^throw[;x] }{ $exception.handled(1) ^break[] }{ f } }<br>
 8. ^for[i](1;3){ ^try{ ^if($i==2){ ^continue[] } $i }{}{ f } }<br>
 9. ^catch_return[] after<br>
+10. an exception cancels ^^return in finally: ^try{ ^throw_finally_return[] }{ $exception.handled(1) } after<br>
+11. and in catch not handling it: ^try{ ^throw_catch_return[] }{ $exception.handled(1) } after<br>
+12. and ^^break in finally: ^for[i](1;3){ $i ^try{ ^try{ ^throw[;x] }{}{ ^break[] } }{ $exception.handled(1) } }<br>
 
 @try_return[]
 ^try{ ^return[x] }{}{ ^inner[] }
@@ -31,6 +34,14 @@ not here
 
 @catch_return[]
 ^try{ ^throw[;x] }{ $exception.handled(1) ^return[x] }{ ^inner[] }
+not here
+
+@throw_finally_return[]
+^try{ ^throw[;x] }{}{ ^return[x] }
+not here
+
+@throw_catch_return[]
+^try{ ^throw[;x] }{ ^return[x] }
 not here
 
 @inner[]
