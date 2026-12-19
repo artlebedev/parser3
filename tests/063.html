@@ -36,8 +36,11 @@ $n vs $var
 15. in *args too: ^for[i](1;3){^args(1)}[ ]
 16. changing it in another method is an exception: ^try{^caller_param(1)}{$exception.handled(true)$exception.comment}
 17. a copy of *args and *args passed further share the number with it: ^for[i](1;3){^args_copy(1)}[ ] ^args_passed(1)
-18. a negative number is a literal too: ^for[i](1;3){^param(-5)}[ ]
+18. a negative number is a literal too: ^for[i](1;3){^param(-5)}[ ], and .5 is a number: ^param(.5) ^param(-.5)
 19. an expression is evaluated on each read, its change is lost: ^param(2+3)
+20. a word starting with a digit or a dot and a digit must be a number:
+    ^try{^process{^^eval(5bug)}}{$exception.handled(true)$exception.source $exception.comment},
+    ^try{^process{^^eval(.5bug)}}{$exception.handled(true)$exception.source $exception.comment}
 
 @param[n]
 ^n.inc[]$n

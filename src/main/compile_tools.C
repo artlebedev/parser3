@@ -13,7 +13,7 @@
 #include "pa_vdouble.h"
 #include "pa_vmethod_frame.h"
 
-volatile const char * IDENT_COMPILE_TOOLS_C="$Id: compile_tools.C,v 1.86 2026/12/18 15:56:47 moko Exp $" IDENT_COMPILE_TOOLS_H;
+volatile const char * IDENT_COMPILE_TOOLS_C="$Id: compile_tools.C,v 1.87 2026/12/19 15:40:50 moko Exp $" IDENT_COMPILE_TOOLS_H;
 
 Value* LA2V(ArrayOperation& literal_string_array, int offset, OP::OPCODE code) {
 	return literal_string_array[offset+0].code==code?literal_string_array[offset+2/*skip opcode&origin*/].value
@@ -23,7 +23,8 @@ Value* LA2V(ArrayOperation& literal_string_array, int offset, OP::OPCODE code) {
 void maybe_change_string_literal_to_double_literal(ArrayOperation& literal_array) {
 	assert(literal_array[0].code==OP::OP_VALUE);
 	VString& vstring=*static_cast<VString*>(literal_array[2/*opcode+origin*/].value);
-	if(isdigit(vstring.string().first_char()))
+	const char* s=vstring.string().cstr();
+	if(isdigit(s[0]) || (s[0]=='.' && isdigit(s[1]))) // .5 is a number too
 		literal_array.put(2/*opcode+origin*/, new VDoubleLiteral(vstring.as_double()));
 }
 
