@@ -36,3 +36,6 @@ used files: ^files.foreach[;file]{^file:fullpath[file://$file]}[^#0A]
 # 'b' is replaced after @USE of an already loaded file
 ^use[182_dir/a8.p; $.replace(true) ]
 ^^b:b1[]: ^b:b1[]
+
+# an option before partial would be lost when the class is extended
+^try-catch-comment{^use[182_dir/a9.p]}

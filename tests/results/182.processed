@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 517
+Content-Length: 582
 
 ^a:a1[]: a1<br />
 ^a:a2[]: a2<br />
@@ -29,3 +29,4 @@ used files: /tests/results/auto.p
 /tests/182_dir/a5.p
 /tests/182_dir/a7.p
 ^b:b1[]: new b1<br />
+Exception: 'partial' option should be used straight after @CLASS
