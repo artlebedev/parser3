@@ -1,13 +1,13 @@
 @main[]
 $var(5)
-^var.inc[]$var<br>
-^var.inc(7)$var<br>
-^var.dec[]$var<br>
-^var.dec(3)$var<br>
-^var.div(4)$var<br>
-^var.mul(2)$var<br>
+^var.inc[] $var<br>
+^var.inc(7) $var<br>
+^var.dec[] $var<br>
+^var.dec(3) $var<br>
+^var.div(4) $var<br>
+^var.mul(2) $var<br>
 $var(5)
-^var.mod(2)$var<br>
+^var.mod(2) $var<br>
 
 10. $n(^var.++[])
 $n vs $var
@@ -31,43 +31,50 @@ $n.CLASS_NAME
 $n vs $var
 ^n.--[] $n
 
-13. a literal in a parameter and in an array is changed as a copy: ^for[i](1;3){^param(1)}[ ] ^for[i](1;3){^element[]}[ ]
-14. in hash.set and in a parameter named result too: ^for[i](1;3){^hash_set[]}[ ] ^for[i](1;3){^result_param(1)}[ ]
-15. in *args too: ^for[i](1;3){^args(1)}[ ]
-16. changing it in another method is an exception: ^try{^caller_param(1)}{$exception.handled(true)$exception.comment}
-17. a copy of *args and *args passed further share the number with it: ^for[i](1;3){^args_copy(1)}[ ] ^args_passed(1)
-18. a negative number is a literal too: ^for[i](1;3){^param(-5)}[ ], and .5 is a number: ^param(.5) ^param(-.5)
+13. a literal in a parameter and in an array is changed as a copy: ^for[i](1;3){ ^param(1) }[ ] ^for[i](1;3){ ^element[] }[ ].
+14. in hash.set and in a parameter named result too: ^for[i](1;3){ ^hash_set[] }[ ] ^for[i](1;3){ ^result_param(1) }[ ].
+15. in *args too: ^for[i](1;3){ ^args(1) }[ ].
+16. changing it in another method is an exception: ^try{ ^caller_param(1) }{ $exception.handled(true) $exception.comment }.
+17. a copy of *args and *args passed further share the number with it: ^for[i](1;3){ ^args_copy(1) }[ ] ^args_passed(1)
+18. a negative number is a literal too: ^for[i](1;3){ ^param(-5) }[ ], and .5 is a number: ^param(.5) ^param(-.5)
 19. an expression is evaluated on each read, its change is lost: ^param(2+3)
 20. a word starting with a digit or a dot and a digit must be a number:
-    ^try{^process{^^eval(5bug)}}{$exception.handled(true)$exception.source $exception.comment},
-    ^try{^process{^^eval(.5bug)}}{$exception.handled(true)$exception.source $exception.comment}
+    ^try{ ^process{^^eval(5bug)} }{ $exception.handled(true) $exception.source $exception.comment },
+    ^try{ ^process{^^eval(.5bug)} }{ $exception.handled(true) $exception.source $exception.comment }.
+21. a method reference keeps the literal: ^ref_format(100), ^ref_inc(100)
 
 @param[n]
-^n.inc[]$n
+^n.inc[] $n
 
 @element[]
-$a[^array::create(0)]^a.0.inc[]$a.0
+$a[^array::create(0)] ^a.0.inc[] $a.0
 
 @hash_set[]
-$h[ $.a[x] ]^h.set[first](1)^h.a.inc[]$h.a
+$h[ $.a[x] ] ^h.set[first](1) ^h.a.inc[] $h.a
 
 @result_param[result]
 ^result.inc[]
 
 @args[*args]
-^args.0.inc[]$args.0
+^args.0.inc[] $args.0
 
 @caller_param[n]
-^caller_inc[]$n
+^caller_inc[] $n
 
 @caller_inc[]
 ^caller.n.inc[]
 
 @args_copy[*args][c]
-$c[^hash::create[$args]]^c.0.inc[]$c.0/$args.0
+$c[^hash::create[$args]] ^c.0.inc[] $c.0/$args.0
 
 @args_passed[*args]
-^args_inc[$args]$args.0
+^args_inc[$args] $args.0
 
 @args_inc[h]
 ^h.0.inc[]
+
+@ref_format[n][fmt]
+$fmt[$n.format] ^n.inc(20) ^fmt[%.2f] $n
+
+@ref_inc[n][inc]
+$inc[$n.inc] ^inc[] ^try{ ^inc[] }{ $exception.handled(true) $exception.comment } $n
