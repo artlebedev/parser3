@@ -22,6 +22,12 @@ $e[^try-catch{ ^use[182_dir/a5.p] }]
 ^^c:c1[]: ^c:c1[]
 ^^c:c2[]: ^try-catch{^c:c2[]}
 
+# TO-DO: 'd' was derived from 'a' before the override and now inconsistent: its inherited a1 is of the old 'a', while ^BASE: and ^a: in 'd' get the new 'a' by name
+# to return the old 'a' in ^BASE: and ^a: can be implemented by storing in Method the class where the method is defined + 20 lines of code; the new 'a' everywhere takes much more code
+^^d:a1[]: ^d:a1[]
+^^d:base[]: ^d:base[]
+^^d:name[]: ^d:name[]
+
 $list[^reflection:classes[]]
 ^list.at(-3)[key]
 ^list.at(-2)[key]

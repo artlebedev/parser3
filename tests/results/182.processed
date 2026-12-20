@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 582
+Content-Length: 648
 
 ^a:a1[]: a1<br />
 ^a:a2[]: a2<br />
@@ -16,6 +16,9 @@ Comment: a method not found
 ^b:b1[]: b1<br />
 ^c:c1[]: c1<br />
 ^c:c2[]: c2<br />
+^d:a1[]: a1<br />
+^d:base[]: new a1<br />
+^d:name[]: new a1<br />
 b
 a
 c

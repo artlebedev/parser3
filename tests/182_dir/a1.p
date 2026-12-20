@@ -18,6 +18,18 @@ partial
 a2<br />
 
 @CLASS
+d
+
+@BASE
+a
+
+@base[]
+^BASE:a1[]
+
+@name[]
+^a:a1[]
+
+@CLASS
 b
 
 @b1[]
