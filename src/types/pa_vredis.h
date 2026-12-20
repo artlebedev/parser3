@@ -8,7 +8,7 @@
 #ifndef PA_VREDIS_H
 #define PA_VREDIS_H
 
-#define IDENT_PA_VREDIS_H "$Id: pa_vredis.h,v 1.5 2026/12/12 03:26:47 moko Exp $"
+#define IDENT_PA_VREDIS_H "$Id: pa_vredis.h,v 1.6 2026/12/20 22:29:06 moko Exp $"
 
 #include "classes.h"
 #include "pa_vstateless_object.h"
@@ -59,18 +59,7 @@ public:
 			return result;
 
 		// any other name is a redis command
-		Method* method=new Method(
-			Method::CT_DYNAMIC,
-			0, MAX_REDIS_COMMAND_PARAMS,
-			0/*params_names*/, 0/*locals_names*/,
-			0/*parser_code*/, redis_command_method, false/*all_vars_local*/
-#ifdef OPTIMIZE_RESULT
-			, Method::RO_USE_WCONTEXT
-#endif
-#ifdef OPTIMIZE_CALL
-			, Method::CO_WITHOUT_WCONTEXT
-#endif
-			);
+		Method* method=new NATIVE_METHOD(Method::CT_DYNAMIC, 0, MAX_REDIS_COMMAND_PARAMS, redis_command_method, Method::CO_WITHOUT_WCONTEXT);
 		method->name=&aname;
 		return method->get_vjunction(*this);
 }

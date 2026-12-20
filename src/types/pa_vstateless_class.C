@@ -11,7 +11,7 @@
 #include "pa_symbols.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VSTATELESS_CLASS_C="$Id: pa_vstateless_class.C,v 1.73 2026/12/18 19:31:25 moko Exp $" IDENT_PA_VSTATELESS_CLASS_H IDENT_PA_METHOD_H;
+volatile const char * IDENT_PA_VSTATELESS_CLASS_C="$Id: pa_vstateless_class.C,v 1.74 2026/12/20 22:29:06 moko Exp $" IDENT_PA_VSTATELESS_CLASS_H IDENT_PA_METHOD_H;
 
 THREAD_LOCAL bool VStateless_class::gall_vars_local=false;
 
@@ -53,18 +53,7 @@ void VStateless_class::add_native_method(
 #endif
 	) {
 
-	Method* method=new Method(
-		call_type,
-		min_numbered_params_count, max_numbered_params_count,
-		0/*params_names*/, 0/*locals_names*/,
-		0/*parser_code*/, native_code, false/*all_vars_local*/
-#ifdef OPTIMIZE_RESULT
-		, Method::RO_USE_WCONTEXT
-#endif
-#ifdef OPTIMIZE_CALL
-		, call_optimization
-#endif
-		);
+	Method* method=new NATIVE_METHOD(call_type, min_numbered_params_count, max_numbered_params_count, native_code, call_optimization);
 
 	const String& name=*new String(cstr_name);
 #ifdef SYMBOLS_CACHING

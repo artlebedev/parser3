@@ -8,7 +8,7 @@
 #ifndef PA_METHOD_H
 #define PA_METHOD_H
 
-#define IDENT_PA_METHOD_H "$Id: pa_method.h,v 1.40 2026/12/12 13:11:36 moko Exp $"
+#define IDENT_PA_METHOD_H "$Id: pa_method.h,v 1.41 2026/12/20 22:29:06 moko Exp $"
 
 #define OPTIMIZE_CALL
 #define OPTIMIZE_RESULT
@@ -159,5 +159,22 @@ public:
 		return junction_template->get(aself);
 	}
 };
+
+#ifdef OPTIMIZE_RESULT
+#	define NATIVE_METHOD_O_R , Method::RO_USE_WCONTEXT
+#else
+#	define NATIVE_METHOD_O_R
+#endif
+
+#ifdef OPTIMIZE_CALL
+#	define NATIVE_METHOD_O_C(call_optimization) , call_optimization
+#else
+#	define NATIVE_METHOD_O_C(call_optimization)
+#endif
+
+#define NATIVE_METHOD(call_type, min_numbered_params_count, max_numbered_params_count, native_code, call_optimization) \
+	Method(call_type, min_numbered_params_count, max_numbered_params_count, \
+		0/*params_names*/, 0/*locals_names*/, 0/*parser_code*/, native_code, false/*all_vars_local*/ \
+		NATIVE_METHOD_O_R NATIVE_METHOD_O_C(call_optimization))
 
 #endif
