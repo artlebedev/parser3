@@ -1,14 +1,14 @@
 Content-Type: text/html
-Content-Length: 440
+Content-Length: 439
 
 NaN:
 Exception type: number.format,
-Source: double,
+Source: NaN,
 Comment: invalid number (double)
 NaN:0
 Inf:
 Exception type: number.format,
-Source: double,
+Source: INFINITY,
 Comment: out of range (double)
 Inf:0
 SQRT(-1):

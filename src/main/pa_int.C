@@ -10,7 +10,7 @@
 #include "pa_string.h"
 #include "pa_exception.h"
 
-volatile const char * IDENT_PA_INT_C="$Id: pa_int.C,v 1.13 2026/12/13 21:56:25 moko Exp $" IDENT_PA_INT_H;
+volatile const char * IDENT_PA_INT_C="$Id: pa_int.C,v 1.14 2026/12/21 00:55:15 moko Exp $" IDENT_PA_INT_H;
 
 #ifdef PA_WIDE_INT
 int check4int(pa_wint avalue){
@@ -202,6 +202,9 @@ double pa_atod(const char* str, const String* problem_source /* never null */) {
 	while(const char c=*error_pos++)
 		if(!isspace(c))
 			throw Exception("number.format", problem_source, "invalid number (double)");
+
+	if(!pa_finite(result))
+		throw Exception("number.format", problem_source, pa_isnan(result) ? "invalid number (double)" : "out of range (double)");
 
 	return negative ? -result : result;
 }

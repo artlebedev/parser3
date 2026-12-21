@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 1187
+Content-Length: 1450
 
 11110000000000000000000000000000
 -11110000000000000000000000000000
@@ -40,3 +40,13 @@ Exception type: number.format,
 Source: inc,
 Comment: out of range (double)
 overflow keeps the value: 1.7e+308
+Exception type: number.format,
+Source: nan,
+Comment: invalid number (double)
+Exception type: number.format,
+Source: nan,
+Comment: invalid number (double)
+Exception type: number.format,
+Source: nan,
+Comment: invalid number (double)
+the values are kept: 1.7e+308 2

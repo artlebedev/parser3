@@ -59,5 +59,12 @@ $d(^math:pow(10;308)*1.7)
 ^try-catch{ ^d.inc($d) }
 overflow keeps the value: ^print[$d]
 
+# nan, inf and 1e999 are not numbers in a code parameter and in a string either
+$n[nan]
+^try-catch{ ^d.mod{$n} }
+^try-catch{ ^i.mul{$n} }
+^try-catch{ ^n.format[%f] }
+the values are kept: ^print[$d] $i
+
 @print[s]
 $result[^s.replace[e+0;e+]]

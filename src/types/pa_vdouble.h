@@ -8,7 +8,7 @@
 #ifndef PA_VDOUBLE_H
 #define PA_VDOUBLE_H
 
-#define IDENT_PA_VDOUBLE_H "$Id: pa_vdouble.h,v 1.82 2026/12/18 15:56:47 moko Exp $"
+#define IDENT_PA_VDOUBLE_H "$Id: pa_vdouble.h,v 1.83 2026/12/21 00:55:15 moko Exp $"
 
 // includes
 
@@ -19,21 +19,6 @@
 // defines
 
 #define VDOUBLE_TYPE "double"
-
-// double validation defines
-
-#ifdef _MSC_VER
-#include <float.h>
-#define pa_isnan(d) _isnan(d)
-#define pa_finite(d) _finite(d)
-#else
-#define pa_isnan(d) isnan(d)
-#ifdef HAVE_ISFINITE
-#define pa_finite(d) isfinite(d)
-#else
-#define pa_finite(d) finite(d)
-#endif
-#endif
 
 // externs
 

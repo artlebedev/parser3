@@ -8,9 +8,7 @@
 #ifndef PA_INT_H
 #define PA_INT_H
 
-#define IDENT_PA_INT_H "$Id: pa_int.h,v 1.9 2026/12/13 22:47:48 moko Exp $"
-
-// includes
+#define IDENT_PA_INT_H "$Id: pa_int.h,v 1.10 2026/12/21 00:55:15 moko Exp $"
 
 #include "pa_memory.h"
 #include "pa_types.h"
@@ -29,6 +27,21 @@ int check4int(pa_wint avalue);
 typedef int pa_wint;
 typedef uint pa_uwint;
 inline int check4int(pa_wint avalue){ return avalue; }
+#endif
+
+// double validation defines
+
+#ifdef _MSC_VER
+#include <float.h>
+#define pa_isnan(d) _isnan(d)
+#define pa_finite(d) _finite(d)
+#else
+#define pa_isnan(d) isnan(d)
+#ifdef HAVE_ISFINITE
+#define pa_finite(d) isfinite(d)
+#else
+#define pa_finite(d) finite(d)
+#endif
 #endif
 
 inline int clip2int(double value) {
