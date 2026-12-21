@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 1027
+Content-Length: 1074
 
 6<br>
 13<br>
@@ -32,3 +32,4 @@ double
 22. a class constant should not be changed too:
 constant cannot be changed 3.14159265358979,
 constant cannot be changed 1 int
+23. ^return gives a copy of a literal: 1 1 1 .

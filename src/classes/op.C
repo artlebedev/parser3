@@ -23,7 +23,7 @@
 #include "syslog.h"
 #endif
 
-volatile const char * IDENT_OP_C="$Id: op.C,v 1.301 2026/12/19 02:05:29 moko Exp $";
+volatile const char * IDENT_OP_C="$Id: op.C,v 1.302 2026/12/21 21:39:03 moko Exp $";
 
 // defines
 
@@ -300,7 +300,7 @@ static void _continue(Request& r, MethodParams& params) {
 static void _return(Request& r, MethodParams& params) {
 	VMethodFrame& caller=*r.get_method_frame()->caller();
 	if(params.count())
-		r.put_element(caller, Symbols::RESULT_SYMBOL, &r.process(params[0]));
+		r.put_element(caller, Symbols::RESULT_SYMBOL, &copy_literal(r.process(params[0])));
 	r.set_skip_return(caller);
 }
 

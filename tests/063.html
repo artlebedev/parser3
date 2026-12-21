@@ -45,6 +45,14 @@ $n vs $var
 22. a class constant should not be changed too:
       ^try{ ^math:PI.mul(2) }{ $exception.handled(true) $exception.comment } $math:PI,
       ^try{ ^xnode:ELEMENT_NODE.inc[] }{ $exception.handled(true) $exception.comment } $xnode:ELEMENT_NODE $xnode:ELEMENT_NODE.CLASS_NAME
+23. ^^return gives a copy of a literal: ^for[i](1;3){ ^return_inc[] }[ ].
+
+@return_inc[][j]
+$j[^json:parse[[{}]; $.object[$return0] ]]
+^j.0.inc[] $j.0
+
+@return0[k;v]
+^return(0)
 
 @param[n]
 ^n.inc[] $n
