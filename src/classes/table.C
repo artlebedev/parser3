@@ -26,7 +26,7 @@
 #include "pa_array.h"
 #include "pa_varray.h"
 
-volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.396 2026/12/21 03:27:52 moko Exp $";
+volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.397 2026/12/21 16:40:16 moko Exp $";
 
 // class
 
@@ -643,8 +643,16 @@ static void _save(Request& r, MethodParams& params) {
 
 	uint64_t size;
 	time_t atime, mtime, ctime;
-	if(do_append && file_stat(file_spec, size, atime, mtime, ctime, false) && size) // an empty file gets the column names too
+	char last='\n';
+
+	// @todo: check the file and write it under one lock: file_write_action_under_lock with own action, csv made before the lock
+	// NOW: the check and the write are separate, concurrent appends can write the column names twice or an extra line break,
+	// use a lock on .csv.lock for them: ^file:lock[file.csv.lock]{ ^t.save[append;file.csv] }
+
+	if(do_append && file_stat(file_spec, size, atime, mtime, ctime, false) && size){ // an empty file gets the column names too
 		output_column_names=false;
+		file_read_binary(file_spec, false, &last, size-1, 1); // a file without the last line break gets it
+	}
 
 	TableControlChars control_chars;
 	if(param_index<params.count())
@@ -661,6 +669,8 @@ static void _save(Request& r, MethodParams& params) {
 
 #ifdef USE_STRINGSTREAM
 	pa_stringstream ost(std::stringstream::out);
+	if(last != '\n')
+		ost << '\n';
 
 	table_to_csv(ost, table, control_chars, output_column_names);
 
@@ -670,6 +680,8 @@ static void _save(Request& r, MethodParams& params) {
 		file_write(r.charsets, file_spec, data_cstr, data.length(), true /* as text */, do_append);
 #else
 	String sdata;
+	if(last != '\n')
+		sdata << "\n";
 
 	table_to_csv(sdata, table, control_chars, output_column_names);
 

@@ -43,6 +43,22 @@ $tNamelessNew[^table::load[nameless;$sFileNameless]]
 
 ^print[Nameless without encloser;$tNamelessNew]<br />
 
+$sFileAppend[158.append]
+$tAppend[^table::create{id	price
+2	200}]
+
+$fAppend[^file::create[text;$sFileAppend;id	price
+1	100]]
+^fAppend.save[text;$sFileAppend]
+^tAppend.save[append;$sFileAppend]
+^print[Appended to a file without the last line break;^table::load[$sFileAppend]]<br />
+
+$fAppend[^file::create[text;$sFileAppend;id	price]]
+^fAppend.save[text;$sFileAppend]
+^tAppend.save[append;$sFileAppend]
+^print[Appended to the column names without the line break;^table::load[$sFileAppend]]<br />
+^file:delete[$sFileAppend]
+
 @print[sTitle;tTable][tColumn;i]
 $tColumn[^tTable.columns[]]
 <table border="1">

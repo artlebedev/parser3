@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 1926
+Content-Length: 2308
 
 <table border="1">
 <caption>Origin</caption>
@@ -146,5 +146,26 @@ Pen</td><td>12</td>
 </tr>
 <tr>
 <td>Pen</td><td>12</td>
+</tr>
+</table><br />
+<table border="1">
+<caption>Appended to a file without the last line break</caption>
+<tr>
+<th>id</th><th>price</th>
+</tr>
+<tr>
+<td>1</td><td>100</td>
+</tr>
+<tr>
+<td>2</td><td>200</td>
+</tr>
+</table><br />
+<table border="1">
+<caption>Appended to the column names without the line break</caption>
+<tr>
+<th>id</th><th>price</th>
+</tr>
+<tr>
+<td>2</td><td>200</td>
 </tr>
 </table><br />
