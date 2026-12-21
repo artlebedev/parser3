@@ -1,4 +1,565 @@
+2026-12-21  moko
+
+	* src/classes/hash.C, tests/014.html, tests/results/014.processed:
+	  ^hash.intersects: a hash with only _default doesn't intersect
+	  itself
+
+	* src/main/pa_int.C, tests/275.html, tests/397.html,
+	  tests/results/275.processed, tests/results/397.processed: a
+	  string like -0.00 is converted to 0, not -0: ^string.format gave
+	  -0.00 while ^eval gave 0.00
+
+	* src/main/pa_int.C, tests/275.html, tests/results/275.processed:
+	  0x without hex digits is an invalid number for int and double
+
+	* src/types/pa_vdouble.h, tests/275.html,
+	  tests/results/275.processed: ^double.mod, mul and div give 0
+	  instead of -0, as the double constructor does
+
+	* src/include/pa_int.h, src/main/pa_int.C, src/types/pa_vdouble.h,
+	  tests/275.html, tests/results/275.processed,
+	  tests/results/325.processed: pa_atod doesn't take nan, inf and
+	  out of range numbers
+
+	* src/classes/table.C, tests/200.html, tests/results/200.processed:
+	  table.sort sorts the table in place, so the value of
+	  ^table.foreach sees it and no longer shares the rows with the
+	  unsorted copy
+
+	* src/: include/pa_code_cache.h, main/compile.tab.C,
+	  main/pa_code_cache.C: httpd code cache: check for case when is
+	  compiled again when $MAIN:LOCALS of the request differs from the
+	  config run, known limitations noted
+
+	* tests/: 182.html, 182_dir/a1.p, results/182.processed: TO-DO:
+	  ^BASE: and ^ancestor: in a class derived before its base was
+	  replaced get the new class while the inherited methods are old
+
+	* src/types/: pa_method.h, pa_vredis.h, pa_vstateless_class.C:
+	  NATIVE_METHOD() hides the parser code arguments and #ifdefs of
+	  the native method constructor
+
+2026-12-19  moko
+
+	* tests/: 063.html, results/063.processed: test for a method
+	  reference of a numeric literal parameter keeps the literal after
+	  the parameter is changed (related to bug #1328)
+
+	* src/main/compile_tools.C, tests/063.html,
+	  tests/results/063.processed: numbers like .5 are literals too:
+	  ^p(.5) passed a string (related to bug #1328)
+
+	* tests/: 063.html, results/063.processed: test for a negative
+	  number is a numeric literal too: ^p(-5) passed an expression
+	  evaluated on each read, so ^n.dec[] in the method was lost
+	  (related to bug #1328)
+
+	* src/main/compile.y: a negative number is a numeric literal too:
+	  ^p(-5) passed an expression evaluated on each read, so ^n.dec[]
+	  in the method was lost (related to bug #1328)
+
+	* tests/: 182.html, results/182.processed, 182_dir/a9.p: test for
+	  @OPTIONS given before partial were silently lost when an existing
+	  class was extended: now a compile error
+
+	* src/main/: compile.C, compile.y, compile_tools.h: @OPTIONS given
+	  before partial were silently lost when an existing class was
+	  extended: now a compile error
+
+	* src/include/pa_request.h, tests/182.html, tests/182_dir/a8.p,
+	  tests/results/182.processed: ^use with $.replace(true) did not
+	  replace classes declared after an @USE in the file
+
+	* tests/: 063.html, results/063.processed: test for a numeric
+	  literal in *args is stored as a copy, as in arrays: ^inc on a
+	  copy of $args changed the original instead (related to bug #1328)
+
+	* src/: classes/double.C, types/pa_vmethod_frame.h: a numeric
+	  literal in *args is stored as a copy, as in arrays: ^inc on a
+	  copy of $args changed the original instead (related to bug #1328)
+
+	* tests/: 400.html, results/400.processed: a method writing a void
+	  gives an empty string on the first call and void on the next
+	  ones, written directly by the call optimization
+
+	* src/classes/op.C, tests/487.html, tests/results/487.processed:
+	  ^return, ^break or ^continue in finally or in the catch code not
+	  handling the exception stayed pending after the exception was
+	  caught outside
+
+	* tests/: 295.html, results/295.processed: without locals $match
+	  and $exception stay as void in the object fields after the
+	  replacement code and ^try
+
+	* src/types/pa_vmethod_frame.C, src/types/pa_vmethod_frame.h,
+	  tests/376.html, tests/results/376.processed: a method call
+	  interrupted by ^break or ^continue, even in its params, marked
+	  the method as writing without $result and the next calls lost it:
+	  the result optimization is set at the end of a completed call
+
+2026-12-18  moko
+
+	* src/classes/op.C, tests/027.html, tests/029.html, tests/041.html,
+	  tests/200.html, tests/431.html, tests/results/027.processed,
+	  tests/results/029.processed, tests/results/041.processed,
+	  tests/results/200.processed, tests/results/431.processed: ^eval
+	  accepts a constant like ^eval(42)[%04d]; locate and sort still
+	  need an expression
+
+	* src/: classes/op.C, types/pa_vstateless_class.C,
+	  types/pa_vstateless_class.h: $MAIN:LOCALS should be reset before
+	  each request to avoid @conf[] compiled with previous value
+
+	* src/main/pa_request.C: @USE: threads should not share one options
+	  hash, also affected nested @use[]
+
+	* src/: include/pa_config_includes.h, include/pa_os.h,
+	  main/pa_os.C: $response:timeout on macOS: the libdispatch timer
+	  signals the thread (adopted Sumo patch, implements feature #1327)
+
+	* tests/: 063.html, results/063.processed: test for a numeric
+	  literal passed as a parameter or into an array or hash.set was
+	  changed by ^inc and co for all the calls (related to bug #1328)
+
+	* src/: classes/array.C, classes/double.C, classes/hash.C,
+	  classes/op.C, main/compile_tools.C, types/pa_value.h,
+	  types/pa_vdouble.h, types/pa_vmethod_frame.h: a numeric literal
+	  passed as a parameter or into an array or hash.set was changed by
+	  ^inc and co for all the calls, now the parameter gets a copy to
+	  change, arrays and hash.set store a copy, changing it in another
+	  method is an exception (fixes bug #1328)
+
+	* src/classes/table.C, tests/071.html, tests/results/071.processed:
+	  ^table.join[] into a named table keeps the cells after the
+	  columns of the source, as copy and select
+
+	* src/classes/table.C, tests/313.html, tests/results/313.processed:
+	  ^table.flip[] of a named table keeps the cells after the columns,
+	  as of a nameless one
+
+	* src/classes/table.C, tests/268.html, tests/results/268.processed:
+	  ^table.cells[] of an empty table is an empty array
+
+	* src/main/pa_charsets.C, tests/490.html,
+	  tests/results/490.processed: charsets: UTF8 is a synonym of
+	  UTF-8, as a common misspelling
+
+	* src/types/pa_vform.C: an empty multipart boundary is an error as
+	  a missing one
+
+	* src/types/pa_vform.C, tests/httpd/ok.log: header size check
+	  extended
+
+	* src/classes/curl.C, tests/339-curl.html,
+	  tests/results/339-curl.processed: curl:load: a binary with an
+	  explicit content-type without a charset keeps the charset of the
+	  server, as file::create keeps the copied one (related to feature
+	  #1325)
+
+	* src/types/pa_vfile.C, tests/489.html,
+	  tests/results/339-curl.processed, tests/results/339.processed,
+	  tests/results/343.processed, tests/results/489.processed:
+	  json:string of a file: the content-type has the charset parameter
+	  if the charset is explicit or the parameter was removed, for
+	  restoring as before (related to feature #1325)
+
+	* src/types/pa_vfile.C, tests/489.html,
+	  tests/results/489.processed: file.save in text mode with a
+	  charset skips the BOM of a binary as on loading a text
+
+	* src/types/pa_vfile.C, src/types/pa_vfile.h, src/types/pa_vmail.C,
+	  tests/490.html, tests/results/490.processed: output_charset added
+	  and mail:send uses same logic
+
+	* src/types/pa_vfile.C, src/types/pa_vfile.h, tests/451-curl.html,
+	  tests/results/451-curl.processed: file: a binary copy with a
+	  known charset keeps the removed charset parameter for a text made
+	  from it
+
+	* src/types/pa_vfile.C, tests/489.html, tests/490.html,
+	  tests/results/339-curl.processed, tests/results/339.processed,
+	  tests/results/489.processed, tests/results/490.processed: file: a
+	  binary keeps a known charset of its content-type as $f.charset,
+	  it was lost on renaming, ignored by save in text mode and by
+	  mail:send (related to feature #1325)
+
+	* tests/: 451-curl.html, results/237.processed,
+	  results/451-curl.processed: tests for file output: the charset
+	  parameter removed from a content-type is added back to any type,
+	  the explicit charset of the bytes too (related to feature #1325)
+
+	* src/types/: pa_vfile.C, pa_vfile.h: file output: the charset
+	  parameter removed from a content-type is added back to any type,
+	  the explicit charset of the bytes too (related to feature #1325)
+
+	* src/types/: pa_vfile.C, pa_vfile.h: VFile::set_mode ->
+	  set_text_mode
+
+2026-12-17  moko
+
+	* src/classes/json.C, tests/255.html, tests/results/255.processed:
+	  json:parse: the error message with a single-byte source charset
+	  shows the json in it and the pointer at the error
+
+	* src/main/utf8-to-lower.inc, src/main/utf8-to-upper.inc,
+	  tests/484.html, tests/results/484.processed: ^string.upper/lower
+	  in UTF-8: greek iota became a combining char, mu and final sigma
+	  were kept lowercase, lower made final sigma and greek symbols
+	  letters and threw an exception on the ohm sign
+
+	* etc/parser3.charsets/: cp866.cfg, koi8-r.cfg, koi8-u.cfg,
+	  windows-1254.cfg, windows-1257.cfg: no-break space is a
+	  white-space
+
+	* etc/parser3.charsets/x-mac-cyrillic.cfg: x-mac-cyrillic: the
+	  serbian, macedonian and ukrainian letters had no case and were
+	  not letters for regex
+
+	* src/classes/file.C, tests/370.html, tests/results/370.processed:
+	  file::exec, file::cgi: URI pieces of a $.stdin string are in the
+	  charset of the script as in env and argv
+
+	* src/types/pa_vmail.C, tests/493.html,
+	  tests/results/493.processed: mail parsing: text parts are
+	  transcoded to the source charset as the headers, the chars absent
+	  there were lost
+
+	* src/types/pa_vmail.C, tests/480.html,
+	  tests/results/480.processed: mail:send: a nested message no
+	  longer changes the charset of the file names of the outer one
+
+	* src/classes/curl.C, tests/491-curl.html,
+	  tests/results/491-curl.processed: curl:load: the file name is
+	  taken from the URL as given, it was from the URL transcoded to
+	  $.charset
+
+	* src/types/pa_vmail.C, tests/490.html,
+	  tests/results/235.processed, tests/results/490.processed:
+	  mail:send: a text attachment in the source charset is labeled
+	  with it as in $f.charset, only an explicit charset was
+
+	* src/classes/file.C, tests/492.html, tests/results/492.processed:
+	  file::base64, file::exec: a text skips the BOM and takes the
+	  charset from it as on loading
+
+	* src/types/pa_vfile.C, src/types/pa_vfile.h, tests/490.html,
+	  tests/results/490.processed: mail:parse, $mail:received: the BOM
+	  of an attachment in a known charset is skipped as in
+	  ^file::create[text] from a binary
+
+	* src/main/pa_http.C, tests/491.html, tests/results/491.processed:
+	  file::load, http: the non-ASCII chars of the URL are transcoded
+	  to the remote charset once, they were transcoded twice with
+	  $.charset
+
+	* src/main/untaint.C, tests/480.html, tests/results/293.processed:
+	  taint mail-header: the encoded-words are labeled with the source
+	  charset of the bytes, not with the mail charset left by the last
+	  mail:send or UTF-8 by default
+
+	* src/include/pa_charsets.h, src/main/pa_charsets.C,
+	  src/main/pa_common.C, src/types/pa_vfile.C, src/types/pa_vfile.h,
+	  src/types/pa_vmail.C, tests/490.html,
+	  tests/results/490.processed: mail: an attachment in a known
+	  charset is a text file in this chatsert with the bytes "as is",
+	  fix_line_break called only when .text is accessed
+
+	* src/main/pa_request.C, tests/464.html,
+	  tests/results/464.processed: response:stream: a text file with an
+	  explicit charset is transcoded from it to $response:charset
+	  (related to feature #1306)
+
+	* tests/: 489.html, results/489.processed: test xdoc.file now a
+	  text in its encoding; file::base64 and file::cgi text without
+	  $.charset keep the charset of the content-type as the charset of
+	  the bytes (related to feature #1325)
+
+	* src/: classes/file.C, classes/xdoc.C, types/pa_vfile.C,
+	  types/pa_vfile.h: xdoc.file now a text in its encoding;
+	  file::base64 and file::cgi text without $.charset keep the
+	  charset of the content-type as the charset of the bytes, it was
+	  replaced by the source one; (related to feature #1325)
+
+2026-12-16  moko
+
+	* src/types/pa_vmail.C, tests/235.html,
+	  tests/results/235.processed, tests/results/auto.p: mail:send: the
+	  attachment of a text/* type gets the explicit charset of the
+	  file, if $.content-type is not given
+
+	* tests/httpd/: 058.txt, 059.txt, ok.log, site/range.html: test for
+	  If-Range not matching Last-Modified sends the whole file
+
+	* src/main/pa_request.C: If-Range not matching Last-Modified sends
+	  the whole file
+
+	* src/classes/date.C, tests/057.html, tests/results/057.processed:
+	  date::create: the numbers are taken without the whitespace around
+	  them, '10  :10:10' was a date too
+
+	* src/classes/date.C, tests/057.html, tests/results/057.processed:
+	  date::create: leading whitespace is skipped, '  10:10:10' was
+	  taken as the date 0010-10-10
+
+	* src/classes/curl.C: curl: the code of the charset option is
+	  processed once
+
+	* src/main/pa_common.C: content-type: the charset parameter ends at
+	  a space or tab too
+
+	* src/: classes/file.C, classes/mail.C, classes/memcached.C,
+	  classes/op.C, classes/string.C, main/pa_http.C: all options given
+	  as code are processed.
+
+	* src/classes/table.C, tests/268.html, tests/results/268.processed:
+	  table.save and csv-string of a nameless table: the column names
+	  are by the longest row
+
+	* src/classes/op.C: ^cache: the code running longer than $.extend
+	  does not replace the copy renewed by the other one meanwhile, nor
+	  cuts it when its own lifespan is over; tests/cache (related to
+	  feature #1153)
+
+	* src/types/pa_vfile.C, tests/256.html,
+	  tests/results/256.processed: json:string of a file: the user
+	  handlers are used for its fields too
+
+	* src/classes/date.C, src/include/pa_request.h,
+	  src/main/pa_request.C, src/types/pa_vdate.C,
+	  src/types/pa_vdate.h, tests/131.html,
+	  tests/results/131.processed, tests/results/411.processed: date:
+	  the default TZ is per request and TZ switching is serialized
+	  between threads, thread safe gmtime and localtime of today;
+	  iso-string offset is the offset of the date, summer time included
+
+	* src/main/pa_http.C, tests/httpd/code-cache/ok.log,
+	  tests/httpd/code-cache/run_tests.sh,
+	  tests/httpd/code-cache/site/config.p,
+	  tests/httpd/response-timeout/ok.log,
+	  tests/httpd/response-timeout/run_tests.sh: sequential spelling
+
+	* src/types/pa_vtable.C, tests/results/256.processed: json:string
+	  of a table: an empty row is [] in the array and compact modes
+	  too, the closing quote is added once per row in all modes
+
+	* src/main/pa_request.C: $json:array is reset when a request starts
+	  (for httpd sequential mode)
+
+	* src/classes/math.C, tests/397.html, tests/results/397.processed:
+	  math:convert: the alphabet lookup table is local
+
+	* tests/console/: ok.log, run_tests.sh: tests for the leading . and
+	  .. of relative command line names are taken from the current
+	  directory (related to feature #1324)
+
+	* src/targets/cgi/parser3.C: parser3: the leading . and .. of
+	  relative command line names are taken from the current directory,
+	  no double slash when it is the root (related to feature #1324)
+
+2026-12-15  moko
+
+	* src/classes/file.C, src/types/pa_vfile.C, src/types/pa_vfile.h,
+	  tests/httpd/ok.log, tests/httpd/site/vfile.html,
+	  tests/httpd/057.txt: file::create: an explicit $.charset is
+	  remembered also when it is the source charset, the text was
+	  transcoded to $response:charset on output
+
+	* src/classes/curl.C, src/main/pa_request.C, src/types/pa_vform.C,
+	  tests/httpd/ok.log: $form: an uploaded file gets the type by its
+	  extension, $MIME-TYPES cached only if defined
+
+	* src/: main/pa_request.C, types/pa_vform.C, types/pa_vform.h:
+	  VForm takes the Request instead of its charsets and request_info
+
+	* src/classes/reflection.C, src/types/pa_vclass.C,
+	  src/types/pa_vclass.h, tests/276.html, tests/383.html,
+	  tests/results/276.processed, tests/results/383.processed:
+	  reflection: delete of a static field removes it from the derived
+	  classes too; stack: code in *args is void as in the other
+	  arguments
+
+	* src/main/pa_http.C, tests/097.html, tests/223-curl.html,
+	  tests/223.html, tests/results/097.processed,
+	  tests/results/223-curl.processed, tests/results/223.processed:
+	  file::load: a URL with a query right after the host
+	  (http://host?a=1) works; a nameless file in a multipart $.form is
+	  sent with filename="noname.dat"
+
+	* src/types/pa_vform.C, tests/httpd/056.txt, tests/httpd/ok.log:
+	  $form: an unknown charset of the POST is ignored as none instead
+	  of throwing
+
+	* src/: classes/curl.C, include/pa_common.h, main/pa_common.C,
+	  main/pa_http.C: file::load, curl:load: an unknown charset of the
+	  server response is ignored as none instead of throwing; the
+	  header keeps it
+
+	* src/include/pa_charset.h, src/main/execute.C,
+	  src/main/pa_charset.C, tests/476.html,
+	  tests/results/476.processed: string comparison lt/gt/le/ge uses
+	  the sort order (cyrillic letters in their alphabetical places,
+	  related to bug #49)
+
+	* tests/: 388-sql.html, 489.html, results/388-sql.processed,
+	  results/489.processed: tests for NULL or empty content-type
+	  column gives the type by the name instead of an empty one and the
+	  content-type by a URL name ignores its query
+
+	* src/classes/file.C: NULL or empty content-type column gives the
+	  type by the name instead of an empty one
+
+	* src/types/pa_vfile.C: file: the content-type by a URL name
+	  ignores its query
+
+	* src/classes/file.C, tests/388-sql.html,
+	  tests/results/388-sql.processed: parser3: file::sql gives an
+	  empty file for an empty or NULL value instead of "produced no
+	  result"
+
+	* src/types/pa_vdouble.h, tests/275.html,
+	  tests/results/275.processed: double: inc/dec/mul/div throw
+	  number.format on overflow, as expressions do
+
 2026-12-14  moko
+
+	* src/types/pa_vfile.C, tests/httpd/055.txt, tests/httpd/ok.log,
+	  tests/httpd/site/vfile.html: file: the charset is added to a
+	  text/* content-type of any case on output (related to feature
+	  #1325)
+
+	* src/types/pa_vfile.C, tests/489.html,
+	  tests/results/489.processed: file: line breaks of a binary
+	  content are fixed in the text of a file in a non-source charset
+	  (related to feature #1325)
+
+	* src/classes/file.C: file::exec/cgi pass CONTENT_LENGTH of
+	  $.stdin, 0 without it: the request body is never passed to the
+	  program
+
+	* src/classes/regex.C, tests/212.html, tests/results/212.processed:
+	  egex::create with a regex-object throws on non-empty options
+	  instead of ignoring them, as match does
+
+	* src/classes/file.C, tests/370.html, tests/489.html,
+	  tests/results/370.processed, tests/results/489.processed:
+	  file::create from a binary takes its charset if the explicit
+	  content-type has none; file::exec/cgi transcode a text file stdin
+	  from its charset and pass its length as CONTENT_LENGTH (related
+	  to feature #1325)
+
+	* src/classes/curl.C: сurl:load $.httppost sends a file with its
+	  own content-type and the charset of the bytes for text/*, as
+	  file::load $.form does
+
+	* tests/: 223-curl.html, 223.html, results/223-curl.processed,
+	  results/223.processed, results/451-curl.processed: curl:load
+	  $.httppost sends a file with its own content-type and the charset
+	  of the bytes for text/*, as file::load $.form does; tests 223,
+	  223-curl check the part types (related to feature #1325)
+
+	* tests/: 223-curl.html, 223.html, 480.html, 482.html,
+	  results/223-curl.processed, results/480.processed,
+	  results/482.processed: tests 223, 223-curl: a line break in a
+	  header name is checked directly as the header with the replaced
+	  name is dropped by Apache 2.4
+
+	* src/: main/pa_http.C, types/pa_vfile.C, types/pa_vfile.h:
+	  file::load: multipart file parts get the file's content-type
+	  again, text/* with the charset of the bytes (implements item 89,
+	  the reasons of the revert are gone)
+
+	* tests/: 339-curl.html, 339.html, 489.html, httpd/047.txt,
+	  httpd/048.txt, httpd/049.txt, httpd/050.txt, httpd/051.txt,
+	  httpd/052.txt, httpd/053.txt, httpd/054.txt, httpd/ok.log,
+	  httpd/site/vfile.html, results/339-curl.processed,
+	  results/339.processed, results/343.processed,
+	  results/344.processed, results/367-curl.processed,
+	  results/489.processed: tests for the charset of the bytes is kept
+	  (file::create $.charset, xdoc.file) and added to text/*
+	  content-type on output added (related to feature #1325)
+
+	* src/: classes/file.C, classes/xdoc.C, main/pa_request.C,
+	  types/pa_vfile.C, types/pa_vfile.h: file: binary is not
+	  transcoded on output, the charset of the bytes is kept
+	  (file::create $.charset, xdoc.file) and added to text/*
+	  content-type on output, content-type has no charset when it is
+	  known, $f.charset (implements feature #1325)
+
+	* src/classes/file.C: file:copy: a partial write is continued, a
+	  failed one throws file.write
+
+	* src/classes/reflection.C, tests/383.html,
+	  tests/results/383.processed: reflection:stack: named parameters
+	  are listed in args, not in locals
+
+	* src/classes/file.C, tests/459.html, tests/results/459.processed:
+	  file:fullpath: file:///root without a trailing slash is the
+	  document root itself, not outside of it
+
+	* src/targets/cgi/parser3.C: parser3: -d option sets the document
+	  root directory in console and httpd modes, the current directory
+	  by default (implements feature #1324)
+
+	* src/types/pa_vform.C, tests/httpd/045.txt, tests/httpd/046.txt,
+	  tests/httpd/ok.log: $form: multipart parameters without a space
+	  after ';' are recognized, the charset from Content-Type is used
+	  for multipart as for urlencoded
+
+	* tests/: 488.html, results/488.processed: test for the result of
+	  the code with ^return/^break/^continue is not cached
+
+	* src/classes/op.C: ^cache: the result of the code with
+	  ^return/^break/^continue is not cached, the cached copy can't
+	  repeat them
+
+	* src/classes/op.C, src/include/pa_request.h, tests/487.html,
+	  tests/results/487.processed: try/finally, loop delimiters:
+	  ^return of a method called in finally or a delimiter keeps the
+	  pending ^return, an exception in catch/finally cancels the
+	  pending break/continue/return
+
+	* src/classes/table.C: table.save[append]: an existing empty file
+	  gets the column names too
+
+	* src/classes/curl.C: curl: file content-type in httppost is a
+	  header value, not uri-encoded
+
+	* src/main/pa_http.C: file::load: multipart file parts get the type
+	  by the file name again, the file's content-type can be a hash or
+	  have a stale charset (reverts the previous change)
+
+	* src/classes/math.C: math:convert: first char of an 8-bit alphabet
+	  is a valid digit, multibyte alphabet chars throw in UTF-8
+
+	* src/classes/xdoc.C, src/classes/xnode.C, src/types/pa_vxnode.C,
+	  tests/486.html, tests/results/486.processed: xml:
+	  getElementsByTagNameNS searches from the node, ns lookup by
+	  prefix and uri (removeAttributeNS etc), nodeValue of text not
+	  escaped twice, attributes keeps the first like getAttribute,
+	  createElementNS without prefix uses the default namespace
+
+	* src/main/pa_http.C: file::load: multipart form file parts get the
+	  file's content-type instead of the type by its name
+
+	* src/classes/image.C: image::measure: BMP with top-down rows
+	  (negative height) gets the right height
+
+	* src/types/pa_vmail.C: mail parser: part description is transcoded
+	  from UTF-8 like other fields
+
+	* src/main/pa_request.C: use: a failed search along
+	  $MAIN:CLASS_PATH is not remembered, so a later ^use can find the
+	  file
+
+	* tests/redis/ok.log: actualized
+
+	* src/classes/amqp.C: amqp delivery tag: expressions are evaluated,
+	  a hash or an array in headers or arguments is an error instead of
+	  its size
+
+	* src/classes/redis.C: redis protocol 3: inf and -inf scores are
+	  returned as strings, as in protocol 2, expressions are evaluated
+	  in command arguments
 
 	* src/lib/pcre/pa_pcre_internal.h, src/main/pa_string.C,
 	  src/types/pa_vregex.C, src/types/pa_vregex.h, tests/483.html,
