@@ -17,7 +17,7 @@
 #include "pa_vbool.h"
 #include "pa_vmethod_frame.h"
 
-volatile const char * IDENT_ARRAY_C="$Id: array.C,v 1.51 2026/12/21 03:27:52 moko Exp $";
+volatile const char * IDENT_ARRAY_C="$Id: array.C,v 1.52 2026/12/21 14:19:36 moko Exp $";
 
 // class
 
@@ -43,12 +43,12 @@ static void _copy_or_add(Request& r, MethodParams& params) {
 		Value& vsrc=params.as_no_junction(0, PARAM_ARRAY_OR_HASH);
 		VArray& self=GET_SELF(r, VArray);
 		ArrayValue& self_array=self.array();
-		self_array.invalidate(); // before put, an invalid index throws
 
 		if(VArray* src=dynamic_cast<VArray*>(&vsrc)) {
 			if(src==&self)
 				return;
 			if(self_array.count()){
+				self_array.invalidate(); // before put
 				for(ArrayValue::Iterator i(src->array()); i; i.next()){
 					if(i.value())
 						self_array.put(i.index(), i.value());
@@ -61,6 +61,7 @@ static void _copy_or_add(Request& r, MethodParams& params) {
 			HashStringValue* src_hash=vsrc.as_hash("param must be array or");
 			if(!src_hash)
 				return;
+			self_array.invalidate(); // before put, an invalid index throws, after as_hash, its @GET can count the array
 			for(HashStringValue::Iterator i(*src_hash); i; i.next()){
 				self_array.put(VArray::index(i.key()), i.value());
 			}

@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 2117
+Content-Length: 2186
 
 0.1 Exception type: number.format,
 Source: copy,
@@ -26,6 +26,11 @@ Comment: error
 "0":"v0",
 "5":"v5",
 "6":"v6"
+}
+0.6 @GET counts the array in add: 3 {
+"0":"v0",
+"1":"v1",
+"2":"v2"
 }
 join
 1.1 negative limit: [
