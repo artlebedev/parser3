@@ -10,7 +10,7 @@
 #include "pa_vstring.h"
 #include "pa_threads.h"
 
-volatile const char * IDENT_PA_VREGEX_C="$Id: pa_vregex.C,v 1.31 2026/12/14 01:46:44 moko Exp $" IDENT_PA_VREGEX_H;
+volatile const char * IDENT_PA_VREGEX_C="$Id: pa_vregex.C,v 1.32 2026/12/21 23:26:28 moko Exp $" IDENT_PA_VREGEX_H;
 
 // defines
 
@@ -126,13 +126,17 @@ void VRegex::set(Charset& acharset, const String* aregex, const String* aoptions
 	if(aregex->is_empty())
 		throw Exception(PARSER_RUNTIME, 0, "regexp is empty");
 
+	int options[2];
+	regex_options(aoptions, options); // before the fields: ^re.create[] with an invalid option keeps the regex
+
 	fcharset=&acharset;
 
 	fpattern=aregex->untaint_cstr(String::L_REGEX);
 
 	foptions_cstr=aoptions ? aoptions->cstr() : 0;
 
-	regex_options(aoptions, foptions);
+	foptions[0]=options[0];
+	foptions[1]=options[1];
 }
 
 

@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 280
+Content-Length: 369
 
 1. date: 2002-02-02 00:00:00
 2. table: 2 2
@@ -16,6 +16,7 @@ Content-Length: 280
 6. image: 2 x 3
 7. xdoc: b
 8. regex: a b c
+8.1 an invalid option keeps the regex: Exception: called with invalid option (a)(b)(c) X
 9. hashfile: Exception type: parser.runtime,
 Source: open,
 Comment: hashfile is already opened

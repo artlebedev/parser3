@@ -34,6 +34,7 @@ $m[^s.match[$r]]
 ^r.create[(a)(b)(c)]
 $m[^s.match[$r]]
 8. regex: $m.1 $m.2 $m.3
+8.1 an invalid option keeps the regex: ^try-catch-comment{ ^r.create[x;gu] } $r.pattern $r.options ^s.match[$r][]{X}
 
 $hf[^hashfile::open[463_a]]
 9. hashfile: ^try-catch{^hf.open[463_b]}
