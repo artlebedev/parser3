@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 1767
+Content-Length: 1830
 
 1 1.1 {
 "class":"file"
@@ -22,6 +22,7 @@ Content-Length: 1767
 6 1010
 6.1 -1010
 6.2 -1010
+6.3 the sign of zero is kept, the conversion is on strings: -0
 7 -10
 7.1 1221
 7.2 1010101
