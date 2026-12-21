@@ -26,7 +26,7 @@
 #include "pa_array.h"
 #include "pa_varray.h"
 
-volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.394 2026/12/18 01:34:50 moko Exp $";
+volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.395 2026/12/21 00:19:11 moko Exp $";
 
 // class
 
@@ -1121,7 +1121,6 @@ static void _sort(Request& r, MethodParams& params) {
 	bool reverse=params.count()>1 /*..[desc|asc|]*/ && params.as_no_junction(1, "order must not be code").as_string()=="desc"; // default=asc
 
 	Table& old_table=GET_SELF(r, VTable).table();
-	Table& new_table=*new Table(old_table.columns());
 
 	Table_seq_item* seq=new Table_seq_item[old_table.count()];
 	int i;
@@ -1152,14 +1151,13 @@ static void _sort(Request& r, MethodParams& params) {
 	// sort keys
 	qsort(seq, old_count, sizeof(Table_seq_item), key_values_are_strings?sort_cmp_string:sort_cmp_double);
 
-	// reorder table as they require in 'seq'
+	// reorder table as they require in 'seq', in place: the other values of the table, like in foreach, see it
+	old_table.clear();
 	for(i=0; i<old_count; i++)
-		new_table+=Table::element_type(seq[reverse?old_count-1-i:i].row);
+		old_table+=Table::element_type(seq[reverse?old_count-1-i:i].row);
+	old_table.set_current(0);
 
 	delete[] seq;
-
-	// replace any previous table value
-	GET_SELF(r, VTable).set_table(new_table);
 }
 
 #ifndef DOXYGEN

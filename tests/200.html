@@ -45,3 +45,17 @@ $tf[^t.flip[]]
 ^t.offset[]: $t.a<br />
 ^t.offset[cur](-25)
 ^t.offset[]: $t.a<br />
+
+<br />
+the value of foreach is the same table, after the sort too:<br />
+$s[^table::create{a
+3
+1
+2}]
+^s.foreach[i;v]{ $r[$v] }.
+^s.sort{$s.a}
+sort: ^s.menu{$s.a}[, ] = ^r.menu{$r.a}[, ]<br />
+$r.a[x]
+cell: ^s.menu{$s.a}[, ] = ^r.menu{$r.a}[, ]<br />
+^r.delete[]
+delete: ^s.menu{$s.a}[, ] = ^r.menu{$r.a}[, ]<br />
