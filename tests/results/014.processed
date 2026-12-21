@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 1005
+Content-Length: 1051
 
 $a: 1='a1', 2='a2', 3='a3'<br />
 $b: 2='b2', 3='b3', 4='b4'<br />
@@ -24,6 +24,7 @@ $b: 2='b2', 3='b3', 4='b4'<br />
 ^a.intersects[$b]? y<br />
 ^a.intersects[ ]? n<br />
 ^a.intersects[$.5[x5]]? n<br />
+$h[$._default[x]], ^h.intersects[$h]? n<br />
 <hr />
 $a: 1='a1', 2='a2', 3='a3'<br />
 ^a.contains[1] ? y<br />

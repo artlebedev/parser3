@@ -18,7 +18,7 @@
 #include "pa_vbool.h"
 #include "pa_vmethod_frame.h"
 
-volatile const char * IDENT_HASH_C="$Id: hash.C,v 1.179 2026/12/18 15:56:47 moko Exp $";
+volatile const char * IDENT_HASH_C="$Id: hash.C,v 1.180 2026/12/21 01:48:42 moko Exp $";
 
 // class
 
@@ -310,7 +310,7 @@ static void _intersects(Request& r, MethodParams& params) {
 	if(HashStringValue* b=params.as_hash(0, "param")) {
 		HashStringValue* self=&(GET_SELF(r, VHashBase).hash());
 		if(b==self) {
-			r.write(VBool::get(true));
+			r.write(VBool::get(self->count()!=0));
 			return;
 		}
 		result=self->first_that<HashStringValue*>(intersects, b)!=0;
