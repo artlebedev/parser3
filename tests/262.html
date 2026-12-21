@@ -45,3 +45,7 @@ $miss[^log.select($log.cpu>0.05)[ $.limit(4) $.reverse(true) ]]
 Offset & limit:
 $miss[^log.select($log.cpu>0.05)[ $.limit(4) $.offset(7) $.reverse(true) ]]
 ^miss.menu{$miss.url}[,]
+
+Negative offset counts the matching rows from the end:
+$hit[^log.select($log.cpu<0.05)[ $.offset(-2) ]]
+^hit.menu{$hit.url}[,]

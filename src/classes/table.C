@@ -26,7 +26,7 @@
 #include "pa_array.h"
 #include "pa_varray.h"
 
-volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.397 2026/12/21 16:40:16 moko Exp $";
+volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.398 2026/12/21 22:46:41 moko Exp $";
 
 // class
 
@@ -1612,8 +1612,11 @@ static void _select(Request& r, MethodParams& params) {
 	Table& result_table=*new Table(source_table.columns());
 
 	size_t size=source_table.count();
-	if(offset<0)
-		offset+=size;
+	int tail_offset=0, tail_limit=0; // a negative offset counts from the end of the matching rows: all of them are selected, then offset and limit are applied
+	if(offset<0 && limit>0){
+		tail_offset=offset; tail_limit=limit;
+		offset=0; limit=size;
+	}
 	if(size && limit>0 && offset>=0 && (size_t)offset<size){
 		Temp_current tcurrent(source_table);
 		size_t appended=0;
@@ -1646,7 +1649,14 @@ static void _select(Request& r, MethodParams& params) {
 		}
 	}
 
-	r.write(*new VTable(&result_table));
+	if(tail_offset){
+		Table& tail_table=*new Table(source_table.columns());
+		tail_offset+=result_table.count();
+		if(tail_offset>=0) // more than the matching rows: nothing, as before
+			tail_table.append(result_table, tail_offset, tail_limit);
+		r.write(*new VTable(&tail_table));
+	} else
+		r.write(*new VTable(&result_table));
 }
 
 

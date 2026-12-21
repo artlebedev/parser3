@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 664
+Content-Length: 740
 
 Hit:
 /_/rss/_rss.html
@@ -37,3 +37,5 @@ Limit:
 /perm/,/corporate/loans/,/sochi/retail/cards/.../,/omsk/atm/omsk/.../
 Offset & limit:
 /nizhninovgorod/,/novosibirsk/retail/
+Negative offset counts the matching rows from the end:
+/retail/,/peterburg/
