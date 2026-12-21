@@ -78,7 +78,7 @@
 	
 */
 
-volatile const char * IDENT_COMPILE_Y = "$Id: compile.tab.C,v 1.200 2026/12/19 15:27:03 moko Exp $";
+volatile const char * IDENT_COMPILE_Y = "$Id: compile.tab.C,v 1.201 2026/12/21 00:03:50 moko Exp $";
 
 /**
 	@todo parser4: 

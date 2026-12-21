@@ -8,7 +8,7 @@
 #ifndef PA_CODE_CACHE_H
 #define PA_CODE_CACHE_H
 
-#define IDENT_PA_CODE_CACHE_H "$Id: pa_code_cache.h,v 1.1 2026/10/05 17:50:18 moko Exp $"
+#define IDENT_PA_CODE_CACHE_H "$Id: pa_code_cache.h,v 1.2 2026/12/21 00:03:50 moko Exp $"
 
 #include "pa_request.h"
 
@@ -32,6 +32,7 @@ public:
 	Array<Action> actions;
 	const String& file_spec;
 	uint file_no; // index in request.file_list
+	bool all_vars_local; // $MAIN:LOCALS while compiled, the methods have it
 
 	Code_cache(const String& afile_spec);
 	void add(Kind kind, const String* name=0, Method* method=0);
