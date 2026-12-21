@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 1450
+Content-Length: 1462
 
 11110000000000000000000000000000
 -11110000000000000000000000000000
@@ -50,3 +50,4 @@ Exception type: number.format,
 Source: nan,
 Comment: invalid number (double)
 the values are kept: 1.7e+308 2
+zero: 0 0 0

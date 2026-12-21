@@ -66,5 +66,9 @@ $n[nan]
 ^try-catch{ ^n.format[%f] }
 the values are kept: ^print[$d] $i
 
+# mod, mul and div give 0, not -0
+$x(-7) ^x.mod(7) $y(0) ^y.mul(-1) $z(0) ^z.div(-1)
+zero: $x $y $z
+
 @print[s]
 $result[^s.replace[e+0;e+]]

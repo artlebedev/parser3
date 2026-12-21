@@ -8,7 +8,7 @@
 #ifndef PA_VDOUBLE_H
 #define PA_VDOUBLE_H
 
-#define IDENT_PA_VDOUBLE_H "$Id: pa_vdouble.h,v 1.83 2026/12/21 00:55:15 moko Exp $"
+#define IDENT_PA_VDOUBLE_H "$Id: pa_vdouble.h,v 1.84 2026/12/21 01:08:08 moko Exp $"
 
 // includes
 
@@ -75,7 +75,7 @@ public: // usage
 	void mod(double d) {
 		if(d == 0)
 			throw Exception("number.zerodivision", 0, "Modulus by zero");
-		fdouble=fmod(fdouble, d);
+		fdouble=checked(fmod(fdouble, d));
 	}
 
 private:
@@ -83,7 +83,7 @@ private:
 	static double checked(double result) {
 		if(!pa_finite(result))
 			throw Exception("number.format", 0, "out of range (double)");
-		return result;
+		return result == 0 ? 0 : result; // -0 as in the constructor
 	}
 
 	double fdouble;
