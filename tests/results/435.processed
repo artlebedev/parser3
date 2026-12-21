@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 1281
+Content-Length: 1506
 
 1. 2. a. array
 {
@@ -63,3 +63,9 @@ Comment: index '0' is out of range: array is empty
 5. Exception type: parser.runtime,
 Source: set,
 Comment: index '0' is out of range: hash is empty
+6. the value of set changes the array after -1 is taken: Exception: index '2' is out of range 0..1 {
+"0":10,
+"1":20
+} count 2
+the index of at changes the array, key: 1
+the index of at changes the hash, -2 of the new count: 20

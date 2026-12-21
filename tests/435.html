@@ -14,6 +14,13 @@
 5.  $h[^hash::create[]]
     ^try-catch{ ^h.set(0)[bug] }
 
+6.  $a[^array::create(10;20;30)]
+    the value of set changes the array after -1 is taken: ^try-catch-comment{ ^a.set(-1)(^a.pop[] + 1) } ^show[$a] count ^a.count[]
+    $a[^array::create(10;20;30)]
+    the index of at changes the array, key: ^a.at(^delete0[$a];key)
+    $h[^hash::create[^array::create(10;20;30)]]
+    the index of at changes the hash, -2 of the new count: ^h.at(^delete0[$h] - 2)
+
 @test[a]
 a.  $a.CLASS_NAME
     ^a.set[first;first]
@@ -34,3 +41,7 @@ d.  ^try-catch{ ^a.set[ $.1[1] ;bug] }
 
 @show[v]
 ^json:string[$v; $.array[object] ]
+
+@delete0[v]
+^v.delete(0)
+$result(0)
