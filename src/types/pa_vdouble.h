@@ -8,7 +8,7 @@
 #ifndef PA_VDOUBLE_H
 #define PA_VDOUBLE_H
 
-#define IDENT_PA_VDOUBLE_H "$Id: pa_vdouble.h,v 1.84 2026/12/21 01:08:08 moko Exp $"
+#define IDENT_PA_VDOUBLE_H "$Id: pa_vdouble.h,v 1.85 2026/12/21 20:25:59 moko Exp $"
 
 // includes
 
@@ -95,6 +95,12 @@ class VDoubleLiteral: public VDouble {
 public:
 	VDoubleLiteral(double adouble): VDouble(adouble) {}
 	override bool is_numeric_literal() const { return true; }
+};
+
+/// a class constant: an immutable number, it is never a parameter to be replaced by a copy
+class VDoubleConstant: public VDoubleLiteral {
+public:
+	VDoubleConstant(double adouble): VDoubleLiteral(adouble) {}
 };
 
 /// where a literal can be changed, it is copied

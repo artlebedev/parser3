@@ -42,6 +42,9 @@ $n vs $var
     ^try{ ^process{^^eval(5bug)} }{ $exception.handled(true) $exception.source $exception.comment },
     ^try{ ^process{^^eval(.5bug)} }{ $exception.handled(true) $exception.source $exception.comment }.
 21. a method reference keeps the literal: ^ref_format(100), ^ref_inc(100)
+22. a class constant should not be changed too:
+      ^try{ ^math:PI.mul(2) }{ $exception.handled(true) $exception.comment } $math:PI,
+      ^try{ ^xnode:ELEMENT_NODE.inc[] }{ $exception.handled(true) $exception.comment } $xnode:ELEMENT_NODE $xnode:ELEMENT_NODE.CLASS_NAME
 
 @param[n]
 ^n.inc[] $n

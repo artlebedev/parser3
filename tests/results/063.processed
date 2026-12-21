@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 901
+Content-Length: 1027
 
 6<br>
 13<br>
@@ -29,3 +29,6 @@ double
 5bug invalid number (double) ,
 .5bug invalid number (double) .
 21. a method reference keeps the literal: 100.00 120, numeric literal can be changed only in the method it is passed to 101
+22. a class constant should not be changed too:
+constant cannot be changed 3.14159265358979,
+constant cannot be changed 1 int

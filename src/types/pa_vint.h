@@ -8,7 +8,7 @@
 #ifndef PA_VINT_H
 #define PA_VINT_H
 
-#define IDENT_PA_VINT_H "$Id: pa_vint.h,v 1.67 2026/12/11 12:53:42 moko Exp $"
+#define IDENT_PA_VINT_H "$Id: pa_vint.h,v 1.68 2026/12/21 20:25:59 moko Exp $"
 
 // include
 
@@ -77,6 +77,13 @@ private:
 
 	pa_wint finteger;
 
+};
+
+/// an integer class constant: an immutable number, it is never a parameter to be replaced by a copy
+class VIntConstant: public VInt {
+public:
+	VIntConstant(pa_wint ainteger): VInt(ainteger) {}
+	override bool is_numeric_literal() const { return true; }
 };
 
 #endif

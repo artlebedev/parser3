@@ -21,7 +21,7 @@
 #include "libxml/xpath.h"
 #include "libxml/xpathInternals.h"
 
-volatile const char * IDENT_XNODE_C="$Id: xnode.C,v 1.105 2026/12/14 05:05:45 moko Exp $" IDENT_XNODE_H;
+volatile const char * IDENT_XNODE_C="$Id: xnode.C,v 1.106 2026/12/21 20:25:59 moko Exp $" IDENT_XNODE_H;
 
 // classes
 
@@ -931,8 +931,8 @@ MXnode::MXnode(const char* aname): Methoded(aname?aname:"xnode") {
 
 	// consts
 
-#define PA_CONST(name) consts.put(#name, new VInt(XML_##name))
-#define PA_CONST2(name, value) consts.put(#name, new VInt(value))
+#define PA_CONST(name) consts.put(#name, new VIntConstant(XML_##name))
+#define PA_CONST2(name, value) consts.put(#name, new VIntConstant(value))
 
 	PA_CONST(ELEMENT_NODE);
 	PA_CONST(ATTRIBUTE_NODE);

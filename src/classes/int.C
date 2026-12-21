@@ -13,7 +13,7 @@
 #include "pa_vint.h"
 #include "pa_vbool.h"
 
-volatile const char * IDENT_INT_C="$Id: int.C,v 1.78 2026/12/11 12:53:42 moko Exp $" IDENT_PA_VINT_H;
+volatile const char * IDENT_INT_C="$Id: int.C,v 1.79 2026/12/21 20:25:59 moko Exp $" IDENT_PA_VINT_H;
 
 // externs
 
@@ -55,8 +55,16 @@ static void __mul(VInt& vint, double param) { vint.mul(param); }
 static void __div(VInt& vint, double param) { vint.div(param); }
 static void __mod(VInt& vint, double param) { vint.mod(clip2wint(param)); }
 
-static void vint_op(Request& r, MethodParams& params, vint_op_func_ptr func) {
+// a class constant shoudl not be changed and it is never a parameter
+static VInt& mutable_self(Request& r) {
 	VInt& vint=GET_SELF(r, VInt);
+	if(vint.is_numeric_literal())
+		throw Exception(PARSER_RUNTIME, 0, "constant cannot be changed");
+	return vint;
+}
+
+static void vint_op(Request& r, MethodParams& params, vint_op_func_ptr func) {
+	VInt& vint=mutable_self(r);
 	double param=params.count()?params.as_double(0, "param must be numerical", r):1;
 	(*func)(vint, param);
 }
@@ -68,13 +76,13 @@ static void _div(Request& r, MethodParams& params) { vint_op(r, params, &__div);
 static void _mod(Request& r, MethodParams& params) { vint_op(r, params, &__mod); }
 
 static void _plus_plus(Request& r, MethodParams& params) {
-	VInt& vint=GET_SELF(r, VInt);
+	VInt& vint=mutable_self(r);
 	r.write(*new VInt(vint));
 	vint.inc(1);
 }
 
 static void _minus_minus(Request& r, MethodParams& params) {
-	VInt& vint=GET_SELF(r, VInt);
+	VInt& vint=mutable_self(r);
 	r.write(*new VInt(vint));
 	vint.inc(-1);
 }

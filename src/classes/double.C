@@ -13,7 +13,7 @@
 #include "pa_vint.h"
 #include "pa_vbool.h"
 
-volatile const char * IDENT_DOUBLE_C="$Id: double.C,v 1.82 2026/12/19 14:23:27 moko Exp $" IDENT_PA_VDOUBLE_H;
+volatile const char * IDENT_DOUBLE_C="$Id: double.C,v 1.83 2026/12/21 20:25:59 moko Exp $" IDENT_PA_VDOUBLE_H;
 
 // externs
 
@@ -62,7 +62,7 @@ static VDouble& mutable_self(Request& r) {
 	if(vdouble.is_numeric_literal()) {
 		VDouble& copy=*new VDouble(vdouble.get_double());
 		if(!r.get_method_frame()->caller()->replace_param(&vdouble, &copy))
-			throw Exception(PARSER_RUNTIME, 0, "numeric literal can be changed only in the method it is passed to");
+			throw Exception(PARSER_RUNTIME, 0, dynamic_cast<VDoubleConstant*>(&vdouble) ? "constant cannot be changed" : "numeric literal can be changed only in the method it is passed to");
 		return copy;
 	}
 	return vdouble;

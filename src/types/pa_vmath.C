@@ -9,7 +9,7 @@
 #include "pa_vdouble.h"
 #include "pa_vint.h"
 
-volatile const char * IDENT_PA_VMATH_C="$Id: pa_vmath.C,v 1.20 2026/04/25 13:38:46 moko Exp $" IDENT_PA_VMATH_H;
+volatile const char * IDENT_PA_VMATH_C="$Id: pa_vmath.C,v 1.21 2026/12/21 20:25:59 moko Exp $" IDENT_PA_VMATH_H;
 
 // externs
 
@@ -18,8 +18,8 @@ extern Methoded* math_class;
 // methods
 
 VMath::VMath(): VStateless_class(math_class) {
-	fconsts.put("PI", new VDouble(PI));
-	fconsts.put("E", new VDouble(MathE));
-	fconsts.put("int_max", new VInt(PA_WINT_MAX));
-	fconsts.put("int_min", new VInt(PA_WINT_MIN));
+	fconsts.put("PI", new VDoubleConstant(PI));
+	fconsts.put("E", new VDoubleConstant(MathE));
+	fconsts.put("int_max", new VIntConstant(PA_WINT_MAX));
+	fconsts.put("int_min", new VIntConstant(PA_WINT_MIN));
 }
