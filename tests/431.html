@@ -35,6 +35,7 @@ $c[^array::copy[$a]]
 2.10 $a[v0;v1;v2] ^a.pop[] $a.4[v4] ^json:string[$a; $.array[object] ]
 2.11 $a[v0;v1;v2] ^a.remove(0) $a.4[v4] ^json:string[$a; $.array[object] ]
 2.12 $a[v0;v1;v2] ^a.delete(1) ^a.compact[] $a.4[v4] ^json:string[$a; $.array[object] ]
+2.13 $a[^array::create[ $.a[1] ; $.b[2] ; $.c[3] ]] two hashes popped into a variable: ^try-catch-comment{ $x[^a.pop[]^a.pop[]] } ^a.count[] ^a.count[all] ^json:string[$a; $.array[object] ]
 
 key
 

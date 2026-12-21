@@ -17,7 +17,7 @@
 #include "pa_vbool.h"
 #include "pa_vmethod_frame.h"
 
-volatile const char * IDENT_ARRAY_C="$Id: array.C,v 1.52 2026/12/21 14:19:36 moko Exp $";
+volatile const char * IDENT_ARRAY_C="$Id: array.C,v 1.53 2026/12/21 15:29:52 moko Exp $";
 
 // class
 
@@ -654,8 +654,8 @@ static void _pop(Request& r, MethodParams&) {
 	ArrayValue& array=GET_SELF(r, VArray).array();
 	Value *result=array.pop();
 	if(result){
+		array.change_used(-1); // before write, it can throw
 		r.write(*result);
-		array.change_used(-1);
 	} else {
 		r.write(*VVoid::get());
 	}
