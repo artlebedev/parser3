@@ -7,7 +7,7 @@
 
 #include "pa_table.h"
 
-volatile const char * IDENT_PA_TABLE_C="$Id: pa_table.C,v 1.80 2026/12/13 15:30:17 moko Exp $" IDENT_PA_TABLE_H;
+volatile const char * IDENT_PA_TABLE_C="$Id: pa_table.C,v 1.81 2026/12/21 22:59:23 moko Exp $" IDENT_PA_TABLE_H;
 
 #include "pa_exception.h"
 
@@ -101,7 +101,7 @@ struct Locate_int_string_info {
 #endif
 bool locate_int_string(Table& self, Locate_int_string_info* info) {
 	const String *item_value=self.item(info->column);
-	return item_value && *item_value==*info->value;
+	return item_value ? *item_value==*info->value : info->value->is_empty(); // an absent cell is empty, as $t.column gives
 }
 
 bool Table::locate(int column, const String& value, Table::Action_options& options) {

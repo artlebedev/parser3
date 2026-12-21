@@ -1,8 +1,9 @@
 Content-Type: text/html
-Content-Length: 99
+Content-Length: 147
 
 b
 -n-
 a
 -n-
 a constant is not an expression: Exception: must be expression (parameter #1 is 'bool')
+an absent last cell is found as an empty one: 4

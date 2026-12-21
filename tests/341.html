@@ -42,6 +42,16 @@ Bob	2
 }]
 ^json:string[^t.hash[id]{$t.name}]
 
+IV. absent and empty cells: an absent key cell skips the row, an empty one is the "" key, an absent cell is not in the row hash
+
+$t[^table::create{id	name
+1	Alice
+2
+3	
+}]
+^json:string[^t.hash[name]]
+^json:string[^t.hash[id]]
+
 @core[]
 
 Code coverage tests:
