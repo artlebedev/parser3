@@ -26,7 +26,7 @@
 #include "pa_array.h"
 #include "pa_varray.h"
 
-volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.395 2026/12/21 00:19:11 moko Exp $";
+volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.396 2026/12/21 03:27:52 moko Exp $";
 
 // class
 
@@ -1352,7 +1352,8 @@ static void _insert(Request& r, MethodParams& params) {
 			throw;
 		}
 	} else {
-		table.insert(table.current(), row_from_string(r, params));
+		Table::element_type row=row_from_string(r, params); // before the current row is taken: the processing can change the table
+		table.insert(table.current(), row);
 	}
 }
 

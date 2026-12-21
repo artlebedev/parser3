@@ -8,7 +8,7 @@
 #ifndef PA_VMETHOD_FRAME_H
 #define PA_VMETHOD_FRAME_H
 
-#define IDENT_PA_VMETHOD_FRAME_H "$Id: pa_vmethod_frame.h,v 1.153 2026/12/19 14:23:27 moko Exp $"
+#define IDENT_PA_VMETHOD_FRAME_H "$Id: pa_vmethod_frame.h,v 1.154 2026/12/21 03:27:52 moko Exp $"
 
 #include "pa_symbols.h"
 #include "pa_wcontext.h"
@@ -107,19 +107,19 @@ public:
 		return get_processed(value, msg, index, r).as_wint();
 	}
 
-	/// handy param auto-processing to index
-	int as_index(int index, size_t count, Request& r) {
+	/// handy param auto-processing to index, negative from the end of self (array or hash): its count is taken after the processing that can change it
+	int as_index(int index, Value& self, Request& r) {
 		if(get(index).is_string()) {
 			const String& svalue=*get(index).get_string();
 			if(svalue == "last")
-				return count-1;
+				return self.as_int()-1;
 			else if(svalue != "first")
 				throw Exception(PARSER_RUNTIME, &svalue, "index must be 'first', 'last' or expression");
 			return 0;
 		} else {
 			int result=as_int(index, "index must be 'first', 'last' or expression", r);
 			if(result < 0)
-				result+=count;
+				result+=self.as_int();
 			return result;
 		}
 	}

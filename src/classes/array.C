@@ -17,7 +17,7 @@
 #include "pa_vbool.h"
 #include "pa_vmethod_frame.h"
 
-volatile const char * IDENT_ARRAY_C="$Id: array.C,v 1.50 2026/12/18 15:56:47 moko Exp $";
+volatile const char * IDENT_ARRAY_C="$Id: array.C,v 1.51 2026/12/21 03:27:52 moko Exp $";
 
 // class
 
@@ -878,7 +878,6 @@ static Value& SingleElementHash(String::Body akey, Value* avalue) {
 
 static void _at(Request& r, MethodParams& params) {
 	ArrayValue& array=GET_SELF(r, VArray).array();
-	size_t count=array.used(); // not array.count()
 
 	AtResultType result_type=AtResultTypeValue;
 	if(params.count() > 1) {
@@ -891,7 +890,8 @@ static void _at(Request& r, MethodParams& params) {
 			throw Exception(PARSER_RUNTIME, &stype, "type must be 'key', 'value' or 'hash'");
 	}
 
-	int pos=params.as_index(0, count, r);
+	int pos=params.as_index(0, r.get_self(), r);
+	size_t count=array.used(); // not array.count(), after the index as its processing can change the array
 
 	if(count && pos >= 0 && (size_t)pos < count){
 		if(count == array.count()){
@@ -932,21 +932,22 @@ l1:			switch(result_type) {
 
 static void _set(Request& r, MethodParams& params) {
 	ArrayValue& array=GET_SELF(r, VArray).array();
-	size_t count=array.used(); // not array.count()
 
-	int pos=params.as_index(0, count, r);
+	int pos=params.as_index(0, r.get_self(), r);
+	Value& value=copy_literal(r.process(params[1]));
+	size_t count=array.used(); // not array.count(), after the parameters as their processing can change the array
 
 	if(count && pos >= 0 && (size_t)pos < count){
 		if(count == array.count()){
-			array.put(pos, &copy_literal(r.process(params[1])));
+			array.put(pos, &value);
 			return;
 		} else if((size_t)pos == count-1){
-			array.put(array.count()-1, &copy_literal(r.process(params[1])));
+			array.put(array.count()-1, &value);
 			return;
 		} else {
 			for(ArrayValue::Iterator i(array); i; i.next() ){
 				if(i.value() && !(pos--)){
-					array.put(i.index(), &copy_literal(r.process(params[1])));
+					array.put(i.index(), &value);
 					return;
 				}
 			}

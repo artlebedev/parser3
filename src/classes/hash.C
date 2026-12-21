@@ -18,7 +18,7 @@
 #include "pa_vbool.h"
 #include "pa_vmethod_frame.h"
 
-volatile const char * IDENT_HASH_C="$Id: hash.C,v 1.180 2026/12/21 01:48:42 moko Exp $";
+volatile const char * IDENT_HASH_C="$Id: hash.C,v 1.181 2026/12/21 03:27:52 moko Exp $";
 
 // class
 
@@ -565,7 +565,6 @@ static void _sort(Request& r, MethodParams& params){
 
 static void _at(Request& r, MethodParams& params) {
 	HashStringValue& hash=GET_SELF(r, VHashBase).hash();
-	size_t count=hash.count();
 
 	// misha@
 	// I do not like that type is checked before whence.
@@ -581,7 +580,8 @@ static void _at(Request& r, MethodParams& params) {
 			throw Exception(PARSER_RUNTIME, &stype, "type must be 'key', 'value' or 'hash'");
 	}
 
-	int pos=params.as_index(0, count, r);
+	int pos=params.as_index(0, r.get_self(), r);
+	size_t count=hash.count(); // after the index as its processing can change the hash
 
 	if(count && pos >= 0 && (size_t)pos < count){
 		switch(result_type) {
@@ -645,21 +645,22 @@ static void _at(Request& r, MethodParams& params) {
 
 static void _set(Request& r, MethodParams& params) {
 	HashStringValue& hash=GET_SELF(r, VHashBase).hash();
-	size_t count=hash.count();
 
-	int pos=params.as_index(0, count, r);
+	int pos=params.as_index(0, r.get_self(), r);
+	Value& value=copy_literal(r.process(params[1]));
+	size_t count=hash.count(); // after the parameters as their processing can change the hash
 
 	if(count && pos >= 0 && (size_t)pos < count){
 #ifdef HASH_ORDER
 		if((size_t)pos == count-1) {
-			hash.last_pair()->value=&copy_literal(r.process(params[1]));
+			hash.last_pair()->value=&value;
 			return;
 		} else
 #endif
 		{
 			for(HashStringValue::Iterator i(hash); i; i.next(), pos-- )
 				if(!pos){
-					i.pair()->value=&copy_literal(r.process(params[1]));
+					i.pair()->value=&value;
 					return;
 				}
 		}
