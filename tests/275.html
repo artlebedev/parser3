@@ -52,6 +52,10 @@ $s[0xFFFFFFFFFFFFFFFF]
 $s as double: ^print[^s.double[]]
 $s[0x800000000000]
 $s as double: ^s.double[]
+$s[0x]
+$s as int and double: ^s.int(-1) ^s.double(-1)
+$s[-0X]
+$s as int and double: ^s.int(-1) ^s.double(-1)
 
 $d(^math:pow(10;308)*1.7)
 ^try-catch{ ^d.mul(10) }

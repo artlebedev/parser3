@@ -10,7 +10,7 @@
 #include "pa_string.h"
 #include "pa_exception.h"
 
-volatile const char * IDENT_PA_INT_C="$Id: pa_int.C,v 1.14 2026/12/21 00:55:15 moko Exp $" IDENT_PA_INT_H;
+volatile const char * IDENT_PA_INT_C="$Id: pa_int.C,v 1.15 2026/12/21 01:22:34 moko Exp $" IDENT_PA_INT_H;
 
 #ifdef PA_WIDE_INT
 int check4int(pa_wint avalue){
@@ -33,6 +33,8 @@ template<typename T> inline T pa_ato_any(const char *str, int base, const String
 		++pos;
 		if (*pos == 'x' || *pos == 'X') {
 			++pos;
+			if (!isxdigit(*pos)) // 0x without digits
+				throw Exception("number.format", problem_source, problem_source ? "invalid number (int)" : "'%s' is an invalid number (int)", str);
 		}
 	}
 
@@ -42,6 +44,8 @@ template<typename T> inline T pa_ato_any(const char *str, int base, const String
 			++pos;
 			if (*pos == 'x' || *pos == 'X'){
 				++pos;
+				if (!isxdigit(*pos)) // 0x without digits
+					throw Exception("number.format", problem_source, problem_source ? "invalid number (int)" : "'%s' is an invalid number (int)", str);
 				base=16;
 			}
 		}

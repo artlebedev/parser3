@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 1462
+Content-Length: 1519
 
 11110000000000000000000000000000
 -11110000000000000000000000000000
@@ -30,6 +30,8 @@ Comment: out of range (int)
 -0x80000000 as int: -2147483648
 0xFFFFFFFFFFFFFFFF as double: 1.84467440737096e+19
 0x800000000000 as double: 140737488355328
+0x as int and double: -1 -1
+-0X as int and double: -1 -1
 Exception type: number.format,
 Source: mul,
 Comment: out of range (double)
