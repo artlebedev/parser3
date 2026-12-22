@@ -8,7 +8,7 @@
 #ifndef PA_ARRAY_H
 #define PA_ARRAY_H
 
-#define IDENT_PA_ARRAY_H "$Id: pa_array.h,v 1.108 2026/04/25 13:38:46 moko Exp $"
+#define IDENT_PA_ARRAY_H "$Id: pa_array.h,v 1.109 2026/12/22 02:33:45 moko Exp $"
 
 // includes
 
@@ -324,7 +324,9 @@ public:
 	Array_reverse_iterator(const Array<T>& aarray): farray(aarray), findex(aarray.fsize) {}
 
 	inline operator bool () {
-		return (findex > 0) && (findex <= farray.fsize);
+		if(findex > farray.fsize)
+			findex=farray.fsize; // the last elements were deleted
+		return findex > 0;
 	}
 
 	inline T prev() {

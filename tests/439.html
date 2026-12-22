@@ -22,6 +22,10 @@ $o[^array::copy[$a]]
 $o[^array::copy[$a]]
 6. ^json:string[^o.select[k;v](^select_array_insert[$k;$v])[ $.reverse(true) ]; $.array[object] ]
 
+$o[A;B;C;D]
+^o.delete(2)
+6.1 the last element deleted in reverse: ^json:string[^o.select[k;v](^select_array_delete[$k;$v])[ $.reverse(true) ]; $.array[object] ]
+
 ---------------- foreach robust tests
 
 $o[$h]
@@ -66,6 +70,12 @@ $o[$a]
     $result(1)
     ^if($k eq '5'){
 	^for[i](0;9){ ^o.remove(0) }
+    }
+
+@select_array_delete[k;v]
+    $result($v ne 'D')
+    ^if($v eq 'D'){
+	^o.delete[$k]
     }
 
 @select_array_insert[k;v]
