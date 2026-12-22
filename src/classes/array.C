@@ -17,7 +17,7 @@
 #include "pa_vbool.h"
 #include "pa_vmethod_frame.h"
 
-volatile const char * IDENT_ARRAY_C="$Id: array.C,v 1.53 2026/12/21 15:29:52 moko Exp $";
+volatile const char * IDENT_ARRAY_C="$Id: array.C,v 1.54 2026/12/22 01:58:58 moko Exp $";
 
 // class
 
@@ -842,7 +842,14 @@ static void _sort(Request& r, MethodParams& params){
 				seq[pos++].value.d=value.as_expr_result().as_double();
 		}
 	}
-	count=pos; // key-maker can delete elements
+	// the key-maker can change the array, its elements can't be reordered then
+	bool changed=pos!=count || array.used()!=(size_t)count;
+	pos=0;
+	for(ArrayValue::Iterator i(array); i && !changed; i.next())
+		if(i.value())
+			changed=i.value()!=seq[pos++].array_data;
+	if(changed)
+		throw Exception(PARSER_RUNTIME, 0, "array was changed by key-maker");
 
 	if(!r.charsets.source().isUTF8() && key_values_are_strings) // Charset::strcmp_utf8 requires UTF-8
 		for(pos=0; pos<count; pos++)

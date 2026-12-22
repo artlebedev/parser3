@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 2413
+Content-Length: 2516
 
 0.1 Exception type: number.format,
 Source: copy,
@@ -221,3 +221,4 @@ Comment: param must be empty or 'undef'
 3.12 a constant is not a key-maker: Exception: key-maker must be code (parameter #3 is 'double')
 3.13 an exception in compact[undef] keeps the array:
 2 Exception: unavailable 2 1,2
+3.14 a key-maker changing the array is an exception: Exception: array was changed by key-maker z,c,b,a

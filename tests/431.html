@@ -72,6 +72,9 @@ key
      $d[^array::create[]] $d.1[book] $d.2[^throw-in-get::create[]]
      ^d.count[] ^try-catch-comment{ ^d.compact[undef] } ^d.count[] ^d.foreach[k;]{$k}[,]
 
+3.14 a key-maker changing the array is an exception: $s[c;b;a]
+     ^try-catch-comment{ ^s.sort[k;v]{ ^if($k == 1){ ^s.insert(0)[z] } $v } } ^s.foreach[;v]{$v}[,]
+
 @test-join[options]
 $b[0;1]
 ^b.join[$a;$options]
