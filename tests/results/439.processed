@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 1007
+Content-Length: 1132
 
 1. {
 "0":"v0",
@@ -114,3 +114,5 @@ Content-Length: 1007
 "15":"v8",
 "16":"v9"
 }
+11. the current and the next deleted, the deleted next is visited: A , B , C .
+12. the next and the current deleted: A , C .

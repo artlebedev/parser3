@@ -56,6 +56,12 @@ $o[$a]
 
 10. ^json:string[$o; $.array[object] ]
 
+$o[ $.a[A] $.b[B] $.c[C] ]
+11. the current and the next deleted, the deleted next is visited: ^o.foreach[k;v]{ ^if($k eq 'a'){ ^o.delete[a] ^o.delete[b] } $v }[,].
+
+$o[ $.a[A] $.b[B] $.c[C] ]
+12. the next and the current deleted: ^o.foreach[k;v]{ ^if($k eq 'a'){ ^o.delete[b] ^o.delete[a] } $v }[,].
+
 @select_hash[k;v]
     $result(1)
     ^if($k eq '1'){
