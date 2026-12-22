@@ -18,7 +18,7 @@
 #include "pa_vbool.h"
 #include "pa_vmethod_frame.h"
 
-volatile const char * IDENT_HASH_C="$Id: hash.C,v 1.182 2026/12/22 01:54:13 moko Exp $";
+volatile const char * IDENT_HASH_C="$Id: hash.C,v 1.183 2026/12/22 18:06:53 moko Exp $";
 
 // class
 
@@ -716,7 +716,8 @@ static void _select(Request& r, MethodParams& params) {
 				throw Exception(PARSER_RUNTIME, 0, CALLED_WITH_INVALID_OPTION);
 		}
 
-	HashStringValue& result_hash=*new HashStringValue();
+	VHash& result=*new VHash;
+	HashStringValue& result_hash=result.hash();
 
 	if(limit>0){
 
@@ -763,18 +764,18 @@ static void _select(Request& r, MethodParams& params) {
 		}
 	}
 
-	VHash *result=new VHash(result_hash);
 	if(copy_default){
-		result->set_default(GET_SELF(r, VHashBase).get_default());
+		result.set_default(GET_SELF(r, VHashBase).get_default());
 	}
 
-	r.write(*result);
+	r.write(result);
 }
 
 static void _reverse(Request& r, MethodParams&) {
 	VHashBase& self=GET_SELF(r, VHashBase);
 	HashStringValue& source_hash=self.hash();
-	HashStringValue& result_hash=*new HashStringValue();
+	VHash& result=*new VHash;
+	HashStringValue& result_hash=result.hash();
 
 #ifdef HASH_ORDER
 	for(HashStringValue::ReverseIterator i(source_hash); i; i.prev())
@@ -784,7 +785,6 @@ static void _reverse(Request& r, MethodParams&) {
 		result_hash.put(i.key(), i.value());
 #endif
 
-	VHashBase& result=*new VHash(result_hash);
 	if(Value* vdefault=self.get_default())
 		result.set_default(vdefault);
 
