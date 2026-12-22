@@ -5,6 +5,9 @@ $d[^date::create(2001;1;1)]
 1. date: ^d.sql-string[]
 1.1 a failed create keeps the date: ^try-catch-comment{ ^d.create(9999;13;1) } ^d.sql-string[]
 1.2 today with an invalid offset keeps the date: ^try-catch-comment{ ^d.today[x] } ^d.sql-string[]
+$d[^date::create(9999;12;31;23;0;0)[UTC]]
+1.3 a failed create keeps the timezone: ^try-catch-comment{ ^d.create(9999;12;32;0;0;0)[SUB-9] } $d.TZ
+1.4 a failed roll keeps the timezone: ^try-catch-comment{ ^d.roll[TZ;SUB-9] } $d.TZ ^d.sql-string[]
 
 $t[^table::create{a^#0A1}]
 ^t.create{b^#0A2^#0A3}

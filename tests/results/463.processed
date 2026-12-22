@@ -1,9 +1,11 @@
 Content-Type: text/html
-Content-Length: 678
+Content-Length: 880
 
 1. date: 2002-02-02 00:00:00
 1.1 a failed create keeps the date: Exception: year '10000' is out of range 0..9999 2002-02-02 00:00:00
 1.2 today with an invalid offset keeps the date: Exception: offset must be int (parameter #1) 2002-02-02 00:00:00
+1.3 a failed create keeps the timezone: Exception: year '10000' is out of range 0..9999 UTC
+1.4 a failed roll keeps the timezone: Exception: year '10000' is out of range 0..9999 UTC 9999-12-31 23:00:00
 2. table: 2 2
 3. hash: {
 "a":1,
