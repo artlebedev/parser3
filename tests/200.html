@@ -35,6 +35,11 @@ $t[^table::create{a	b
 ^t.sort($t.a)
 ^t.menu{$t.a}[, ]<br />
 a constant is not a key-maker: ^try-catch-comment{^t.sort(1)}<br />
+$k[^table::create{v
+c
+b
+a}]
+a key-maker changing the table is an exception: ^try-catch-comment{ ^k.sort{ ^if(^k.offset[] == 0){ ^k.insert{d} } $k.v } } ^k.menu{$k.v}[, ]<br />
 
 <br />
 $tf[^t.flip[]]

@@ -26,7 +26,7 @@
 #include "pa_array.h"
 #include "pa_varray.h"
 
-volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.398 2026/12/21 22:46:41 moko Exp $";
+volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.399 2026/12/22 02:14:05 moko Exp $";
 
 // class
 
@@ -1140,7 +1140,7 @@ static void _sort(Request& r, MethodParams& params) {
 	// calculate key values
 	bool key_values_are_strings=true;
 	int old_count=old_table.count();
-	for(i=0; i<old_count; i++) {
+	for(i=0; i<old_count && (size_t)i<old_table.count(); i++) { // the key-maker can delete rows
 		old_table.set_current(i);
 		// calculate key value
 		seq[i].row=old_table[i];
@@ -1153,6 +1153,13 @@ static void _sort(Request& r, MethodParams& params) {
 		else
 			seq[i].value.d=value.as_expr_result().as_double();
 	}
+
+	// the key-maker can change the table, its rows can't be reordered then
+	bool changed=old_table.count()!=(size_t)old_count;
+	for(i=0; i<old_count && !changed; i++)
+		changed=old_table[i]!=seq[i].row;
+	if(changed)
+		throw Exception(PARSER_RUNTIME, 0, "table was changed by key-maker");
 
 	if(!r.charsets.source().isUTF8() && key_values_are_strings) { // Charset::strcmp_utf8 requires UTF-8
 		for(i=0; i<old_count; i++)
