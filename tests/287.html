@@ -14,6 +14,9 @@ $h[
 	$.indent(true)
 ]
 
+The same handler as _default gets the current indent:
+^try-catch{ ^json:string[$h; $.indent(true) $._default[$handler] ] }.
+
 $x[^xdoc::create{<?xml version="1.0"?><r><t z="1"/></r>}]
 
 ^json:string[$x.documentElement; $.skip-unknown(true) ]

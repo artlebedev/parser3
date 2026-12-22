@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 305
+Content-Length: 475
 
 {
 	"a":{
@@ -25,6 +25,19 @@ Content-Length: 305
 		}
 	}
 }
+The same handler as _default gets the current indent:
+{
+	"a":{
+		"b":"c"
+	},
+	"object":{
+		"o":"at key object, with 1 options",
+		"h":{
+			"a":"b",
+			"c":"d"
+		}
+	}
+} .
 null
 Exception type: parser.runtime,
 Source: string,

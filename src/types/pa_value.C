@@ -13,7 +13,7 @@
 #include "pa_request.h"
 
 
-volatile const char * IDENT_PA_VALUE_C="$Id: pa_value.C,v 1.53 2026/04/25 13:38:46 moko Exp $" IDENT_PA_VALUE_H IDENT_PA_PROPERTY_H;
+volatile const char * IDENT_PA_VALUE_C="$Id: pa_value.C,v 1.54 2026/12/22 00:57:01 moko Exp $" IDENT_PA_VALUE_H IDENT_PA_PROPERTY_H;
 
 // globals
 
@@ -59,6 +59,10 @@ const String* Value::get_json_string(Json_options& options) {
 }
 
 const String* Value::default_method_2_json_string(Value& default_method, Json_options& options){
+	static const String::Body sindent("indent");
+	HashStringValue* params_hash=options.params && options.indent ? options.params->get_hash() : NULL;
+	Temp_hash_value<HashStringValue, Value*> indent(params_hash, sindent, new VString(*new String(options.indent, String::L_AS_IS))); // the current indent, as for the class handlers
+
 	if(default_method.is_string()){
 		// specified as string with method name
 		const String& method_name=*default_method.get_string();
