@@ -8,7 +8,7 @@
 #include "pa_base64.h"
 #include "pa_common.h"
 
-volatile const char * IDENT_PA_BASE64_C="$Id: pa_base64.C,v 1.15 2026/04/25 13:38:46 moko Exp $" IDENT_PA_BASE64_H;
+volatile const char * IDENT_PA_BASE64_C="$Id: pa_base64.C,v 1.16 2026/12/22 03:57:53 moko Exp $" IDENT_PA_BASE64_H;
 
 /*
  *  BASE64 part inspired by g_mime_utils
@@ -165,6 +165,8 @@ size_t pa_base64_decode(const uchar *in, size_t inlen, uchar *out, Base64Options
 					break;
 				}
 				if(state == 2) { // double '='
+					while(inptr < inend && abc_rank[*inptr] == 254) // whitespace between them, as anywhere
+						inptr++;
 					if(inptr == inend) {
 						if(options.strict)
 							throw Exception(BASE64_FORMAT, 0, "Unexpected end of chars");

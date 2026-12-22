@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 1234
+Content-Length: 1255
 
 'YQ==ICA=YQ==' = 'a a'
 YWFh=YWFh
@@ -11,6 +11,7 @@ I. non-strict:
 5 ''
 6 'a'
 7 'aa'
+8 'ab'
 II. strict:
 1 Exception type: base64.format,
 Source: base64,
@@ -33,6 +34,7 @@ Comment: Unexpected end of chars
 7 Exception type: base64.format,
 Source: base64,
 Comment: Unexpected end of chars
+8 'ab'
 II. strict withour padding:
 1 Exception type: base64.format,
 Source: base64,
@@ -51,3 +53,4 @@ Source: base64,
 Comment: Unexpected end of chars
 6 'a'
 7 'aa'
+8 'ab'
