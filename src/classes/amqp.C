@@ -15,7 +15,7 @@
 #include "pa_vbool.h"
 #include "pa_os.h"
 
-volatile const char * IDENT_AMQP_C="$Id: amqp.C,v 1.38 2026/12/22 00:50:09 moko Exp $" IDENT_PA_VAMQP_H;
+volatile const char * IDENT_AMQP_C="$Id: amqp.C,v 1.39 2026/12/22 16:03:32 moko Exp $" IDENT_PA_VAMQP_H;
 
 class MAmqp: public Methoded {
 public: // VStateless_class
@@ -423,11 +423,11 @@ static void _publish(Request& r, MethodParams& params) {
 					props.content_encoding=amqp_cstring_bytes(v);
 					props._flags|=AMQP_BASIC_CONTENT_ENCODING_FLAG;
 				} else if(key=="delivery_mode"){
-					uint8_t dm=(uint8_t)value->as_int();
+					uint8_t dm=(uint8_t)r.process(*value).as_int();
 					props.delivery_mode=dm;
 					props._flags|=AMQP_BASIC_DELIVERY_MODE_FLAG;
 				} else if(key=="priority"){
-					uint8_t pr=(uint8_t)value->as_int();
+					uint8_t pr=(uint8_t)r.process(*value).as_int();
 					props.priority=pr;
 					props._flags|=AMQP_BASIC_PRIORITY_FLAG;
 				} else if(key=="correlation_id"){
@@ -447,7 +447,7 @@ static void _publish(Request& r, MethodParams& params) {
 					props.message_id=amqp_cstring_bytes(v);
 					props._flags|=AMQP_BASIC_MESSAGE_ID_FLAG;
 				} else if(key=="timestamp"){
-					uint64_t ts=(uint64_t)value->as_double();
+					uint64_t ts=(uint64_t)r.process(*value).as_double();
 					props.timestamp=ts;
 					props._flags|=AMQP_BASIC_TIMESTAMP_FLAG;
 				} else if(key=="type"){
