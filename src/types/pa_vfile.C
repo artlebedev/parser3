@@ -7,14 +7,13 @@
 */
 
 #include "classes.h"
-#include "pa_base64.h"
 #include "pa_vfile.h"
 #include "pa_vstring.h"
 #include "pa_vint.h"
 #include "pa_charsets.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.103 2026/12/18 00:06:46 moko Exp $" IDENT_PA_VFILE_H;
+volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.104 2026/12/22 01:14:47 moko Exp $" IDENT_PA_VFILE_H;
 
 // externs
 
@@ -311,57 +310,4 @@ Value* VFile::get_element(const String& aname) {
 	}
 
 	return 0;
-}
-
-// the user handlers are in json.C
-const String& value_json_string(String::Body key, Value& v, Json_options& options);
-
-const String* VFile::get_json_string(Json_options& options){
-	String& result=*new String("{\n", String::L_AS_IS);
-	
-	String * indent=NULL;
-
-	if (options.indent){
-		indent = new String(",\n\t", String::L_AS_IS); *indent << options.indent << "\"";
-		result << "\t" << options.indent;
-	}
-
-	result << "\"class\":\"file\"";
-
-	for(HashStringValue::Iterator i(ffields); i; i.next() ){
-		String::Body key=i.key();
-		if(key != text_name){
-			Value* value=i.value();
-			if(key == content_type_name && (fcharset || fis_charset_parameter_removed)) // for restoring, as before the parameter was removed
-				value=output_content_type(pa_thread_request().charsets.source());
-			indent ? result << *indent : result << ",\n\"";
-			result << String(key, String::L_JSON) << "\":" << value_json_string(key, *value, options);
-		}
-	}
-
-	if(fvalue_ptr){
-		switch(options.file){
-			case Json_options::F_BASE64:
-				{
-					indent ? result << *indent : result << ",\n\"";
-					result << "base64\":\"";
-					const char* encoded=pa_base64_encode(fvalue_ptr, fvalue_size);
-					result.append_help_length(encoded, 0, String::L_JSON);
-					result << "\"";
-					break;
-				}
-			case Json_options::F_TEXT:
-				{
-					indent ? result << *indent : result << ",\n\"";
-					result << "text\":\"";
-					result.append_help_length(text_cstr(), 0, String::L_JSON);
-					result << "\"";
-					break;
-				}
-			case Json_options::F_BODYLESS: break;
-		}
-	}
-
-	result << "\n" << options.indent << "}";
-	return &result;
 }
