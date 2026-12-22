@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 8335
+Content-Length: 8911
 
 addresses
 <pre>From: =?UTF-8?B?0JjQstCw0L3QvtCyLCDQmNCy0LDQvQ==?= <иван@xn--80a1acny.xn--p1ai>
@@ -178,6 +178,30 @@ MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 
 dGV4dA==</pre>
+Content-ID of a file in any case makes it inline
+<pre>From: from@parser3test
+To: to@parser3test
+MIME-Version: 1.0
+Content-Type: multipart/related; boundary="----------boundary-value"
+
+This is a multi-part message in MIME format.
+
+------------boundary-value
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+text
+
+------------boundary-value
+Content-Type: application/octet-stream; name="logo.png"
+Content-Disposition: inline; filename="logo.png"
+Content-Id: <logo@parser3test>
+Content-Transfer-Encoding: base64
+
+YWJj
+
+------------boundary-value--
+</pre>
 untaint: =?UTF-8?B?0J/RgNC40LLQtdGCLCDQvNC40YAh?= x-passed: 1
 Exception type: email.format,
 Source: Вася Пупкин,

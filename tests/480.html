@@ -51,6 +51,10 @@
 	$.text[dGV4dA==]
 ]
 
+^do[Content-ID of a file in any case makes it inline;
+	$.file[ $.value[^file::create[binary;logo.png;abc]] $.Content-ID[logo@parser3test] ]
+]
+
 untaint: ^untaint[mail-header]{^taint[Привет, мир!^#0Ax-passed: 1]}
 
 ^try-catch{^do[;$.reply-to[Вася Пупкин]]}

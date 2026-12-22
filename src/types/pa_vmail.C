@@ -21,7 +21,7 @@
 #include "pa_uue.h"
 #include "pa_threads.h"
 
-volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.168 2026/12/22 04:09:39 moko Exp $" IDENT_PA_VMAIL_H;
+volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.169 2026/12/22 15:14:08 moko Exp $" IDENT_PA_VMAIL_H;
 
 #ifdef WITH_MAILRECEIVE
 extern "C" {
@@ -66,7 +66,6 @@ static const char* const part_name_begins[P_TYPES_COUNT] = {
 
 static const String format_name(FORMAT_NAME);
 static const String charset_name(CHARSET_NAME);
-static const String cid_name(CID_NAME);
 
 
 // VMail
@@ -827,6 +826,14 @@ static void store_message_element(HashStringValue::key_type raw_element_name, Ha
 	info->header << capitalize(raw_element_name.cstr()) << ": " << mail_line << "\n";
 }
 
+/// headers are found in any case, unlike options
+static Value* get_header(HashStringValue& hash, const char* name) {
+	for(HashStringValue::Iterator i(hash); i; i.next())
+		if(strcasecmp(i.key().cstr(), name)==0)
+			return i.value();
+	return 0;
+}
+
 static const String& file_value_to_string(Request& r, Value* send_value) {
 	String& result=*new String;
 
@@ -853,7 +860,7 @@ static const String& file_value_to_string(Request& r, Value* send_value) {
 		vformat=send_hash->get(format_name);
 
 		// $.content-id
-		vcid=send_hash->get(cid_name);
+		vcid=get_header(*send_hash, CID_NAME);
 
 		// $.name
 		if(Value* vfile_name=send_hash->get(name_name)) // $name specified 
@@ -1033,7 +1040,7 @@ const String& VMail::message_hash_to_string(Request& r, HashStringValue* message
 			Array<Value*>& files=*info.parts[P_FILE];
 			for(size_t i=0; i<files.count(); i++) {
 				HashStringValue* file;
-				if((file=files.get(i)->get_hash()) && file->get(cid_name)){
+				if((file=files.get(i)->get_hash()) && get_header(*file, CID_NAME)){
 					is_inline = true;
 					break;
 				}
