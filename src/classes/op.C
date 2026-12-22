@@ -23,7 +23,7 @@
 #include "syslog.h"
 #endif
 
-volatile const char * IDENT_OP_C="$Id: op.C,v 1.302 2026/12/21 21:39:03 moko Exp $";
+volatile const char * IDENT_OP_C="$Id: op.C,v 1.303 2026/12/22 19:38:35 moko Exp $";
 
 // defines
 
@@ -201,6 +201,19 @@ static void _rem(Request&, MethodParams& params) {
 	params.as_junction(0, "body must be code");
 }
 
+/// ^break in the condition ends the loop, ^continue starts the next iteration
+static bool while_condition(Request& r, Value& vcondition, int& endless_loop_count) {
+	do {
+		if(++endless_loop_count>=pa_loop_limit) // endless loop?
+			throw Exception(PARSER_RUNTIME, 0, "endless loop detected");
+
+		Value& value=r.process(vcondition);
+		if(!r.get_skip())
+			return value.as_bool();
+	} while(!r.check_skip_break());
+	return false;
+}
+
 static void _while(Request& r, MethodParams& params) {
 	InCycle temp(r);
 
@@ -213,13 +226,7 @@ static void _while(Request& r, MethodParams& params) {
 	int endless_loop_count=0;
 	if(delim_maybe_code){ // delimiter set
 		bool need_delim=false;
-		while(true) {
-			if(++endless_loop_count>=pa_loop_limit) // endless loop?
-				throw Exception(PARSER_RUNTIME, 0, "endless loop detected");
-
-			if(!r.process(vcondition).as_bool())
-				break;
-
+		while(while_condition(r, vcondition, endless_loop_count)) {
 			Value& sv_processed=r.process(body_code);
 			TempSkip4Delimiter skip(r);
 
@@ -236,13 +243,7 @@ static void _while(Request& r, MethodParams& params) {
 				break;
 		}
 	} else {
-		while(true) {
-			if(++endless_loop_count>=pa_loop_limit) // endless loop?
-				throw Exception(PARSER_RUNTIME, 0, "endless loop detected");
-
-			if(!r.process(vcondition).as_bool())
-				break;
-
+		while(while_condition(r, vcondition, endless_loop_count)) {
 			r.process_write(body_code);
 
 			if(r.check_skip_break())

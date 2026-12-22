@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 694
+Content-Length: 832
 
 1. continue in body does not influence delimiter code and vice versa
 body1 %%, [2] ==body2 %%, [3] ==body3 %%, [4] ==body4 %%, [5] ==body5 %, [6] ==body6 %, [7] ==body7 %, [8] ==body8 %, [9] =body9 %, [10] =body10 %
@@ -11,3 +11,7 @@ body1 ==, [2] body2 ==, [3] body3 ==, [4] body4 ==, [5] body5 =
 body1 ==, [2] %body2 ==, [3] %body3 ==, [4] %body4 ==, [5] %body5 =, [6] %body6 =, [7] %body7 =, [8] %body8 =
 5. ^break[] can be passed to break from the called method inner cicle
 % =
+6. break in the while condition ends this cycle only
+[1] 1 2 [2] 1 2 .
+7. continue in the while condition starts the next iteration
+1 3 .

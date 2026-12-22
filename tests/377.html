@@ -9,6 +9,20 @@
     ^for[i](1;8){body$i =^if($i>4){^break[]}=}{, [$i] %^continue[]%}
 5. ^^break[] can be passed to break from the called method inner cicle
     ^test5{ =^break[]= }
+6. break in the while condition ends this cycle only
+    ^for[i](1;2){ [$i] $n(0) ^while(^next[]){ $n } }.
+7. continue in the while condition starts the next iteration
+    $n(0) ^while(^next_but_2[]){ $n }.
 
 @test5[code]
 ^while(1){ %$code% }
+
+@next[]
+^n.inc[]
+^break($n > 2)
+$result(true)
+
+@next_but_2[]
+^n.inc[]
+^continue($n == 2)
+$result($n < 4)
