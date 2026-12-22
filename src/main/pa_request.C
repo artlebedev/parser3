@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.490 2026/12/22 20:20:51 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.491 2026/12/22 20:34:15 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -600,10 +600,12 @@ void Request::core(const char* config_filespec, const String &amain_method_name,
 		VException& details=*new VException(*this, e);
 		const char* exception_cstr=get_exception_cstr(e, details);
 
-		// reset response
-		response.fields().clear();
-		response.lang=response.default_lang;
-		SAPI::clear_headers(sapi_info);
+		// reset response, but a started one goes on in its format
+		if(!response.started) {
+			response.fields().clear();
+			response.lang=response.default_lang;
+			SAPI::clear_headers(sapi_info);
+		}
 
 		// this is what we'd return in $response:body
 		const String* body_string=0;
