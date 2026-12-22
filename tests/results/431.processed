@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 2516
+Content-Length: 2605
 
 0.1 Exception type: number.format,
 Source: copy,
@@ -222,3 +222,4 @@ Comment: param must be empty or 'undef'
 3.13 an exception in compact[undef] keeps the array:
 2 Exception: unavailable 2 1,2
 3.14 a key-maker changing the array is an exception: Exception: array was changed by key-maker z,c,b,a
+3.15 @GET deleting an element in compact[undef] does not break the array: 2 0=book,1=pen

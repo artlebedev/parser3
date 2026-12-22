@@ -75,6 +75,9 @@ key
 3.14 a key-maker changing the array is an exception: $s[c;b;a]
      ^try-catch-comment{ ^s.sort[k;v]{ ^if($k == 1){ ^s.insert(0)[z] } $v } } ^s.foreach[;v]{$v}[,]
 
+3.15 @GET deleting an element in compact[undef] does not break the array: $e[book;pen] ^e.append[^delete-in-get::create[$e]]
+     ^e.compact[undef] ^e.count[] ^e.foreach[k;v]{$k=$v}[,]
+
 @test-join[options]
 $b[0;1]
 ^b.join[$a;$options]
@@ -100,3 +103,13 @@ throw-in-get
 
 @GET[mode]
 ^throw[test;item;unavailable]
+
+@CLASS
+delete-in-get
+
+@create[a]
+$self.a[$a]
+
+@GET[mode]
+^a.delete(0)
+$result(false)
