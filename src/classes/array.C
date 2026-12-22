@@ -17,7 +17,7 @@
 #include "pa_vbool.h"
 #include "pa_vmethod_frame.h"
 
-volatile const char * IDENT_ARRAY_C="$Id: array.C,v 1.55 2026/12/22 03:34:41 moko Exp $";
+volatile const char * IDENT_ARRAY_C="$Id: array.C,v 1.56 2026/12/22 15:47:26 moko Exp $";
 
 // class
 
@@ -830,12 +830,11 @@ static void _sort(Request& r, MethodParams& params){
 			if(value_var)
 				r.put_element(*context, *value_var, i.value());
 
-			seq[pos].array_data=i.value(); // before key-maker, it can delete the element
-
 			Value& value=r.process(key_maker);
 			if(pos==0) // determining key values type by first one
 				key_values_are_strings=value.is_string();
 
+			seq[pos].array_data=i.value(); // after the key-maker: it can replace the element, a deleted one is NULL and is found below
 			if(key_values_are_strings)
 				seq[pos++].value.c_str=value.as_string().cstr();
 			else

@@ -78,6 +78,10 @@ key
 3.15 @GET deleting an element in compact[undef] does not break the array: $e[book;pen] ^e.append[^delete-in-get::create[$e]]
      ^e.compact[undef] ^e.count[] ^e.foreach[k;v]{$k=$v}[,]
 
+3.16 a key-maker can replace the element, but not delete it: $s[c;b;a]
+     ^s.sort[k;v]{ $s.$k[x$v] $v } ^s.foreach[;v]{$v}[,]
+     ^try-catch-comment{ ^s.sort[k;v]{ ^s.delete($k) $v } } ^s.count[]
+
 @test-join[options]
 $b[0;1]
 ^b.join[$a;$options]
