@@ -54,6 +54,15 @@ not reached
 ^file::cgi[/hang.sh]
 not reached
 
+@hang-cgi-try[]
+^try{
+	^file::cgi[/hang.sh]
+}{
+	$marks[ caught]
+	$exception.handled(true)
+}
+not reached
+
 @slow-unhandled[]
 $f[^file::exec[/detach.sh]]
 ^sleep(8)

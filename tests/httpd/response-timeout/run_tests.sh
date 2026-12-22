@@ -47,6 +47,7 @@ run() { # httpd mode
 	echo "timeout restarted:"; get restart
 	echo "hang in the executed program:"; get hang
 	echo "hang in the cgi program, the missing header is not the reason:"; get hang-cgi
+	echo "the same in try, catch is not executed:"; get hang-cgi-try
 	if [ "$1" = sequential ]; then
 		# the server is busy with this request, the connection to it is accepted and not answered
 		echo "http client waiting for the answer of the busy server itself:"; fast self

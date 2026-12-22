@@ -23,7 +23,7 @@
 #include "syslog.h"
 #endif
 
-volatile const char * IDENT_OP_C="$Id: op.C,v 1.304 2026/12/22 20:11:02 moko Exp $";
+volatile const char * IDENT_OP_C="$Id: op.C,v 1.305 2026/12/22 21:07:27 moko Exp $";
 
 // defines
 
@@ -528,6 +528,9 @@ static Try_catch_result try_catch(Request& r, Value& body_code(Request&, I), I i
 	} catch(const Uncatchable_exception&) {
 		rethrow;
 	} catch(const Exception& e) {
+		if(r.get_skip()==Request::SKIP_INTERRUPTED) // a native method failed after the response timeout
+			r.throw_interrupted();
+
 		size_t trace_bottom=r.exception_trace.bottom_index();
 		size_t trace_top=r.exception_trace.top_index();
 

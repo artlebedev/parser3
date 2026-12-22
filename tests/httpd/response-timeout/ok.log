@@ -17,6 +17,8 @@ hang in the executed program:
 parser.interrupted: response timeout (1 s) exceeded [200]
 hang in the cgi program, the missing header is not the reason:
 parser.interrupted: response timeout (1 s) exceeded [200]
+the same in try, catch is not executed:
+parser.interrupted: response timeout (1 s) exceeded [200]
 http client waiting for the answer of the busy server itself:
 parser.interrupted: response timeout (1 s) exceeded [200]
 interruption swallowed in a libxml callback:
@@ -42,6 +44,8 @@ done, the timer was restarted [200]
 hang in the executed program:
 parser.interrupted: response timeout (1 s) exceeded [200]
 hang in the cgi program, the missing header is not the reason:
+parser.interrupted: response timeout (1 s) exceeded [200]
+the same in try, catch is not executed:
 parser.interrupted: response timeout (1 s) exceeded [200]
 interruption swallowed in a libxml callback:
 parser.interrupted: response timeout (1 s) exceeded [200]
@@ -69,6 +73,8 @@ done, the timer was restarted [200]
 hang in the executed program:
 parser.interrupted: response timeout (1 s) exceeded [200]
 hang in the cgi program, the missing header is not the reason:
+parser.interrupted: response timeout (1 s) exceeded [200]
+the same in try, catch is not executed:
 parser.interrupted: response timeout (1 s) exceeded [200]
 interruption swallowed in a libxml callback:
 parser.interrupted: response timeout (1 s) exceeded [200]
