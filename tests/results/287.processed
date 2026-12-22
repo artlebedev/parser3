@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 475
+Content-Length: 545
 
 {
 	"a":{
@@ -38,6 +38,13 @@ The same handler as _default gets the current indent:
 		}
 	}
 } .
+A handler can append to the array:
+[
+  "c",
+  "c",
+"item0",
+"item1"
+]
 null
 Exception type: parser.runtime,
 Source: string,

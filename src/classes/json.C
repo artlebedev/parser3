@@ -22,7 +22,7 @@
 #include "pa_vxdoc.h"
 #endif
 
-volatile const char * IDENT_JSON_C="$Id: json.C,v 1.76 2026/12/22 01:19:11 moko Exp $";
+volatile const char * IDENT_JSON_C="$Id: json.C,v 1.77 2026/12/22 15:49:49 moko Exp $";
 
 // class
 
@@ -552,7 +552,7 @@ const String* Json_options::array_json_string(ArrayValue *array) {
 
 		String *delim=NULL;
 		indent=get_indent(json_string_recursion);
-		for(ArrayValue::Iterator i(*array); i; i.next() ){
+		for(ArrayValue::RobustIterator i(*array); i; i.next() ){
 			if (delim){
 				result << *delim;
 			} else {
@@ -566,7 +566,7 @@ const String* Json_options::array_json_string(ArrayValue *array) {
 	} else {
 
 		bool need_delim=false;
-		for(ArrayValue::Iterator i(*array); i; i.next() ){
+		for(ArrayValue::RobustIterator i(*array); i; i.next() ){
 			if(need_delim) result << ",\n";
 			result << value_json_string(String::Body::uitoa(i.index()), i.value() ? *i.value() : static_cast<Value&>(*VVoid::get()), *this);
 			need_delim=true;
@@ -590,7 +590,7 @@ const String* Json_options::array_compact_json_string(ArrayValue *array) {
 
 		String *delim=NULL;
 		indent=get_indent(json_string_recursion);
-		for(ArrayValue::Iterator i(*array); i; i.next() ){
+		for(ArrayValue::RobustIterator i(*array); i; i.next() ){
 			if (i.value()){
 				if (delim){
 					result << *delim;
@@ -606,7 +606,7 @@ const String* Json_options::array_compact_json_string(ArrayValue *array) {
 	} else {
 
 		bool need_delim=false;
-		for(ArrayValue::Iterator i(*array); i; i.next() ){
+		for(ArrayValue::RobustIterator i(*array); i; i.next() ){
 			if (i.value()){
 				if(need_delim) result << ",\n";
 				result << value_json_string(String::Body::uitoa(i.index()), *i.value(), *this);

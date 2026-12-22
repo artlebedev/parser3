@@ -17,6 +17,9 @@ $h[
 The same handler as _default gets the current indent:
 ^try-catch{ ^json:string[$h; $.indent(true) $._default[$handler] ] }.
 
+A handler can append to the array:
+$a[$h.a;$h.a] ^json:string[$a; $.hash[$append] ]
+
 $x[^xdoc::create{<?xml version="1.0"?><r><t z="1"/></r>}]
 
 ^json:string[$x.documentElement; $.skip-unknown(true) ]
@@ -29,6 +32,9 @@ $x[^xdoc::create{<?xml version="1.0"?><r><t z="1"/></r>}]
 $p.indent	"o":"at key $k, with ^p._count[] options",
 $p.indent	"h":^json:string[$v.h;$.indent[$p.indent	]]
 $p.indent}
+
+@append[k;v;p]
+^if($k < 2){ ^a.append[item$k] }"$v.b"
 
 @CLASS
 my
