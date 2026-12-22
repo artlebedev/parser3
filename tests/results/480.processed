@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 8113
+Content-Length: 8335
 
 addresses
 <pre>From: =?UTF-8?B?0JjQstCw0L3QvtCyLCDQmNCy0LDQvQ==?= <иван@xn--80a1acny.xn--p1ai>
@@ -167,6 +167,14 @@ Content-Transfer-Encoding of a part in any case is not repeated
 To: to@parser3test
 MIME-Version: 1.0
 Content-Transfer-Encoding: base64
+Content-Type: text/plain; charset=UTF-8
+
+dGV4dA==</pre>
+Content-Transfer-Encoding of a single part message is not repeated
+<pre>From: from@parser3test
+To: to@parser3test
+Content-Transfer-Encoding: base64
+MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 
 dGV4dA==</pre>

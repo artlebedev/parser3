@@ -21,7 +21,7 @@
 #include "pa_uue.h"
 #include "pa_threads.h"
 
-volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.167 2026/12/22 04:04:59 moko Exp $" IDENT_PA_VMAIL_H;
+volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.168 2026/12/22 04:09:39 moko Exp $" IDENT_PA_VMAIL_H;
 
 #ifdef WITH_MAILRECEIVE
 extern "C" {
@@ -917,7 +917,6 @@ static const String& text_value_to_string(Request& r, PartType pt, Value* send_v
 	String& result=*new String;
 
 	Value* text_value;
-	info.had_content_transfer_encoding=false; // of this part, the info is shared with the message
 	if(HashStringValue* send_hash=send_value->get_hash()) {
 		// $.USER-HEADERS
 		info.body=0; // reset
@@ -1060,8 +1059,10 @@ const String& VMail::message_hash_to_string(Request& r, HashStringValue* message
 					result << "\n\n--ALT" << boundary << "\n"; // intermediate boundary
 				else if(boundary)
 					result << "\n\n--" << boundary << "\n";  // intermediate boundary
-				if(boundary)
+				if(boundary){
 					info.content_type=0; // not inherited from the message or the previous part
+					info.had_content_transfer_encoding=false;
+				}
 				result << text_value_to_string(r, pt, info.parts[pt]->get(0), info);
 			}
 		}

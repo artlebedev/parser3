@@ -46,6 +46,11 @@
 	$.text[ $.Content-Transfer-Encoding[base64] $.value[dGV4dA==] ]
 ]
 
+^do[Content-Transfer-Encoding of a single part message is not repeated;
+	$.Content-Transfer-Encoding[base64]
+	$.text[dGV4dA==]
+]
+
 untaint: ^untaint[mail-header]{^taint[Привет, мир!^#0Ax-passed: 1]}
 
 ^try-catch{^do[;$.reply-to[Вася Пупкин]]}
