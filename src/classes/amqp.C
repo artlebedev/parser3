@@ -15,7 +15,7 @@
 #include "pa_vbool.h"
 #include "pa_os.h"
 
-volatile const char * IDENT_AMQP_C="$Id: amqp.C,v 1.37 2026/12/14 02:27:24 moko Exp $" IDENT_PA_VAMQP_H;
+volatile const char * IDENT_AMQP_C="$Id: amqp.C,v 1.38 2026/12/22 00:50:09 moko Exp $" IDENT_PA_VAMQP_H;
 
 class MAmqp: public Methoded {
 public: // VStateless_class
@@ -269,6 +269,8 @@ static void _create(Request& r, MethodParams& params) {
 	VAmqp& self=GET_SELF(r, VAmqp);
 
 #ifdef WITH_AMQP
+	if(self.fconnection)
+		throw Exception(PARSER_RUNTIME, 0, "amqp is already connected");
 	self.fcreate_options = params.count()>0 ? params.as_hash(0) : 0;
 	self.fprefetch_count = 0; // a new connection, ^qos of the previous one is not kept
 	amqp_connect(self, r, self.fcreate_options);

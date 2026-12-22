@@ -1,7 +1,9 @@
 Content-Type: text/html
-Content-Length: 369
+Content-Length: 678
 
 1. date: 2002-02-02 00:00:00
+1.1 a failed create keeps the date: Exception: year '10000' is out of range 0..9999 2002-02-02 00:00:00
+1.2 today with an invalid offset keeps the date: Exception: offset must be int (parameter #1) 2002-02-02 00:00:00
 2. table: 2 2
 3. hash: {
 "a":1,
@@ -14,6 +16,7 @@ Content-Length: 369
 ]
 5. file: b.txt second
 6. image: 2 x 3
+6.1 the fields of the previous image are not kept: <img width="2" height="3" border="0" />
 7. xdoc: b
 8. regex: a b c
 8.1 an invalid option keeps the regex: Exception: called with invalid option (a)(b)(c) X

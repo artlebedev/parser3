@@ -14,7 +14,7 @@
 #include "pa_vtable.h"
 #include "pa_vbool.h"
 
-volatile const char * IDENT_DATE_C="$Id: date.C,v 1.126 2026/12/16 02:25:02 moko Exp $" IDENT_PA_VDATE_H;
+volatile const char * IDENT_DATE_C="$Id: date.C,v 1.127 2026/12/22 00:50:09 moko Exp $" IDENT_PA_VDATE_H;
 
 // class
 
@@ -65,8 +65,9 @@ static void _now(Request& r, MethodParams& params) {
 static void _today(Request& r, MethodParams& params) {
 	VDate& vdate=GET_SELF(r, VDate);
 
-	vdate.set_time((pa_time_t)time(0));
-	tm today=vdate.get_tm(); // in the timezone of the date, as set_tm below
+	VDate now(vdate); // a copy: the date is changed only by set_tm below, an invalid offset keeps it
+	now.set_time((pa_time_t)time(0));
+	tm today=now.get_tm(); // in the timezone of the date, as set_tm below
 
 	if (params.count() == 1) // ^today(offset)
 		today.tm_mday += params.as_int(0, "offset must be int", r);

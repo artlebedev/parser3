@@ -3,6 +3,8 @@
 $d[^date::create(2001;1;1)]
 ^d.create(2002;2;2)
 1. date: ^d.sql-string[]
+1.1 a failed create keeps the date: ^try-catch-comment{ ^d.create(9999;13;1) } ^d.sql-string[]
+1.2 today with an invalid offset keeps the date: ^try-catch-comment{ ^d.today[x] } ^d.sql-string[]
 
 $t[^table::create{a^#0A1}]
 ^t.create{b^#0A2^#0A3}
@@ -23,6 +25,7 @@ $f[^file::create[text;a.txt;first]]
 $i[^image::create(1;1)]
 ^i.create(2;3)
 6. image: $i.width x $i.height
+6.1 the fields of the previous image are not kept: $i[^image::measure[019paf2001.gif]] ^i.create(2;3) ^i.html[]
 
 $x[^xdoc::create{<a/>}]
 ^x.create{<b/>}
