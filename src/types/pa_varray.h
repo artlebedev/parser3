@@ -8,7 +8,7 @@
 #ifndef PA_VARRAY_H
 #define PA_VARRAY_H
 
-#define IDENT_PA_VARRAY_H "$Id: pa_varray.h,v 1.28 2026/12/13 02:42:36 moko Exp $"
+#define IDENT_PA_VARRAY_H "$Id: pa_varray.h,v 1.29 2026/12/22 01:47:49 moko Exp $"
 
 #include "classes.h"
 #include "pa_value.h"
@@ -156,18 +156,24 @@ public:
 	}
 
 	void compact(bool compact_undef){
+		if(compact_undef){
+			// is_defined can call user code, it can throw or change the array: the elements are moved after all the checks
+			SparseArray<T> defined(this->fsize);
+			for(size_t index=0; index < this->fsize; index++)
+				if(T element=this->felements[index])
+					if(element->is_defined())
+						defined+=element;
+			this->clear();
+			copy(defined);
+			return;
+		}
+
 		T* dst=this->felements;
 		T* elements_end=dst + this->fsize;
 
-		if(compact_undef){
-			for(T* src=this->felements; src < elements_end; src++)
-				if(*src && (*src)->is_defined())
-					*dst++=*src;
-		} else {
-			for(T* src=this->felements; src < elements_end; src++)
-				if(*src)
-					*dst++=*src;
-		}
+		for(T* src=this->felements; src < elements_end; src++)
+			if(*src)
+				*dst++=*src;
 
 		memset((void *)dst, 0, (elements_end-dst) * sizeof(T));
 		this->fsize=dst-this->felements;
