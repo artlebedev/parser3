@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 271
+Content-Length: 319
 
 {
 	"caught":5,
@@ -13,5 +13,7 @@ Content-Length: 271
 	"caught_in_catch":true,
 	"caught_in_finally":true,
 	"catch_error_propagated":true,
-	"finally_error":"call canceled - endless recursion detected"
+	"finally_error":"call canceled - endless recursion detected",
+	"caught_deep":true,
+	"caught_after_deep":true
 }

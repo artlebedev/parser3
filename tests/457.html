@@ -37,7 +37,19 @@ $report.after(true)
     $report.finally_error[$exception.comment]
     $exception.handled(true)
 }
+# caught deep inside the recursion, the reserve is back when it is over
+^walk[]
+^try{^walk[]^recurse[]}{
+    $report.caught_after_deep(true)
+    $exception.handled(true)
+}
 ^json:string[$report; $.indent(true)]
+
+@walk[]
+^try{^walk[]}{
+    $report.caught_deep(true)
+    $exception.handled(true)
+}
 
 @recurse[]
 $calls($calls+1)

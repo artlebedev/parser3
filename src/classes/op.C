@@ -23,7 +23,7 @@
 #include "syslog.h"
 #endif
 
-volatile const char * IDENT_OP_C="$Id: op.C,v 1.303 2026/12/22 19:38:35 moko Exp $";
+volatile const char * IDENT_OP_C="$Id: op.C,v 1.304 2026/12/22 20:11:02 moko Exp $";
 
 // defines
 
@@ -521,6 +521,8 @@ static Try_catch_result try_catch(Request& r, Value& body_code(Request&, I), I i
 	Request_context_saver try_context(r);
 	size_t trace_start=r.exception_trace.top_index();
 
+	r.recursion_limit_try_restore(); // the reserve was given deep in a recursion, which is over now
+
 	try {
 		result.processed_code=body_code(r, info);
 	} catch(const Uncatchable_exception&) {
@@ -571,6 +573,7 @@ static Try_catch_result try_catch(Request& r, Value& body_code(Request&, I), I i
 		r.exception_trace.set_range(trace_start, trace_start);
 	}
 
+	r.recursion_limit_try_restore(); // the same for the code after this try
 	return result;
 }
 
