@@ -15,3 +15,4 @@ $c[
 ^c.sort[;v]($v)[desc]
 ^json:string[$c]
 a constant is not a key-maker: ^try-catch-comment{^c.sort[;v](1)}
+a key-maker changing the hash is an exception: ^try-catch-comment{ ^h.sort[k;]{ ^if($k eq d){ ^h.delete[a] } $k } } ^h._count[] ^h.foreach[k;]{$k}[,]

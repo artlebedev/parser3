@@ -18,7 +18,7 @@
 #include "pa_vbool.h"
 #include "pa_vmethod_frame.h"
 
-volatile const char * IDENT_HASH_C="$Id: hash.C,v 1.181 2026/12/21 03:27:52 moko Exp $";
+volatile const char * IDENT_HASH_C="$Id: hash.C,v 1.182 2026/12/22 01:54:13 moko Exp $";
 
 // class
 
@@ -525,7 +525,7 @@ static void _sort(Request& r, MethodParams& params){
 	int pos=0;
 	bool key_values_are_strings=true;
 
-	for(HashStringValue::Iterator i(hash); i; i.next(), pos++ ){
+	for(HashStringValue::Iterator i(hash); i && pos<count; i.next(), pos++ ){ // the key-maker can add pairs
 		if(key_var)
 			r.put_element(*context, *key_var, new VString(i.key()));
 		if(value_var)
@@ -541,6 +541,14 @@ static void _sort(Request& r, MethodParams& params){
 		else
 			seq[pos].value.d=value.as_expr_result().as_double();
 	}
+
+	// the key-maker can change the hash, its pairs can't be reordered then
+	bool changed=pos!=count || hash.count()!=count;
+	pos=0;
+	for(HashStringValue::Iterator i(hash); i && !changed; i.next())
+		changed=i.pair()!=seq[pos++].hash_pair;
+	if(changed)
+		throw Exception(PARSER_RUNTIME, 0, "hash was changed by key-maker");
 
 	if(!r.charsets.source().isUTF8() && key_values_are_strings) // Charset::strcmp_utf8 requires UTF-8
 		for(pos=0; pos<count; pos++)

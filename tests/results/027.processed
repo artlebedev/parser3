@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 208
+Content-Length: 304
 
 {
 "a":"2",
@@ -20,3 +20,4 @@ Content-Length: 208
 "d":"1"
 }
 a constant is not a key-maker: Exception: key-maker must be code (parameter #3 is 'double')
+a key-maker changing the hash is an exception: Exception: hash was changed by key-maker 3 b,c,d
