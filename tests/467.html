@@ -29,7 +29,7 @@ $msg[^array::create[]]
 ^response:stream[^msg.foreach[;line]{$line^#0A}^#0A]
 
 @sse_lines[msg;name;text]
-^text.match[(*ANYCRLF)^^(.*)][gm]{^msg.append[${name}: $match.1]}
+^msg.append[${name}: ^text.match[\r\n?|\n][g]{^#0A${name}: }]
 
 @sse_line[msg;name;value]
 ^if(^value.pos[^#0A] >= 0 || ^value.pos[^#0D] >= 0){ ^throw[sse;;$name must be a single line] }

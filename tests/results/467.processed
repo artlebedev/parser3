@@ -15,6 +15,7 @@ id: 2
 data: first line
 data: second line
 data: third line
+data: 
 
 event: json
 data: {
