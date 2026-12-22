@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.489 2026/12/18 19:16:19 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.490 2026/12/22 20:20:51 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -1132,9 +1132,10 @@ void Request::stream(Value& part) {
 	if(response.started==VResponse::WEBSOCKET)
 		throw Exception("websocket", 0, "unable to stream: websocket is active");
 
+	String::Language lang=String::Language(response.lang & ~String::L_OPTIMIZE_BIT); // whitespace is significant at the part boundaries and between SSE events
 	// convert before response.started is set: after that an exception is not reported to the client
 	VFile* file=dynamic_cast<VFile*>(&part);
-	String::C output=file ? String::C(file->value_ptr(), file->value_size()) : String::C(part.get_string()->cstr_to_string_body_untaint(response.lang, 0, &charsets));
+	String::C output=file ? String::C(file->value_ptr(), file->value_size()) : String::C(part.get_string()->cstr_to_string_body_untaint(lang, 0, &charsets));
 	if(!file || file->is_text_mode()) // a text in its charset too, a part has no charset of its own
 		output=Charset::transcode(output, file && file->charset() ? *file->charset() : charsets.source(), charsets.client());
 

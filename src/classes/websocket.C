@@ -15,7 +15,7 @@
 #include "pa_charsets.h"
 #include "pa_websocket.h"
 
-volatile const char * IDENT_WEBSOCKET_C="$Id: websocket.C,v 1.3 2026/10/27 23:05:00 moko Exp $" IDENT_PA_WEBSOCKET_H;
+volatile const char * IDENT_WEBSOCKET_C="$Id: websocket.C,v 1.4 2026/12/22 20:20:51 moko Exp $" IDENT_PA_WEBSOCKET_H;
 
 // class
 
@@ -63,7 +63,7 @@ public:
 
 // text goes in UTF-8 and the string is in the source charset, tainted data is untainted as in the response
 static String::C to_utf8(Request& r, const String& string) {
-	String::Body body=string.cstr_to_string_body_untaint(r.response.lang, r.connection(false), &r.charsets);
+	String::Body body=string.cstr_to_string_body_untaint(String::Language(r.response.lang & ~String::L_OPTIMIZE_BIT), r.connection(false), &r.charsets);
 	return Charset::transcode(String::C(body.cstr(), body.length()), r.charsets.source(), pa_UTF8_charset);
 }
 

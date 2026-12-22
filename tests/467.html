@@ -25,8 +25,8 @@ $msg[^array::create[]]
 ^if(def $event.id){ ^sse_line[$msg;id;$event.id] }
 ^if(def $event.retry){ ^sse_line[$msg;retry;$event.retry] }
 ^if(^event.contains[data]){ ^sse_lines[$msg;data;$event.data] }
-# the empty line ends the event, as-is to avoid optimization
-^response:stream[^msg.foreach[;line]{${line}^taint[as-is][^#0A]}^taint[as-is][^#0A]]
+# the empty line ends the event
+^response:stream[^msg.foreach[;line]{$line^#0A}^#0A]
 
 @sse_lines[msg;name;text]
 ^text.match[(*ANYCRLF)^^(.*)][gm]{^msg.append[${name}: $match.1]}
