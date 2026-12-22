@@ -8,7 +8,7 @@
 #ifndef PA_VARRAY_H
 #define PA_VARRAY_H
 
-#define IDENT_PA_VARRAY_H "$Id: pa_varray.h,v 1.29 2026/12/22 01:47:49 moko Exp $"
+#define IDENT_PA_VARRAY_H "$Id: pa_varray.h,v 1.30 2026/12/22 03:34:41 moko Exp $"
 
 #include "classes.h"
 #include "pa_value.h"
@@ -155,19 +155,7 @@ public:
 		}
 	}
 
-	void compact(bool compact_undef){
-		if(compact_undef){
-			// is_defined can call user code, it can throw or change the array: the elements are moved after all the checks
-			SparseArray<T> defined(this->fsize);
-			for(size_t index=0; index < this->fsize; index++)
-				if(T element=this->felements[index])
-					if(element->is_defined())
-						defined+=element;
-			this->clear();
-			copy(defined);
-			return;
-		}
-
+	void compact(){
 		T* dst=this->felements;
 		T* elements_end=dst + this->fsize;
 
@@ -177,6 +165,21 @@ public:
 
 		memset((void *)dst, 0, (elements_end-dst) * sizeof(T));
 		this->fsize=dst-this->felements;
+	}
+
+	void compact_undef(){
+		// is_defined can call user code, it can throw or change the array: the elements are moved after all the checks
+		SparseArray<T> defined(this->fsize);
+		for(size_t index=0; index < this->fsize; index++)
+			if(T element=this->felements[index])
+				if(element->is_defined())
+					defined+=element;
+		// same as clear + copy, but without limit check
+		size_t size=defined.count();
+		memcpy((void *)this->felements, defined.felements, size * sizeof(T));
+		if(this->fsize > size)
+			memset((void *)(this->felements+size), 0, (this->fsize-size) * sizeof(T));
+		this->fsize=size;
 	}
 
 };

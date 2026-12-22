@@ -17,7 +17,7 @@
 #include "pa_vbool.h"
 #include "pa_vmethod_frame.h"
 
-volatile const char * IDENT_ARRAY_C="$Id: array.C,v 1.54 2026/12/22 01:58:58 moko Exp $";
+volatile const char * IDENT_ARRAY_C="$Id: array.C,v 1.55 2026/12/22 03:34:41 moko Exp $";
 
 // class
 
@@ -1076,7 +1076,7 @@ static void _compact(Request& r, MethodParams& params) {
 		}
 	}
 	ArrayValue& array=GET_SELF(r, VArray).array();
-	array.compact(compact_undef);
+	compact_undef ? array.compact_undef() : array.compact();
 	array.confirm_all_used();
 }
 
