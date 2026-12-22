@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 5227
+Content-Length: 5278
 
 
 
@@ -35,6 +35,7 @@ Content-Length: 5227
 
 
 	2.6 Multiple queries:   
+	2.7 A newline after the last ; is not a query:   
 	2.8 Multiple queries, data in first query:  
 	
 	Exception type: sql.execute,

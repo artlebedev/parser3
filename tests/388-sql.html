@@ -42,6 +42,8 @@ $ignore[^SQL.drivers.locate[protocol;$sql]]
 	2.5 ^try-catch{ ^void:sql{query}[ $.bind[ $.name[value] ] ] }
 
 	2.6 Multiple queries: ^try-catch{ ^void:sql{delete from pets where pet='' ^; delete from pets where pet=''} }
+	2.7 A newline after the last ^; is not a query: ^try-catch{ ^void:sql{delete from pets where pet='' ^;
+	} }
 	2.8 Multiple queries, data in first query: ^if($sql ne 'mysql'){ ^try-catch{ ^void:sql{select 2+2 ^; delete from pets where pet=''} } }
 	2.9 Multiple queries, data in second query: ^try-catch{ ^void:sql{delete from pets where pet='' ^; select 2+2} }
 
