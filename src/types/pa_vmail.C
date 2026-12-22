@@ -21,7 +21,7 @@
 #include "pa_uue.h"
 #include "pa_threads.h"
 
-volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.166 2026/12/17 23:44:24 moko Exp $" IDENT_PA_VMAIL_H;
+volatile const char * IDENT_PA_VMAIL_C="$Id: pa_vmail.C,v 1.167 2026/12/22 04:04:59 moko Exp $" IDENT_PA_VMAIL_H;
 
 #ifdef WITH_MAILRECEIVE
 extern "C" {
@@ -68,7 +68,6 @@ static const String format_name(FORMAT_NAME);
 static const String charset_name(CHARSET_NAME);
 static const String cid_name(CID_NAME);
 
-static const String content_transfer_encoding_name(CONTENT_TRANSFER_ENCODING_NAME);
 
 // VMail
 
@@ -728,6 +727,7 @@ struct Store_message_element_info {
 	bool content_type_deferred; // not written as a header, the caller uses it
 	Value* content_type;
 	bool had_content_disposition;
+	bool had_content_transfer_encoding;
 
 	Store_message_element_info(Request_charsets& acharsets, String& aheader, const String* & afrom, bool aextract_to, String* & ato):
 		charsets(acharsets),
@@ -737,7 +737,8 @@ struct Store_message_element_info {
 		mime_version_specified(false),
 		parts_count(0),
 		body(0), content_type_deferred(false), content_type(0),
-		had_content_disposition(false)
+		had_content_disposition(false),
+		had_content_transfer_encoding(false)
 	{
 		for(int pt=0; pt<P_TYPES_COUNT; pt++)
 			parts[pt]=new Array<Value*>(1);
@@ -782,6 +783,8 @@ static void store_message_element(HashStringValue::key_type raw_element_name, Ha
 	// fetch some special headers
 	if(low_element_name==CONTENT_DISPOSITION)
 		info->had_content_disposition=true;
+	if(low_element_name==CONTENT_TRANSFER_ENCODING_NAME)
+		info->had_content_transfer_encoding=true;
 	if(low_element_name=="mime-version")
 		info->mime_version_specified=true;
 
@@ -914,7 +917,7 @@ static const String& text_value_to_string(Request& r, PartType pt, Value* send_v
 	String& result=*new String;
 
 	Value* text_value;
-	Value* content_transfer_encoding=0;
+	info.had_content_transfer_encoding=false; // of this part, the info is shared with the message
 	if(HashStringValue* send_hash=send_value->get_hash()) {
 		// $.USER-HEADERS
 		info.body=0; // reset
@@ -924,7 +927,6 @@ static const String& text_value_to_string(Request& r, PartType pt, Value* send_v
 		text_value=send_hash->get(value_name);
 		if(!text_value)
 			throw Exception(PARSER_RUNTIME, 0, "%s part has no $" VALUE_NAME, part_name_begins[pt]);
-		content_transfer_encoding=send_hash->get(content_transfer_encoding_name);
 	} else
 		text_value=send_value;
 
@@ -934,7 +936,7 @@ static const String& text_value_to_string(Request& r, PartType pt, Value* send_v
 			<< "; charset=" << info.charsets.mail().NAME()
 			<< "\n";
 	}
-	if(!content_transfer_encoding)
+	if(!info.had_content_transfer_encoding)
 		result << CONTENT_TRANSFER_ENCODING_CAPITALIZED << ": 8bit\n";
 
 	// header|body separator

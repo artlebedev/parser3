@@ -42,6 +42,10 @@
 	$.file[^file::create[binary;Пушкин.pdf;abc]]
 ]
 
+^do[Content-Transfer-Encoding of a part in any case is not repeated;
+	$.text[ $.Content-Transfer-Encoding[base64] $.value[dGV4dA==] ]
+]
+
 untaint: ^untaint[mail-header]{^taint[Привет, мир!^#0Ax-passed: 1]}
 
 ^try-catch{^do[;$.reply-to[Вася Пупкин]]}

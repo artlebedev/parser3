@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 7894
+Content-Length: 8113
 
 addresses
 <pre>From: =?UTF-8?B?0JjQstCw0L3QvtCyLCDQmNCy0LDQvQ==?= <иван@xn--80a1acny.xn--p1ai>
@@ -162,6 +162,14 @@ YWJj
 
 ------------boundary-value--
 </pre>
+Content-Transfer-Encoding of a part in any case is not repeated
+<pre>From: from@parser3test
+To: to@parser3test
+MIME-Version: 1.0
+Content-Transfer-Encoding: base64
+Content-Type: text/plain; charset=UTF-8
+
+dGV4dA==</pre>
 untaint: =?UTF-8?B?0J/RgNC40LLQtdGCLCDQvNC40YAh?= x-passed: 1
 Exception type: email.format,
 Source: Вася Пупкин,
