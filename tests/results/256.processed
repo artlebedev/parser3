@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 6204
+Content-Length: 6386
 
 <h3>hash</h3>
 {
@@ -333,4 +333,14 @@ check date handler in a file: {
 "adate":"date at key adate",
 "mdate":"date at key mdate",
 "cdate":"date at key cdate"
+}
+check string handler in a file gets the indent of its fields and the text: {
+	"f":{
+		"class":"file",
+		"name":"2",
+		"size":5,
+		"mode":"2",
+		"content-type":"2",
+		"text":"2"
+	}
 }

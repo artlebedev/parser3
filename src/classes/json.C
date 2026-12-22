@@ -22,7 +22,7 @@
 #include "pa_vxdoc.h"
 #endif
 
-volatile const char * IDENT_JSON_C="$Id: json.C,v 1.75 2026/12/22 01:14:47 moko Exp $";
+volatile const char * IDENT_JSON_C="$Id: json.C,v 1.76 2026/12/22 01:19:11 moko Exp $";
 
 // class
 
@@ -622,13 +622,16 @@ const String* Json_options::array_compact_json_string(ArrayValue *array) {
 
 // VFile json is also here, requires value_json_string and the json levels
 const String* VFile::get_json_string(Json_options& options){
+	Json_string_recursion go_down(options);
+	const char* saved_indent=options.indent;
 	String& result=*new String("{\n", String::L_AS_IS);
 	
 	String * indent=NULL;
 
 	if (options.indent){
-		indent = new String(",\n\t", String::L_AS_IS); *indent << options.indent << "\"";
-		result << "\t" << options.indent;
+		options.indent=get_indent(options.json_string_recursion);
+		indent = new String(",\n", String::L_AS_IS); *indent << options.indent << "\"";
+		result << options.indent;
 	}
 
 	result << "\"class\":\"file\"";
@@ -658,16 +661,14 @@ const String* VFile::get_json_string(Json_options& options){
 			case Json_options::F_TEXT:
 				{
 					indent ? result << *indent : result << ",\n\"";
-					result << "text\":\"";
-					result.append_help_length(text_cstr(), 0, String::L_JSON);
-					result << "\"";
+					result << "text\":" << value_json_string(String::Body("text"), *new VString(*new String(text_cstr(), ftext_tainted ? String::L_TAINTED : String::L_AS_IS)), options);
 					break;
 				}
 			case Json_options::F_BODYLESS: break;
 		}
 	}
 
-	result << "\n" << options.indent << "}";
+	result << "\n" << (options.indent=saved_indent) << "}";
 	return &result;
 }
 
