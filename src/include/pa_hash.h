@@ -9,7 +9,7 @@
 #ifndef PA_HASH_H
 #define PA_HASH_H
 
-#define IDENT_PA_HASH_H "$Id: pa_hash.h,v 1.108 2026/04/25 13:38:46 moko Exp $"
+#define IDENT_PA_HASH_H "$Id: pa_hash.h,v 1.109 2026/12/22 17:58:25 moko Exp $"
 
 #include "pa_memory.h"
 #include "pa_types.h"
@@ -409,6 +409,14 @@ protected:
 
 	/// allocate larger buffer & rehash
 	void expand() {
+		if(fpairs_count < allocated/2) { // most pairs were removed, but fused_refs still counts them: there is enough room
+			fused_refs=0;
+			for(int index=0; index<allocated; index++)
+				if(refs[index])
+					fused_refs++;
+			return;
+		}
+
 		int old_allocated=allocated;
 		Pair **old_refs=refs;
 
