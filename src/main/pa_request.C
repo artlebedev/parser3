@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.491 2026/12/22 20:34:15 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.492 2026/12/22 20:55:32 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -591,10 +591,16 @@ void Request::core(const char* config_filespec, const String &amain_method_name,
 
 		// can throw exceptions while handling $response:download[]
 		output_result(body_value->as_vfile(response.lang, &charsets), header_only, as_attachment);
-	} catch(const Exception& e) { // request handling problem
+	} catch(Exception& e) { // request handling problem
 
 		// OK, as native execution stack has unwound
 		anti_endless_execute_recursion=0;
+
+		if(finterrupted) { // a native method failed after the response timeout: that is the reason, and the handler would be interrupted at once
+			finterrupted=0;
+			set_skip(SKIP_NOTHING);
+			e=Interrupted_exception(response.timeout);
+		}
 
 		// we're returning not result, but error explanation
 		VException& details=*new VException(*this, e);

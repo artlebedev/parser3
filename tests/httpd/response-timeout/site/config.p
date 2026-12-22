@@ -50,6 +50,10 @@ not reached
 ^file::exec[/hang.sh]
 not reached
 
+@hang-cgi[]
+^file::cgi[/hang.sh]
+not reached
+
 @slow-unhandled[]
 $f[^file::exec[/detach.sh]]
 ^sleep(8)
