@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 880
+Content-Length: 930
 
 1. date: 2002-02-02 00:00:00
 1.1 a failed create keeps the date: Exception: year '10000' is out of range 0..9999 2002-02-02 00:00:00
@@ -19,6 +19,7 @@ Content-Length: 880
 5. file: b.txt second
 6. image: 2 x 3
 6.1 the fields of the previous image are not kept: <img width="2" height="3" border="0" />
+6.2 a letter absent in the font is a space: 7 = 7
 7. xdoc: b
 8. regex: a b c
 8.1 an invalid option keeps the regex: Exception: called with invalid option (a)(b)(c) X

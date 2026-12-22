@@ -26,7 +26,7 @@
 #include "pa_table.h"
 #include "pa_charsets.h"
 
-volatile const char * IDENT_IMAGE_C="$Id: image.C,v 1.202 2026/12/14 04:47:53 moko Exp $";
+volatile const char * IDENT_IMAGE_C="$Id: image.C,v 1.203 2026/12/22 19:24:29 moko Exp $";
 
 // defines
 
@@ -1321,7 +1321,7 @@ Font::Font(Charset& asource_charset, const String& aalphabet, gdImage* aifont, i
 	if(fsource_charset.isUTF8()){
 		size_t index=0;
 		for(UTF8_string_iterator i(alphabet); i.has_next(); )
-			fletter2index.put_dont_replace(i.next(), index++);
+			fletter2index.put_dont_replace(i.next(), ++index); // from 1: 0 is no letter in the hash
 	}
 }
 
@@ -1334,7 +1334,7 @@ size_t Font::index_of(char ch) {
 
 size_t Font::index_of(XMLCh ch) {
 	if(ch==' ') return STRING_NOT_FOUND;
-	return fletter2index.get(ch);
+	return fletter2index.get(ch)-1; // no letter is STRING_NOT_FOUND
 }
 
 int Font::index_width(size_t index) {

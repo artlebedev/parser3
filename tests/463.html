@@ -29,6 +29,7 @@ $i[^image::create(1;1)]
 ^i.create(2;3)
 6. image: $i.width x $i.height
 6.1 the fields of the previous image are not kept: $i[^image::measure[019paf2001.gif]] ^i.create(2;3) ^i.html[]
+6.2 a letter absent in the font is a space: ^i.font[Мд;098font.gif](6) ^i.length[ё] = ^i.length[ ]
 
 $x[^xdoc::create{<a/>}]
 ^x.create{<b/>}
