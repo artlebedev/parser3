@@ -5,7 +5,7 @@
 	Authors: Konstantin Morshnev <moko@design.ru>, Alexandr Petrosian <paf@design.ru>
 */
 
-volatile const char * IDENT_PARSER3_C="$Id: parser3.C,v 1.396 2026/12/23 14:07:36 moko Exp $";
+volatile const char * IDENT_PARSER3_C="$Id: parser3.C,v 1.397 2026/12/23 14:13:08 moko Exp $";
 
 #include "pa_config_includes.h"
 
@@ -595,7 +595,7 @@ static void real_parser_handler(bool cgi) {
 		if(!document_root) {
 			// IIS or fcgiwrap minimalistic setup
 			ssize_t prefix_len = strlen(filespec_to_process) - strlen(path_info);
-			if(prefix_len < 0 || strcmp(filespec_to_process + prefix_len, path_info) != 0)
+			if(*path_info != '/' || prefix_len < 0 || strcmp(filespec_to_process + prefix_len, path_info) != 0)
 				SAPI::die("parser3: illegal CGI call (invalid PATH_INFO in reinventing DOCUMENT_ROOT)");
 
 			document_root = pa_strdup(filespec_to_process, prefix_len);
