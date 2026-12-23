@@ -1,7 +1,7 @@
 #ifndef PA_SAPI_INFO_H
 #define PA_SAPI_INFO_H
 
-#define IDENT_PA_SAPI_INFO_H "$Id: pa_sapi_info.h,v 1.29 2026/12/23 17:35:22 moko Exp $"
+#define IDENT_PA_SAPI_INFO_H "$Id: pa_sapi_info.h,v 1.30 2026/12/23 17:48:04 moko Exp $"
 
 #include "pa_sapi.h"
 #include "pa_http.h"
@@ -132,6 +132,10 @@ public:
 				size_t port=value.pos(':');
 				host=port != STRING_NOT_FOUND ? value.mid(0, port) : value; // SERVER_NAME is without the port
 			}
+
+			String::Body prev=env.get(name);
+			if(!prev.is_empty() && header.name != "HOST") // a repeated header
+				value=String::Body(pa_strcat(prev.cstr(), header.name == "COOKIE" ? "; " : ", ", value.cstr()));
 			env.put(name, value);
 		}
 

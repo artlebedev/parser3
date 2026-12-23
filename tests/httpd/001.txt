@@ -1,4 +1,6 @@
 GET / HTTP/1.0
 Host: parser.ru:8100
+Accept-Language: ru
+Accept-Language: en;q=0.7
 
 <body>

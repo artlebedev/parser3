@@ -3,10 +3,11 @@ HTTP/1.0 200 OK
 Content-Type: text/html; charset=UTF-8
 Server: Parser3
 Connection: close
-Content-Length: 164
+Content-Length: 203
 
 2+2 is 4
 {
+"HTTP_ACCEPT_LANGUAGE":"ru, en;q=0.7",
 "SERVER_NAME":"parser.ru",
 "REMOTE_ADDR":"127.0.0.1",
 "HTTP_HOST":"parser.ru:8100",
