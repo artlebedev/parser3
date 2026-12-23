@@ -22,7 +22,7 @@
 #include "pa_varray.h"
 #include "pa_wwrapper.h"
 
-volatile const char * IDENT_EXECUTE_C="$Id: execute.C,v 1.439 2026/12/14 22:25:05 moko Exp $" IDENT_PA_OPCODE_H IDENT_PA_OPERATION_H IDENT_PA_VCODE_FRAME_H IDENT_PA_WWRAPPER_H;
+volatile const char * IDENT_EXECUTE_C="$Id: execute.C,v 1.440 2026/12/23 14:02:15 moko Exp $" IDENT_PA_OPCODE_H IDENT_PA_OPERATION_H IDENT_PA_VCODE_FRAME_H IDENT_PA_WWRAPPER_H;
 
 //#define DEBUG_EXECUTE
 
@@ -936,7 +936,7 @@ void Request::execute(ArrayOperation& ops) {
 			{
 				Value& a=stack.pop().value();
 				const String& path=a.as_string();
-				Value& value=VBool::get(request_info.uri && *request_info.uri && path.this_starts(request_info.uri));
+				Value& value=VBool::get(request_info.uri && *request_info.uri && (path.this_starts(request_info.uri) || path.this_starts(uri_path())));
 				stack.push(value);
 				break;
 			}

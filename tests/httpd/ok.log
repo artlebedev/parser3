@@ -452,10 +452,10 @@ HTTP/1.0 200 OK
 Content-Type: text/html; charset=UTF-8
 Server: Parser3
 Connection: close
-Content-Length: 87
+Content-Length: 113
 
 uri: "/%D0%BF%D0%BE-%D1%80%D1%83%D1%81%D1%81%D0%BA%D0%B8/"
-path: "/по-русски/"
+path: "/по-русски/", in "/по-русски/"
 
 =============
 running test 034.txt

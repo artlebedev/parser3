@@ -5,7 +5,7 @@
 }
 
 uri: "$request:uri"
-path: "$request:path"
+path: "$request:path"^if(in "/по-русски/"){, in "/по-русски/"}
 
 ^form:fields.foreach[k;v]{"$k"="$v"}[
 ]
