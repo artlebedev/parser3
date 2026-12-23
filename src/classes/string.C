@@ -22,7 +22,7 @@
 #include "pa_vregex.h"
 #include "pa_charsets.h"
 
-volatile const char * IDENT_STRING_C="$Id: string.C,v 1.274 2026/12/16 00:19:54 moko Exp $";
+volatile const char * IDENT_STRING_C="$Id: string.C,v 1.275 2026/12/23 13:29:28 moko Exp $";
 
 // class
 
@@ -782,7 +782,7 @@ static void _js_escape(Request& r, MethodParams&){
 
 static void _js_unescape(Request& r, MethodParams& params){
 	const String& src=params.as_string(0, PARAMETER_MUST_BE_STRING);
-	if(const char* result=unescape_chars(src.cstr(), src.length(), &r.charsets.source(), true))
+	if(const char* result=unescape_chars(src.cstr(), src.length(), &r.charsets.source(), UNESCAPE_JS))
 		r.write(*new String(result, String::L_TAINTED));
 }
 
@@ -803,16 +803,16 @@ static void _unescape(Request& r, MethodParams& params){
 				throw Exception(PARSER_RUNTIME, 0, CALLED_WITH_INVALID_OPTION);
 		}
 
-	bool mode_js;
+	Unescape_options unescape_options;
 	if(mode==UNESCAPE_MODE_JS){
-		mode_js=true;
+		unescape_options=UNESCAPE_JS;
 	} else if(mode==UNESCAPE_MODE_URI){
-		mode_js=false;
+		unescape_options=UNESCAPE_PLUS;
 	} else {
 		throw Exception(PARSER_RUNTIME, &mode, "is an invalid mode, must be either '" UNESCAPE_MODE_JS "' or '" UNESCAPE_MODE_URI "'");
 	}
 
-	const char* unescaped=unescape_chars(src.cstr(), src.length(), from_charset, mode_js);
+	const char* unescaped=unescape_chars(src.cstr(), src.length(), from_charset, unescape_options);
 	if(*unescaped){
 		const String* result=new String(Charset::transcode(unescaped, *from_charset, r.charsets.source()), String::L_TAINTED);
 		r.write(*result);

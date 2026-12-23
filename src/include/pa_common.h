@@ -8,7 +8,7 @@
 #ifndef PA_COMMON_H
 #define PA_COMMON_H
 
-#define IDENT_PA_COMMON_H "$Id: pa_common.h,v 1.205 2026/12/14 22:36:33 moko Exp $"
+#define IDENT_PA_COMMON_H "$Id: pa_common.h,v 1.206 2026/12/23 13:29:28 moko Exp $"
 
 #include "pa_string.h"
 #include "pa_hash.h"
@@ -90,7 +90,9 @@ char *lsplit(char **string_ref, char delim);
 char *rsplit(char *string, char delim);
 char *rsplit(char *string, const char *delims);
 
-char* unescape_chars(const char* cp, int len, Charset* client_charset=0, bool js=false/*true==decode \uXXXX and don't convert '+' to space*/);
+// UNESCAPE_PLUS: '+' is a space, as in the form data; UNESCAPE_JS: \uXXXX is decoded as well as %uXXXX
+enum Unescape_options { UNESCAPE_DEFAULT=0, UNESCAPE_PLUS=1, UNESCAPE_JS=2 };
+char* unescape_chars(const char* cp, int len, Charset* client_charset, Unescape_options options);
 
 char *search_stop(char*& current, char cstop_at);
 

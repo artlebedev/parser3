@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.494 2026/12/23 02:40:12 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.495 2026/12/23 13:29:28 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -818,7 +818,7 @@ const char* Request::uri_path() {
 	const char *result=uri;
 	lsplit(uri,'?');
 	if(result && *result)
-		result=unescape_chars(result, strlen(result), &pa_UTF8_charset, false /* uri */);
+		result=unescape_chars(result, strlen(result), &pa_UTF8_charset, UNESCAPE_DEFAULT);
 	if(result && *result)
 		result=Charset::transcode(result, pa_UTF8_charset, charsets.source()).cstr();
 	if(result && *result)

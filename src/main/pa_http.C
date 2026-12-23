@@ -18,7 +18,7 @@
 #include <netinet/tcp.h> // for TCP_NODELAY
 #endif
 
-volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.157 2026/12/17 13:09:34 moko Exp $" IDENT_PA_HTTP_H; 
+volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.158 2026/12/23 13:29:28 moko Exp $" IDENT_PA_HTTP_H; 
 
 // defines
 
@@ -635,10 +635,10 @@ static ArrayString* parse_cookie(Request& r, const String& cookie) {
 	do {
 		if(char *meaning=search_stop(current, ';'))
 			if(char *attribute=search_stop(meaning, '=')) {
-				const String* sname=new String(unescape_chars(attribute, strlen(attribute), &r.charsets.source(), true/*don't convert '"' to space*/), String::L_TAINTED);
+				const String* sname=new String(unescape_chars(attribute, strlen(attribute), &r.charsets.source(), UNESCAPE_JS), String::L_TAINTED);
 				const String* smeaning=0;
 				if(meaning)
-					smeaning=new String(unescape_chars(meaning, strlen(meaning), &r.charsets.source(), true/*don't convert '"' to space*/), String::L_TAINTED);
+					smeaning=new String(unescape_chars(meaning, strlen(meaning), &r.charsets.source(), UNESCAPE_JS), String::L_TAINTED);
 
 				if(first_pair) {
 					// name + value

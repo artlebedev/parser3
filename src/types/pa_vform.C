@@ -18,7 +18,7 @@
 #include "pa_vtable.h"
 #include "pa_charset.h"
 
-volatile const char * IDENT_PA_VFORM_C="$Id: pa_vform.C,v 1.139 2026/12/18 00:46:43 moko Exp $" IDENT_PA_VFORM_H;
+volatile const char * IDENT_PA_VFORM_C="$Id: pa_vform.C,v 1.140 2026/12/23 13:29:28 moko Exp $" IDENT_PA_VFORM_H;
 
 // defines
 
@@ -175,8 +175,8 @@ void VForm::ParseFormInput(const char* data, size_t length, Charset* client_char
 				break;
 			}
 
-		const char* attr=(aftereq>start)?unescape_chars(data+start, aftereq-1-start, &r.charsets.client()):"nameless";
-		char *value=unescape_chars(data+aftereq, finish-aftereq, &r.charsets.client());
+		const char* attr=(aftereq>start)?unescape_chars(data+start, aftereq-1-start, &r.charsets.client(), UNESCAPE_PLUS):"nameless";
+		char *value=unescape_chars(data+aftereq, finish-aftereq, &r.charsets.client(), UNESCAPE_PLUS);
 		AppendFormEntry(attr, value, strlen(value), client_charset);
 	}
 }

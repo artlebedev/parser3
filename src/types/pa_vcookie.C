@@ -13,7 +13,7 @@
 #include "pa_vhash.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VCOOKIE_C="$Id: pa_vcookie.C,v 1.109 2026/12/12 14:07:45 moko Exp $" IDENT_PA_VCOOKIE_H;
+volatile const char * IDENT_PA_VCOOKIE_C="$Id: pa_vcookie.C,v 1.110 2026/12/23 13:29:28 moko Exp $" IDENT_PA_VCOOKIE_H;
 
 // defines
 
@@ -256,9 +256,9 @@ void VCookie::refill(){
 		if(char *attribute=search_stop(current, '='))
 			if(char *meaning=search_stop(current, ';')) {
 				const String& sattribute=
-					*new String(unescape_chars(attribute, strlen(attribute), &fcharsets.source(), true), String::L_TAINTED);
+					*new String(unescape_chars(attribute, strlen(attribute), &fcharsets.source(), UNESCAPE_JS), String::L_TAINTED);
 				const String& smeaning=
-					*new String(unescape_chars(meaning, strlen(meaning), &fcharsets.source(), true), String::L_TAINTED);
+					*new String(unescape_chars(meaning, strlen(meaning), &fcharsets.source(), UNESCAPE_JS), String::L_TAINTED);
 				before.put(sattribute, new VString(smeaning));
 
 				//if(sattribute == "test_js") throw Exception(0, 0, "'%s' '%s'", meaning, smeaning.cstr());

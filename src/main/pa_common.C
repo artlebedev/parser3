@@ -18,7 +18,7 @@
 #include "pa_base64.h"
 #include "pa_convert_utf.h"
 
-volatile const char * IDENT_PA_COMMON_C="$Id: pa_common.C,v 1.358 2026/12/17 02:37:34 moko Exp $" IDENT_PA_COMMON_H IDENT_PA_HASH_H IDENT_PA_INLINE_HASH_H IDENT_PA_ARRAY_H IDENT_PA_STACK_H;
+volatile const char * IDENT_PA_COMMON_C="$Id: pa_common.C,v 1.359 2026/12/23 13:29:28 moko Exp $" IDENT_PA_COMMON_H IDENT_PA_HASH_H IDENT_PA_INLINE_HASH_H IDENT_PA_ARRAY_H IDENT_PA_STACK_H;
 
 // defines for globals
 
@@ -224,7 +224,8 @@ enum EscapeState {
 };
 
 // @todo prescan for reduce required size (unescaped sting in 1 byte charset requires less memory usually)
-char* unescape_chars(const char* cp, int len, Charset* charset, bool js){
+char* unescape_chars(const char* cp, int len, Charset* charset, Unescape_options options){
+	bool js=(options & UNESCAPE_JS)!=0;
 	char* s=new(PointerFreeGC) char[len+1]; // must be enough (%uXXXX==6 bytes, max utf-8 char length==6 bytes)
 	XMLByte* dst=(XMLByte *)s;
 	EscapeState escapeState=EscapeRest;
@@ -238,7 +239,7 @@ char* unescape_chars(const char* cp, int len, Charset* charset, bool js){
 		} else {
 			switch(escapeState) {
 				case EscapeRest:
-					if(c=='+' && !js){
+					if(c=='+' && (options & UNESCAPE_PLUS)){
 						*dst++=' ';
 					} else {
 						*dst++=c;
