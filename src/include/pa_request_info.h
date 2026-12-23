@@ -8,7 +8,7 @@
 #ifndef PA_REQUEST_INFO_H
 #define PA_REQUEST_INFO_H
 
-#define IDENT_PA_REQUEST_INFO_H "$Id: pa_request_info.h,v 1.22 2026/09/30 17:42:38 moko Exp $"
+#define IDENT_PA_REQUEST_INFO_H "$Id: pa_request_info.h,v 1.23 2026/12/23 14:23:54 moko Exp $"
 
 // include
 
@@ -56,8 +56,8 @@ public:
 			auri+=8;
 		else
 			return auri;
-		for(; *auri && *auri != '/'; auri++);
-		return auri;
+		for(; *auri && *auri != '/' && *auri != '?'; auri++);
+		return *auri == '/' ? auri : pa_strcat("/", auri);
 	}
 
 	void set_document_root(const char* adocument_root);

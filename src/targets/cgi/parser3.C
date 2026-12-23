@@ -5,7 +5,7 @@
 	Authors: Konstantin Morshnev <moko@design.ru>, Alexandr Petrosian <paf@design.ru>
 */
 
-volatile const char * IDENT_PARSER3_C="$Id: parser3.C,v 1.397 2026/12/23 14:13:08 moko Exp $";
+volatile const char * IDENT_PARSER3_C="$Id: parser3.C,v 1.398 2026/12/23 14:23:54 moko Exp $";
 
 #include "pa_config_includes.h"
 
@@ -603,7 +603,7 @@ static void real_parser_handler(bool cgi) {
 		request_info.set_document_root(document_root);
 
 		request_info.uri = request_info.strip_absolute_uri(getenv("REQUEST_URI"));
-		if(request_info.uri) { // apache & others stuck to standards
+		if(request_info.uri && *request_info.uri == '/') { // apache & others stuck to standards
 			// another obligatory
 			const char* script_name = getenv("SCRIPT_NAME");
 			if(!script_name)
