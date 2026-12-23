@@ -6,8 +6,7 @@
 */
 
 #include "pa_vrequest.h"
-#include "pa_request_info.h"
-#include "pa_request_charsets.h"
+#include "pa_request.h"
 #include "pa_charsets.h"
 #include "pa_vstring.h"
 #include "pa_vhash.h"
@@ -15,24 +14,19 @@
 #include "pa_vvoid.h"
 #include "pa_vfile.h"
 
-volatile const char * IDENT_PA_VREQUEST_C="$Id: pa_vrequest.C,v 1.77 2026/10/12 21:59:21 moko Exp $" IDENT_PA_VREQUEST_H;
+volatile const char * IDENT_PA_VREQUEST_C="$Id: pa_vrequest.C,v 1.78 2026/12/23 02:36:38 moko Exp $" IDENT_PA_VREQUEST_H;
 
 // defines
 
 #define DOCUMENT_ROOT_NAME "document-root"
 #define REQUEST_HEADERS_ELEMENT_NAME "headers"
 
-VRequest::VRequest(Request_info& ainfo, Request_charsets& acharsets, VForm& aform, SAPI_Info& asapi_info):
-	finfo(ainfo),
-	fsapi_info(asapi_info),
-	fcharsets(acharsets),
-	fform(aform)
-{
-	if(ainfo.argv)
-		for(size_t i=0; ainfo.argv[i]; i++) {
+VRequest::VRequest(Request& ar): r(ar) {
+	if(ar.request_info.argv)
+		for(size_t i=0; ar.request_info.argv[i]; i++) {
 			fargv.put_dont_replace(
 				String(i, "%d"),
-				new VString(pa_strdup(ainfo.argv[i]))
+				new VString(pa_strdup(ar.request_info.argv[i]))
 			);
 		}
 }
@@ -42,11 +36,11 @@ Value* VRequest::get_element(const String& aname) {
 
 	// $request:charset
 	if(aname==CHARSET_NAME)
-		return new VString(fcharsets.source().NAME());
+		return new VString(r.charsets.source().NAME());
 
 	// $request:body-charset
 	if(aname==REQUEST_BODY_CHARSET_NAME || aname==POST_CHARSET_NAME /*backward*/){
-		if(Charset* body_charset=fform.get_body_charset())
+		if(Charset* body_charset=r.form.get_body_charset())
 			return new VString(body_charset->NAME());
 		else
 			return VVoid::get();
@@ -55,7 +49,7 @@ Value* VRequest::get_element(const String& aname) {
 	// $resuest:body-file
 	if(aname==REQUEST_BODY_BODY_NAME || aname==POST_BODY_NAME /*backward*/){
 		VFile& result=*new VFile;
-		result.set_binary(true/*tainted*/, (finfo.post_data)?finfo.post_data:"" /*to distinguish from stat-ed file*/, finfo.post_size);
+		result.set_binary(true/*tainted*/, (r.request_info.post_data)?r.request_info.post_data:"" /*to distinguish from stat-ed file*/, r.request_info.post_size);
 		return &result;
 	}
 
@@ -73,17 +67,17 @@ Value* VRequest::get_element(const String& aname) {
 	// $request:query $request:uri $request:document-root $request:body $request:method
 	const char* buf;
 	if(aname=="query")
-		buf=finfo.query_string;
+		buf=r.request_info.query_string;
 	else if(aname=="uri")
-		buf=finfo.uri;
+		buf=r.request_info.uri;
 	else if(aname=="path")
-		buf=path_from_uri(pa_strdup(finfo.uri));
+		buf=path_from_uri(pa_strdup(r.request_info.uri));
 	else if(aname==DOCUMENT_ROOT_NAME)
-		buf=finfo.document_root;
+		buf=r.request_info.document_root;
 	else if(aname=="body")
-		buf=finfo.post_data;
+		buf=r.request_info.post_data;
 	else if(aname=="method")
-		buf=finfo.method;
+		buf=r.request_info.method;
 	else
 		return bark("%s field not found", &aname);
 
@@ -93,13 +87,13 @@ Value* VRequest::get_element(const String& aname) {
 const VJunction* VRequest::put_element(const String& aname, Value* avalue) {
 	// $charset
 	if(aname==CHARSET_NAME) {
-		fcharsets.set_source(pa_charsets.get(avalue->as_string()));
+		r.charsets.set_source(pa_charsets.get(avalue->as_string()));
 		return 0;
 	} 
 
 	// $document-root
 	if(aname==DOCUMENT_ROOT_NAME) {
-		finfo.set_document_root(avalue->as_string().taint_cstr(String::L_FILE_SPEC));
+		r.request_info.set_document_root(avalue->as_string().taint_cstr(String::L_FILE_SPEC));
 		return 0;
 	} 
 
@@ -107,7 +101,7 @@ const VJunction* VRequest::put_element(const String& aname, Value* avalue) {
 }
 
 void VRequest::fill(){
-	for(SAPI::Env::Iterator i(fsapi_info); i; i.next() ){
+	for(SAPI::Env::Iterator i(r.sapi_info); i; i.next() ){
 		char* key=i.key();
 
 		if(pa_strncasecmp(key, "HTTP_")==0) {
@@ -128,7 +122,7 @@ const char* VRequest::path_from_uri(char* uri){
 	if(result && *result)
 		result=unescape_chars(result, strlen(result), &pa_UTF8_charset, false /* uri */);
 	if(result && *result)
-		result=Charset::transcode(result, pa_UTF8_charset, fcharsets.source()).cstr();
+		result=Charset::transcode(result, pa_UTF8_charset, r.charsets.source()).cstr();
 	if(result && *result)
 		return result;
 	return ""; // to match an empty URI in console mode

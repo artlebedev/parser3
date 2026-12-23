@@ -8,7 +8,7 @@
 #ifndef PA_VREQUEST_H
 #define PA_VREQUEST_H
 
-#define IDENT_PA_VREQUEST_H "$Id: pa_vrequest.h,v 1.50 2026/04/25 13:38:46 moko Exp $"
+#define IDENT_PA_VREQUEST_H "$Id: pa_vrequest.h,v 1.51 2026/12/23 02:36:38 moko Exp $"
 
 // includes
 
@@ -26,17 +26,13 @@
 
 // forwards
 
-class Request_info;
-class VForm;
+class Request;
 
 /// request class
 class VRequest: public VStateless_class {
 
-	Request_info& finfo;
-	SAPI_Info& fsapi_info;
-	Request_charsets& fcharsets;
+	Request& r;
 	HashStringValue fargv;
-	VForm& fform;
 
 public: // Value
 	
@@ -50,7 +46,7 @@ public: // Value
 
 public: // usage
 
-	VRequest(Request_info& ainfo, Request_charsets& acharsets, VForm& aform, SAPI_Info& asapi_info);
+	VRequest(Request& ar);
 
 private:
 	HashStringValue ffields;
