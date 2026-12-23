@@ -9,7 +9,7 @@
 #ifndef PA_HASH_H
 #define PA_HASH_H
 
-#define IDENT_PA_HASH_H "$Id: pa_hash.h,v 1.109 2026/12/22 17:58:25 moko Exp $"
+#define IDENT_PA_HASH_H "$Id: pa_hash.h,v 1.110 2026/12/23 17:46:57 moko Exp $"
 
 #include "pa_memory.h"
 #include "pa_types.h"
@@ -543,7 +543,7 @@ public:
 			if(pair->code==code && CORD_cmp(pair->key,key)==0)
 				return pair->value;
 
-		return V(0);
+		return V();
 	}
 
 	/// get associated [value] by the [key], optimized
