@@ -843,3 +843,15 @@ Location: /new/
 
 
 =============
+running test 062.txt
+HTTP/1.0 404 Not Found
+Content-Type: text/plain
+Server: Parser3
+Connection: close
+Content-Disposition: inline; filename="test.txt"; filename*=UTF-8''test.txt
+Accept-Ranges: bytes
+Content-Length: 15
+Last-Modified: DATE GMT
+
+test?test.test!
+=============
