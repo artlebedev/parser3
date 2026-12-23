@@ -3,13 +3,13 @@ HTTP/1.0 200 OK
 Content-Type: text/html; charset=UTF-8
 Server: Parser3
 Connection: close
-Content-Length: 159
+Content-Length: 164
 
 2+2 is 4
 {
 "SERVER_NAME":"parser.ru",
 "REMOTE_ADDR":"127.0.0.1",
-"HTTP_HOST":"parser.ru",
+"HTTP_HOST":"parser.ru:8100",
 "SERVER_PORT":"8100",
 "REQUEST_URI":"\/",
 "REQUEST_METHOD":"GET"

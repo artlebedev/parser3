@@ -1,7 +1,7 @@
 #ifndef PA_SAPI_INFO_H
 #define PA_SAPI_INFO_H
 
-#define IDENT_PA_SAPI_INFO_H "$Id: pa_sapi_info.h,v 1.28 2026/12/13 22:47:48 moko Exp $"
+#define IDENT_PA_SAPI_INFO_H "$Id: pa_sapi_info.h,v 1.29 2026/12/23 17:35:22 moko Exp $"
 
 #include "pa_sapi.h"
 #include "pa_http.h"
@@ -130,9 +130,7 @@ public:
 
 			if(header.name == "HOST"){
 				size_t port=value.pos(':');
-				if(port != STRING_NOT_FOUND)
-					value=value.mid(0, port);
-				host=value;
+				host=port != STRING_NOT_FOUND ? value.mid(0, port) : value; // SERVER_NAME is without the port
 			}
 			env.put(name, value);
 		}
