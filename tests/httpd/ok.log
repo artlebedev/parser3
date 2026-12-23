@@ -822,3 +822,15 @@ Last-Modified: DATE GMT
 
 test.
 =============
+running test 060.txt
+HTTP/1.0 201 Created
+Content-Type: text/html; charset=UTF-8
+Server: Parser3
+Connection: close
+Location: /new/
+Content-Length: 60
+
+uri: "/created/?status=201"
+path: "/created/"
+"status"="201"
+=============

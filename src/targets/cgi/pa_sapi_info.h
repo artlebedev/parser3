@@ -1,7 +1,7 @@
 #ifndef PA_SAPI_INFO_H
 #define PA_SAPI_INFO_H
 
-#define IDENT_PA_SAPI_INFO_H "$Id: pa_sapi_info.h,v 1.30 2026/12/23 17:48:04 moko Exp $"
+#define IDENT_PA_SAPI_INFO_H "$Id: pa_sapi_info.h,v 1.31 2026/12/23 17:57:35 moko Exp $"
 
 #include "pa_sapi.h"
 #include "pa_http.h"
@@ -207,17 +207,31 @@ public:
 		} static lookup[] = {
 			{101, "Switching Protocols"},
 			{200, "OK"},
+			{201, "Created"},
+			{202, "Accepted"},
 			{204, "No Content"},
 			{206, "Partial Content"},
 			{301, "Moved Permanently"},
 			{302, "Found"},
+			{303, "See Other"},
 			{304, "Not Modified"},
+			{307, "Temporary Redirect"},
+			{308, "Permanent Redirect"},
 			{400, "Bad Request"},
 			{401, "Unauthorized"},
 			{403, "Forbidden"},
 			{404, "Not Found"},
+			{405, "Method Not Allowed"},
 			{408, "Request Timeout"},
+			{409, "Conflict"},
+			{410, "Gone"},
+			{412, "Precondition Failed"},
+			{413, "Content Too Large"},
+			{415, "Unsupported Media Type"},
 			{416, "Range Not Satisfiable"},
+			{422, "Unprocessable Content"},
+			{429, "Too Many Requests"},
+			{451, "Unavailable For Legal Reasons"},
 			{500, "Internal Server Error"},
 			{501, "Not Implemented"},
 			{502, "Bad Gateway"},
@@ -233,7 +247,7 @@ public:
 	}
 
 	virtual void add_header(const char* dont_store_key, const char* dont_store_value) {
-		if(strcasecmp(dont_store_key, "location")==0)
+		if(strcasecmp(dont_store_key, "location")==0 && http_response_code==200) // the explicit status is kept
 			http_response_code=302;
 		if(strcasecmp(dont_store_key, HTTP_STATUS)==0)
 			http_response_code=atoi(dont_store_value);
