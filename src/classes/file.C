@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.325 2026/12/17 19:51:55 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.326 2026/12/23 02:40:12 moko Exp $";
 
 // defines
 
@@ -908,7 +908,7 @@ static void _find(Request& r, MethodParams& params) {
 		file_spec=web_path(r, file_name, false); // do not throw
 	else {
 		const String& name=backslashes_to_slashes(file_name);
-		file_spec=name.first_char()=='/' ? &name : &r.relative(r.request_info.uri, name);
+		file_spec=name.first_char()=='/' ? &name : &r.relative(r.uri_path(), name);
 	}
 
 	if(file_spec) {

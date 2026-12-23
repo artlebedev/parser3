@@ -8,7 +8,7 @@
 #ifndef PA_VREQUEST_H
 #define PA_VREQUEST_H
 
-#define IDENT_PA_VREQUEST_H "$Id: pa_vrequest.h,v 1.51 2026/12/23 02:36:38 moko Exp $"
+#define IDENT_PA_VREQUEST_H "$Id: pa_vrequest.h,v 1.52 2026/12/23 02:40:12 moko Exp $"
 
 // includes
 
@@ -51,7 +51,6 @@ public: // usage
 private:
 	HashStringValue ffields;
 	void fill();
-	const char* path_from_uri(char* uri);
 };
 
 #endif

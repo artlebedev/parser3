@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.493 2026/12/23 02:36:38 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.494 2026/12/23 02:40:12 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -811,6 +811,19 @@ const String& Request::relative(const char* apath, const String& relative_name) 
 		result << hpath << "/";
 	result << relative_name;
 	return result;
+}
+
+const char* Request::uri_path() {
+	char* uri=pa_strdup(request_info.uri);
+	const char *result=uri;
+	lsplit(uri,'?');
+	if(result && *result)
+		result=unescape_chars(result, strlen(result), &pa_UTF8_charset, false /* uri */);
+	if(result && *result)
+		result=Charset::transcode(result, pa_UTF8_charset, charsets.source()).cstr();
+	if(result && *result)
+		return result;
+	return ""; // to match an empty URI in console mode
 }
 
 void Request_info::set_document_root(const char* adocument_root) {

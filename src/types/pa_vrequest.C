@@ -14,7 +14,7 @@
 #include "pa_vvoid.h"
 #include "pa_vfile.h"
 
-volatile const char * IDENT_PA_VREQUEST_C="$Id: pa_vrequest.C,v 1.78 2026/12/23 02:36:38 moko Exp $" IDENT_PA_VREQUEST_H;
+volatile const char * IDENT_PA_VREQUEST_C="$Id: pa_vrequest.C,v 1.79 2026/12/23 02:40:12 moko Exp $" IDENT_PA_VREQUEST_H;
 
 // defines
 
@@ -71,7 +71,7 @@ Value* VRequest::get_element(const String& aname) {
 	else if(aname=="uri")
 		buf=r.request_info.uri;
 	else if(aname=="path")
-		buf=path_from_uri(pa_strdup(r.request_info.uri));
+		buf=r.uri_path();
 	else if(aname==DOCUMENT_ROOT_NAME)
 		buf=r.request_info.document_root;
 	else if(aname=="body")
@@ -114,16 +114,4 @@ void VRequest::fill(){
 			);
 		}
 	}
-}
-
-const char* VRequest::path_from_uri(char* uri){
-	const char *result=uri;
-	lsplit(uri,'?');
-	if(result && *result)
-		result=unescape_chars(result, strlen(result), &pa_UTF8_charset, false /* uri */);
-	if(result && *result)
-		result=Charset::transcode(result, pa_UTF8_charset, r.charsets.source()).cstr();
-	if(result && *result)
-		return result;
-	return ""; // to match an empty URI in console mode
 }
