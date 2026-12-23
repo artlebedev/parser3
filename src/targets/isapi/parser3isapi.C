@@ -5,7 +5,7 @@
 	Authors: Konstantin Morshnev <moko@design.ru>, Alexandr Petrosian <paf@design.ru>
 */
 
-volatile const char * IDENT_PARSER3ISAPI_C="$Id: parser3isapi.C,v 1.145 2026/12/10 21:18:57 moko Exp $";
+volatile const char * IDENT_PARSER3ISAPI_C="$Id: parser3isapi.C,v 1.146 2026/12/23 14:07:36 moko Exp $";
 
 #ifndef _MSC_VER
 #	error compile ISAPI module with MSVC [no urge for now to make it autoconf-ed (PAF)]
@@ -335,7 +335,8 @@ void real_parser_handler(SAPI_Info& SAPI_info) {
 	request_info.path_translated=filespec_to_process;
 	request_info.method=lpECB->lpszMethod;
 	request_info.query_string=lpECB->lpszQueryString;
-	request_info.uri=lpECB->lpszQueryString && *lpECB->lpszQueryString ? pa_strcat(lpECB->lpszPathInfo, "?", lpECB->lpszQueryString) : lpECB->lpszPathInfo;
+	const char* uri_path=String(lpECB->lpszPathInfo, String::L_TAINTED).untaint_cstr(String::L_URI); // encoded, as REQUEST_URI always is
+	request_info.uri=lpECB->lpszQueryString && *lpECB->lpszQueryString ? pa_strcat(uri_path, "?", lpECB->lpszQueryString) : uri_path;
 	request_info.content_type=lpECB->lpszContentType;
 	request_info.content_length=lpECB->cbTotalBytes;
 	request_info.cookie=SAPI::Env::get(SAPI_info, "HTTP_COOKIE");

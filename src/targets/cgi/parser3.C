@@ -5,7 +5,7 @@
 	Authors: Konstantin Morshnev <moko@design.ru>, Alexandr Petrosian <paf@design.ru>
 */
 
-volatile const char * IDENT_PARSER3_C="$Id: parser3.C,v 1.395 2026/12/15 21:26:15 moko Exp $";
+volatile const char * IDENT_PARSER3_C="$Id: parser3.C,v 1.396 2026/12/23 14:07:36 moko Exp $";
 
 #include "pa_config_includes.h"
 
@@ -626,6 +626,7 @@ static void real_parser_handler(bool cgi) {
 			if(strncmp(request_info.uri, script_name, script_name_len)==0 && script_name_len != uri_len) // under IIS they are the same
 				SAPI::die("parser3: illegal CGI call (REQUEST_URI starts with SCRIPT_NAME)");
 		} else { // fcgiwrap minimalistic setup
+			path_info = String(path_info, String::L_TAINTED).untaint_cstr(String::L_URI); // encoded, as REQUEST_URI always is
 			request_info.uri = request_info.query_string && *request_info.query_string ? pa_strcat(path_info, "?", request_info.query_string) : path_info;
 		}
 	} else{
