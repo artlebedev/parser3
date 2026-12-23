@@ -8,7 +8,7 @@
 #ifndef PA_REQUEST_H
 #define PA_REQUEST_H
 
-#define IDENT_PA_REQUEST_H "$Id: pa_request.h,v 1.297 2026/12/23 02:40:12 moko Exp $"
+#define IDENT_PA_REQUEST_H "$Id: pa_request.h,v 1.298 2026/12/23 17:22:38 moko Exp $"
 
 #include "pa_pool.h"
 #include "pa_hash.h"
@@ -313,7 +313,7 @@ public:
 	/// returns relative to @a path  path to @a file 
 	const String& relative(const char* apath, const String& relative_name);
 
-	/// decoded path of the request uri, without the query
+	/// decoded and normalized path of the request uri, without the query
 	const char* uri_path();
 
 	/// '/'-normalized disk path of a file name; a uri of another scheme is returned as is if allowed, otherwise throws

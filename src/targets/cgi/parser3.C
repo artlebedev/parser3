@@ -5,7 +5,7 @@
 	Authors: Konstantin Morshnev <moko@design.ru>, Alexandr Petrosian <paf@design.ru>
 */
 
-volatile const char * IDENT_PARSER3_C="$Id: parser3.C,v 1.398 2026/12/23 14:23:54 moko Exp $";
+volatile const char * IDENT_PARSER3_C="$Id: parser3.C,v 1.399 2026/12/23 17:22:38 moko Exp $";
 
 #include "pa_config_includes.h"
 
@@ -590,7 +590,7 @@ static void real_parser_handler(bool cgi) {
 		const char* path_info=getenv("PATH_INFO");
 		if(!path_info)
 			SAPI::die("parser3: illegal CGI call (missing PATH_INFO)");
-		
+
 		const char* document_root = getenv("DOCUMENT_ROOT");
 		if(!document_root) {
 			// IIS or fcgiwrap minimalistic setup
@@ -622,8 +622,8 @@ static void real_parser_handler(bool cgi) {
 				PATH_INFO='/env.html'
 			*/
 			size_t script_name_len = strlen(script_name);
-			size_t uri_len = strlen(request_info.uri);
-			if(strncmp(request_info.uri, script_name, script_name_len)==0 && script_name_len != uri_len) // under IIS they are the same
+			const char* path = uri_to_path(request_info.uri);
+			if(strncmp(path, script_name, script_name_len)==0 && path[script_name_len] == '/') // under IIS they are the same
 				SAPI::die("parser3: illegal CGI call (REQUEST_URI starts with SCRIPT_NAME)");
 		} else { // fcgiwrap minimalistic setup
 			path_info = String(path_info, String::L_TAINTED).untaint_cstr(String::L_URI); // encoded, as REQUEST_URI always is

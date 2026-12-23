@@ -18,7 +18,7 @@
 #include "pa_base64.h"
 #include "pa_convert_utf.h"
 
-volatile const char * IDENT_PA_COMMON_C="$Id: pa_common.C,v 1.359 2026/12/23 13:29:28 moko Exp $" IDENT_PA_COMMON_H IDENT_PA_HASH_H IDENT_PA_INLINE_HASH_H IDENT_PA_ARRAY_H IDENT_PA_STACK_H;
+volatile const char * IDENT_PA_COMMON_C="$Id: pa_common.C,v 1.360 2026/12/23 17:22:38 moko Exp $" IDENT_PA_COMMON_H IDENT_PA_HASH_H IDENT_PA_INLINE_HASH_H IDENT_PA_ARRAY_H IDENT_PA_STACK_H;
 
 // defines for globals
 
@@ -334,6 +334,32 @@ char* backslashes_to_slashes(const char* path) {
 
 const String& backslashes_to_slashes(const String& path) {
 	return path.pos('\\')==STRING_NOT_FOUND ? path : path.change_char('\\', '/');
+}
+
+char* uri_to_path(const char* uri) {
+	char* path=backslashes_to_slashes(unescape_chars(uri, strcspn(uri, "?"), &pa_UTF8_charset, UNESCAPE_DEFAULT));
+	if(*path!='/')
+		return path;
+
+	char* dst=path;
+	for(const char* src=path; *src; ) { // src is at '/'
+		size_t len=strcspn(++src, "/");
+		bool up=len==2 && src[0]=='.' && src[1]=='.';
+		if(up)
+			while(dst>path && *--dst!='/'); // not above the root
+		if(up || len==1 && *src=='.') {
+			src+=len;
+			len=0;
+		}
+		if(len || !*src) { // the last '/' is kept
+			*dst++='/';
+			memmove(dst, src, len);
+			dst+=len;
+			src+=len;
+		}
+	}
+	*dst=0;
+	return path;
 }
 
 size_t strpos(const char *str, const char *substr) {
