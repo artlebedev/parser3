@@ -1,7 +1,7 @@
 #ifndef PA_SAPI_INFO_H
 #define PA_SAPI_INFO_H
 
-#define IDENT_PA_SAPI_INFO_H "$Id: pa_sapi_info.h,v 1.31 2026/12/23 17:57:35 moko Exp $"
+#define IDENT_PA_SAPI_INFO_H "$Id: pa_sapi_info.h,v 1.32 2026/12/23 18:12:30 moko Exp $"
 
 #include "pa_sapi.h"
 #include "pa_http.h"
@@ -117,8 +117,9 @@ public:
 
 	HTTPD_Connection &connection;
 	HashStringString env;
+	bool skip_body;
 
-	SAPI_Info_HTTPD(HTTPD_Connection &aconnection) : connection(aconnection) {}
+	SAPI_Info_HTTPD(HTTPD_Connection &aconnection) : connection(aconnection), skip_body(false) {}
 
 	void populate_env() {
 		String::Body host("localhost");
@@ -246,12 +247,14 @@ public:
 		return cur->message;
 	}
 
+	bool is_bodyless() { return http_response_code==204 || http_response_code==304; }
+
 	virtual void add_header(const char* dont_store_key, const char* dont_store_value) {
 		if(strcasecmp(dont_store_key, "location")==0 && http_response_code==200) // the explicit status is kept
 			http_response_code=302;
 		if(strcasecmp(dont_store_key, HTTP_STATUS)==0)
 			http_response_code=atoi(dont_store_value);
-		else
+		else if(!is_bodyless() || strcasecmp(dont_store_key, HTTP_CONTENT_LENGTH)!=0)
 			headers << capitalize(dont_store_key) << ": " << pa_strdup(dont_store_value) << "\r\n";
 	}
 
@@ -260,11 +263,12 @@ public:
 		String result(http_response_code==101 ? "HTTP/1.1 " : "HTTP/1.0 ");
 		result << pa_itoa(http_response_code) << " " << status_message(http_response_code) << "\r\n" << headers << "\r\n";
 		send_body(result.cstr(), result.length());
+		skip_body=is_bodyless();
 		http_response_code=HEADERS_SENT;
 	}
 
 	virtual size_t send_body(const void *buf, size_t size) {
-		return connection.send_body(buf, size);
+		return skip_body ? size : connection.send_body(buf, size);
 	}
 
 	virtual void send_error(const char *exception_cstr, const char *status){
