@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.497 2026/12/23 18:19:30 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.498 2026/12/23 18:26:41 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -989,9 +989,7 @@ static void send_range(struct stat& /*finfo*/, int f, const String& /*file_spec*
 static void output_pieces(Request& r, bool header_only, const String& filename, uint64_t content_length, Value& date, bool add_last_modified) {
 	SAPI::add_header_attribute(r.sapi_info, "accept-ranges", "bytes");
 
-	Value *status = r.response.fields().get(status_name_upper);
-	bool is_ok = !status || atoi(attributed_meaning_to_string(*status, String::L_AS_IS).cstr())==200;
-	const char *range = is_ok ? SAPI::Env::get(r.sapi_info, "HTTP_RANGE") : 0; // the explicit status is kept
+	const char *range = r.response.fields().get(status_name_upper) ? 0 : SAPI::Env::get(r.sapi_info, "HTTP_RANGE"); // the explicit status is kept
 
 	if(const char *if_range = range ? SAPI::Env::get(r.sapi_info, "HTTP_IF_RANGE") : 0)
 		if(strcmp(if_range, attributed_meaning_to_string(date, String::L_AS_IS, true).cstr()))
@@ -1099,6 +1097,11 @@ void Request::output_result(VFile* body_file, bool header_only, bool as_attachme
 		// default content type
 		response.fields().put_dont_replace(content_type_name_upper, new VString(*new String(DEFAULT_CONTENT_TYPE)));
 	}
+
+	if(sfile)
+		if(Value* status = response.fields().get(status_name_upper))
+			if(atoi(attributed_meaning_to_string(*status, String::L_AS_IS).cstr())==200)
+				response.fields().remove(status_name_upper); // the default one, can be replaced with 206
 
 	// prepare header: $response:fields without :body, :download and :charset
 	Add_header_attribute_info info(*this);
