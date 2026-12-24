@@ -1,2 +1,2 @@
-GET /auto.p HTTP/1.0
+GET /Auto.P HTTP/1.0
 

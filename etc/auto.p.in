@@ -1,4 +1,4 @@
-#$Id: auto.p.in,v 1.23 2026/10/23 20:56:26 moko Exp $
+#$Id: auto.p.in,v 1.24 2026/12/24 15:28:39 moko Exp $
 
 @auto[]
 #source/client charsets
@@ -208,10 +208,10 @@ $response:status(200)
 
 # option can be method, URL or text/code
 @option[option]
-$result[^if($option is junction){^option[]}(^option.match[$cfg.parser]){^include[$option]}{$option}]
+$result[^if($option is junction){^option[]}(^option.match[$cfg.parser][i]){^include[$option]}{$option}]
 
 @file[filename]
-$result[^if(^filename.match[$cfg.parser]){^include[$filename]}{$response:body[ $.file[$filename] $.name[] ]}]
+$result[^if(^filename.match[$cfg.parser][i]){^include[$filename]}{$response:body[ $.file[$filename] $.name[] ]}]
 
 @log[filename;detail][now;line]
 $now[^date::now[]]
@@ -257,7 +257,7 @@ $uri[$request:path]
 	^memory:compact[]
 }
 
-^if(def $cfg.auth.url && ^uri.match[$cfg.auth.url]){
+^if(def $cfg.auth.url && ^uri.match[$cfg.auth.url][i]){
 	$basic[$cfg.auth.login:$cfg.auth.password]
 	^if($env:HTTP_AUTHORIZATION ne "Basic ^basic.base64[]"){
 		$response:WWW-Authenticate[Basic realm="$cfg.auth.realm"]
@@ -267,7 +267,7 @@ $uri[$request:path]
 	$env:REMOTE_USER[$cfg.auth.login]
 }
 
-^if(def $cfg.deny && ^uri.match[$cfg.deny]){
+^if(def $cfg.deny && ^uri.match[$cfg.deny][i]){
 	$response:status[403]
 	^return[^option[$cfg.403]]
 }(def $cfg.[fix-trailing-slash] && ^uri.match[^^[^^.]+[^^/.]^$]){
