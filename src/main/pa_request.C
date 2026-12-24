@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.498 2026/12/23 18:26:41 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.499 2026/12/24 14:46:17 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -922,7 +922,7 @@ struct Range
 
 static void parse_range(const String* s, Array<Range> &ar) {
 	const char *p = s->cstr();
-	if(s->starts_with("bytes="))
+	if(!pa_strncasecmp(p, "bytes="))
 		p += 6;
 	Range r;
 	while(*p){
