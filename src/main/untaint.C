@@ -5,7 +5,7 @@
 	Authors: Konstantin Morshnev <moko@design.ru>, Alexandr Petrosian <paf@design.ru>
 */
 
-volatile const char * IDENT_UNTAINT_C="$Id: untaint.C,v 1.186 2026/12/17 13:07:46 moko Exp $";
+volatile const char * IDENT_UNTAINT_C="$Id: untaint.C,v 1.187 2026/12/25 03:23:44 moko Exp $";
 
 
 #include "pa_string.h"
@@ -97,11 +97,15 @@ inline bool need_file_encode(unsigned char c){
 	// encoding only these...
 	return strchr(
 			"*?\"<>|"
-#ifndef WIN32
-			":" // not allowed in windows file names; '\' is a path separator everywhere since #1300
-#endif
+			":" // on windows it is also a file stream; '\' is a path separator everywhere since #1300
 			, c)!=0;
 }
+
+#ifdef WIN32
+#define is_drive_colon(c) (c==':' && CORD_pos_to_index(info->pos)==1) // C:\path
+#else
+#define is_drive_colon(c) false
+#endif
 
 inline bool need_uri_encode(unsigned char c){
 	return !(pa_isalnum(c) || strchr("_-./*", c));
@@ -328,6 +332,7 @@ int cstr_to_string_body_block(String::Language to_lang, size_t fragment_length, 
 		// tainted, untaint language: file [name]
 		{
 			escape_fragment(
+				if(is_drive_colon(c)) { _default; } else
 				encode(need_file_encode, '_', c); 
 			);
 		}
