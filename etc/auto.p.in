@@ -1,4 +1,4 @@
-#$Id: auto.p.in,v 1.24 2026/12/24 15:28:39 moko Exp $
+#$Id: auto.p.in,v 1.25 2026/12/25 15:08:19 moko Exp $
 
 @auto[]
 #source/client charsets
@@ -239,7 +239,7 @@ $cfg[^config[
 #	$.404[/404.html]
 #	$.fix-trailing-slash(true)
 #	$.auth[ $.url[^^/\.?admin/] $.login[admin] $.password[change me] $.realm[site administration] ]
-	$.deny[(/\.ht[^^/]+|\.p|\.cfg)^$]
+	$.deny[(/\.ht[^^/]+|\.p|\.cfg|\.log)^$|~\d]
 	$.403[Permission denied]
 	$.memory(64000)
 #	$.log[/access.log]
