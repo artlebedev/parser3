@@ -39,6 +39,12 @@
 
 20. array element is not a string: parser.runtime: array element is 'hash', it does not have string value
 21. param is not a key: memcached: key must be string, table or array of strings
+22. space in a key, pa_k1 is not read: memcached: key must not contain spaces or line breaks
+23. line break in a key: memcached: key must not contain spaces or line breaks
+
+
+24. space in a key, binary protocol: binary 
+25. add new and existing, binary protocol: true false first
 
 
 === 002.html

@@ -39,6 +39,12 @@ $holes[^array::create[pa_k1]] $holes.3[pa_k2]
 $arr.1[ $.k[v] ]
 20. array element is not a string: ^failed{^m.mget[$arr]}
 21. param is not a key: ^failed{^m.mget[ $.k[v] ]}
+22. space in a key, pa_k1 is not read: ^failed{$v[$m.[pa_none pa_k1]]}
+23. line break in a key: ^failed{$m.[pa_x^#0D^#0Aversion][v]}
+$b[^memcached::open[ $.server[$server] $.binary-protocol(true) ]]
+$b.[pa space][binary]
+24. space in a key, binary protocol: $b.[pa space] ^b.delete[pa space]
+25. add new and existing, binary protocol: ^show(^b.add[pa_a;first]) ^show(^b.add[pa_a;second]) $b.pa_a
 
 ^cleanup[]
 
