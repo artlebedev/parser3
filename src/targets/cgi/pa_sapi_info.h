@@ -1,7 +1,7 @@
 #ifndef PA_SAPI_INFO_H
 #define PA_SAPI_INFO_H
 
-#define IDENT_PA_SAPI_INFO_H "$Id: pa_sapi_info.h,v 1.32 2026/12/23 18:12:30 moko Exp $"
+#define IDENT_PA_SAPI_INFO_H "$Id: pa_sapi_info.h,v 1.33 2026/12/25 19:19:52 moko Exp $"
 
 #include "pa_sapi.h"
 #include "pa_http.h"
@@ -130,8 +130,13 @@ public:
 			String::Body value=header.value;
 
 			if(header.name == "HOST"){
+				const char *cvalue=value.cstr();
+				if(*cvalue=='.' || strpbrk(cvalue, "/\\") || strstr(cvalue, ".."))
+					throw Exception("httpd.request", 0, "invalid host '%s'", cvalue); // similar to apache and nginx
 				size_t port=value.pos(':');
-				host=port != STRING_NOT_FOUND ? value.mid(0, port) : value; // SERVER_NAME is without the port
+				String::Body server_name=port != STRING_NOT_FOUND ? value.mid(0, port) : value; // SERVER_NAME is without the port
+				if(!server_name.is_empty())
+					host=server_name;
 			}
 
 			String::Body prev=env.get(name);

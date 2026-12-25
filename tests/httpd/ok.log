@@ -855,3 +855,33 @@ Last-Modified: DATE GMT
 
 test?test.test!
 =============
+running test 063.txt
+HTTP/1.0 400 Bad Request
+Content-Type: text/plain
+
+invalid host 'site.ru/../..'
+=============
+running test 064.txt
+HTTP/1.0 400 Bad Request
+Content-Type: text/plain
+
+invalid host '.git'
+=============
+running test 065.txt
+HTTP/1.0 200 OK
+Content-Type: text/html; charset=UTF-8
+Server: Parser3
+Connection: close
+Content-Length: 153
+
+2+2 is 4
+{
+"SERVER_NAME":"localhost",
+"REMOTE_ADDR":"127.0.0.1",
+"HTTP_HOST":":80",
+"SERVER_PORT":"8100",
+"REQUEST_URI":"\/",
+"REQUEST_METHOD":"GET"
+}
+{}
+=============
