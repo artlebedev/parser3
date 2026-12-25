@@ -22,7 +22,7 @@
 #include "pa_varray.h"
 #include "pa_wwrapper.h"
 
-volatile const char * IDENT_EXECUTE_C="$Id: execute.C,v 1.440 2026/12/23 14:02:15 moko Exp $" IDENT_PA_OPCODE_H IDENT_PA_OPERATION_H IDENT_PA_VCODE_FRAME_H IDENT_PA_WWRAPPER_H;
+volatile const char * IDENT_EXECUTE_C="$Id: execute.C,v 1.441 2026/12/25 17:07:23 moko Exp $" IDENT_PA_OPCODE_H IDENT_PA_OPERATION_H IDENT_PA_VCODE_FRAME_H IDENT_PA_WWRAPPER_H;
 
 //#define DEBUG_EXECUTE
 
@@ -242,6 +242,16 @@ void debug_dump(SAPI_Info& sapi_info, int level, ArrayOperation& ops) {
 #define DEBUG_PRINT_VALUE_AND_TYPE(value)
 #define DEBUG_PRINT_OPS(local_ops)
 #endif
+
+// the path can be encoded and have a query, as the uri; /public/../admin/ is not in /public/
+static bool in_uri(Request& r, const String& path) {
+	if(path.this_starts(r.uri_path()))
+		return true;
+	if(!path.this_starts(r.request_info.uri))
+		return false;
+	const char* cpath=uri_to_path(path.cstr());
+	return strncmp(uri_to_path(r.request_info.uri), cpath, strlen(cpath))==0;
+}
 
 // Request
 
@@ -936,7 +946,7 @@ void Request::execute(ArrayOperation& ops) {
 			{
 				Value& a=stack.pop().value();
 				const String& path=a.as_string();
-				Value& value=VBool::get(request_info.uri && *request_info.uri && (path.this_starts(request_info.uri) || path.this_starts(uri_path())));
+				Value& value=VBool::get(request_info.uri && *request_info.uri && in_uri(*this, path));
 				stack.push(value);
 				break;
 			}
