@@ -18,7 +18,7 @@
 #include "pa_base64.h"
 #include "pa_convert_utf.h"
 
-volatile const char * IDENT_PA_COMMON_C="$Id: pa_common.C,v 1.360 2026/12/23 17:22:38 moko Exp $" IDENT_PA_COMMON_H IDENT_PA_HASH_H IDENT_PA_INLINE_HASH_H IDENT_PA_ARRAY_H IDENT_PA_STACK_H;
+volatile const char * IDENT_PA_COMMON_C="$Id: pa_common.C,v 1.361 2026/12/25 03:26:21 moko Exp $" IDENT_PA_COMMON_H IDENT_PA_HASH_H IDENT_PA_INLINE_HASH_H IDENT_PA_ARRAY_H IDENT_PA_STACK_H;
 
 // defines for globals
 
@@ -336,8 +336,23 @@ const String& backslashes_to_slashes(const String& path) {
 	return path.pos('\\')==STRING_NOT_FOUND ? path : path.change_char('\\', '/');
 }
 
-char* uri_to_path(const char* uri) {
-	char* path=backslashes_to_slashes(unescape_chars(uri, strcspn(uri, "?"), &pa_UTF8_charset, UNESCAPE_DEFAULT));
+#ifdef WIN32
+// windows opens the same file for name, name. and name::$DATA, spaces are ignored at the end of the path only
+static size_t file_name_length(const char* name, size_t length, bool last) {
+	size_t result=length;
+	for(size_t i=0; i+1<length; i++)
+		if(name[i]==':' && name[i+1]=='$') {
+			result=strcspn(name, ":");
+			break;
+		}
+	while(result && strchr(last ? ". :" : ".:", name[result-1]))
+		result--;
+	return result ? result : length; // ... is an ordinary name
+}
+#endif
+
+char* canonical_path(const char* apath) {
+	char* path=backslashes_to_slashes(apath);
 	if(*path!='/')
 		return path;
 
@@ -354,12 +369,20 @@ char* uri_to_path(const char* uri) {
 		if(len || !*src) { // the last '/' is kept
 			*dst++='/';
 			memmove(dst, src, len);
+#ifdef WIN32
+			dst+=file_name_length(dst, len, !src[len]);
+#else
 			dst+=len;
+#endif
 			src+=len;
 		}
 	}
 	*dst=0;
 	return path;
+}
+
+char* uri_to_path(const char* uri) {
+	return canonical_path(unescape_chars(uri, strcspn(uri, "?"), &pa_UTF8_charset, UNESCAPE_DEFAULT));
 }
 
 size_t strpos(const char *str, const char *substr) {

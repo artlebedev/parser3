@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 2407
+Content-Length: 2700
 
 uri: /tests/065.html
 path: /tests/065.html
@@ -145,3 +145,13 @@ justext=ext
 Exception type: parser.runtime,
 Source: fullpath,
 Comment: file name must be string or file (parameter #1 is 'junction')
+canonical paths:
+"/a/b.txt" => "/a/b.txt"
+"a/b.txt" => "/a/b.txt"
+"/a//./b/" => "/a/b/"
+"/a/../b" => "/b"
+"../../a\..\..\b\c.txt" => "/b/c.txt"
+"/.admin/..a/b..c/a%20b?d" => "/.admin/..a/b..c/a%20b?d"
+"/a/.." => "/"
+"" => "/"
+a clean path stays clean: /a/b, a tainted one stays tainted: \/a\/b

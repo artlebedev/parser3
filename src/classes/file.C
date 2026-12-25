@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.326 2026/12/23 02:40:12 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.327 2026/12/25 03:26:21 moko Exp $";
 
 // defines
 
@@ -1036,6 +1036,11 @@ static void _diskpath(Request& r, MethodParams& params) {
 	r.write(r.full_disk_path(params.as_file_spec(0)));
 }
 
+static void _canonical(Request& r, MethodParams& params) {
+	const String& path=params.as_file_spec(0);
+	r.write(*new String(canonical_path(pa_strcat("/", path.cstr())), path.check_lang(String::L_CLEAN, 0, path.length()) ? String::L_CLEAN : String::L_TAINTED));
+}
+
 static void _sql_string(Request& r, MethodParams&) {
 	VFile& self=GET_SELF(r, VFile);
 
@@ -1372,6 +1377,8 @@ MFile::MFile(): Methoded("file") {
 	add_native_method("fullpath", Method::CT_STATIC, _fullpath, 1, 1);
 	// /some/page.html: ^file:diskpath[a.gif] => /document/root/some/a.gif, file:// and C:\ resolved as well
 	add_native_method("diskpath", Method::CT_STATIC, _diskpath, 1, 1);
+	// ^file:canonical[../a/b/../c/./d.txt] => /a/c/d.txt
+	add_native_method("canonical", Method::CT_STATIC, _canonical, 1, 1);
 
 	// ^file.sql-string[]
 	add_native_method("sql-string", Method::CT_DYNAMIC, _sql_string, 0, 0);

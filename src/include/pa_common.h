@@ -8,7 +8,7 @@
 #ifndef PA_COMMON_H
 #define PA_COMMON_H
 
-#define IDENT_PA_COMMON_H "$Id: pa_common.h,v 1.207 2026/12/23 17:22:38 moko Exp $"
+#define IDENT_PA_COMMON_H "$Id: pa_common.h,v 1.208 2026/12/25 03:26:21 moko Exp $"
 
 #include "pa_string.h"
 #include "pa_hash.h"
@@ -104,7 +104,9 @@ inline int pa_strncasecmp(const char* str, const char* substr, size_t count=0) {
 char* backslashes_to_slashes(const char* path);
 // same, keeping the original languages
 const String& backslashes_to_slashes(const String& path);
-// path of the uri as web servers see it: decoded and normalized, without the query
+// copy of the absolute path without '//', '/./' and '/../', never above the root
+char* canonical_path(const char* path);
+// path of the uri as web servers see it: decoded and canonical, without the query
 char* uri_to_path(const char* uri);
 
 size_t strpos(const char *str, const char *substr);

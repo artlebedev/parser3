@@ -36,6 +36,20 @@ path: $request:path
 ^file:fullpath[^file::create[text;/path/name.ext;]]
 ^try-catch{^file:fullpath{code}}
 
+canonical paths:
+^canonical[/a/b.txt]
+^canonical[a/b.txt]
+^canonical[/a//./b/]
+^canonical[/a/../b]
+^canonical[../../a\..\..\b\c.txt]
+^canonical[/.admin/..a/b..c/a%20b?d]
+^canonical[/a/..]
+^canonical[]
+a clean path stays clean: ^apply-taint[json][^file:canonical[/a/b]], a tainted one stays tainted: ^apply-taint[json][^file:canonical[/a/^taint[b]]]
+
+@canonical[path]
+$result["$path" => "^file:canonical[$path]"]
+
 @do[sFileSpec]
 src=^printFS[$sFileSpec]<br />
 dirname=^printFS[^file:dirname[$sFileSpec]]<br />
