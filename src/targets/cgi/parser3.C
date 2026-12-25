@@ -5,7 +5,7 @@
 	Authors: Konstantin Morshnev <moko@design.ru>, Alexandr Petrosian <paf@design.ru>
 */
 
-volatile const char * IDENT_PARSER3_C="$Id: parser3.C,v 1.399 2026/12/23 17:22:38 moko Exp $";
+volatile const char * IDENT_PARSER3_C="$Id: parser3.C,v 1.400 2026/12/25 21:21:11 moko Exp $";
 
 #include "pa_config_includes.h"
 
@@ -590,6 +590,11 @@ static void real_parser_handler(bool cgi) {
 		const char* path_info=getenv("PATH_INFO");
 		if(!path_info)
 			SAPI::die("parser3: illegal CGI call (missing PATH_INFO)");
+
+		// extra hardening for Apache: always set if called via Action
+		const char* server_software = getenv("SERVER_SOFTWARE");
+		if(server_software && !pa_strncasecmp(server_software, "Apache") && !getenv("REDIRECT_STATUS"))
+			SAPI::die("parser3: illegal CGI call (missing REDIRECT_STATUS)");
 
 		const char* document_root = getenv("DOCUMENT_ROOT");
 		if(!document_root) {
