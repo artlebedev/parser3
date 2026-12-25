@@ -673,8 +673,8 @@ file
     ^file:justext[/a/some.tar.gz|file]=gz
     /some/page.html: ^file:fullpath[a.gif] => /some/a.gif
     /some/page.html: ^file:diskpath[a.gif] => /document/root/some/a.gif
-    ^file:canonical[path]
-        path in the canonical form, as $request:path is, it can be compared directly
+    ^file:canonical[web path]
+        web path in the canonical form, as $request:path is, it can be compared directly
         ^file:canonical[../a/b/../c/./d.txt] => /a/c/d.txt
     ^file.sql-string[]
         inside ^connect gives a correctly escaped string that can be used in queries
@@ -1526,4 +1526,4 @@ system error types:
 if the method description explicitly contains the local variable result (there is also an implicit variable),
     then the code for outputting whitespace literals does not get into the final bytecode
 
-$Id: operators.txt,v 1.284 2026/12/25 03:26:21 moko Exp $
+$Id: operators.txt,v 1.285 2026/12/25 15:30:46 moko Exp $

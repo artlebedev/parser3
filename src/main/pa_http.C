@@ -18,7 +18,7 @@
 #include <netinet/tcp.h> // for TCP_NODELAY
 #endif
 
-volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.158 2026/12/23 13:29:28 moko Exp $" IDENT_PA_HTTP_H; 
+volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.159 2026/12/25 15:30:46 moko Exp $" IDENT_PA_HTTP_H; 
 
 // defines
 
@@ -1058,7 +1058,7 @@ static bool check_uri(const char *uri){
 			if(!*(++pos))
 				return false;
 		} else {
-			pos=pattern;
+			pos=c=='/' || c=='\\' ? pattern+1 : pattern;
 		}
 	}
 	return true;

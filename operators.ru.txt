@@ -673,8 +673,8 @@ file
     ^file:justext[/a/some.tar.gz|file]=gz
     /some/page.html: ^file:fullpath[a.gif] => /some/a.gif
     /some/page.html: ^file:diskpath[a.gif] => /document/root/some/a.gif
-    ^file:canonical[путь]
-        путь в каноническом виде, как в $request:path, его можно сравнивать напрямую
+    ^file:canonical[веб-путь]
+       веб-путь в каноническом виде, как в $request:path, его можно сравнивать напрямую
         ^file:canonical[../a/b/../c/./d.txt] => /a/c/d.txt
     ^файл.sql-string[]
         внутри ^connect даст правильно escaped строку, которую можно в запрос отдать
@@ -1526,4 +1526,4 @@ MAIN
 если описание метода содержит локальную переменную result в явном виде (есть и неявная переменная)
     то код вывода пробельных литералов не попадает в конечный байт-код
 
-$Id: operators.ru.txt,v 1.280 2026/12/25 03:26:21 moko Exp $
+$Id: operators.ru.txt,v 1.281 2026/12/25 15:30:46 moko Exp $
