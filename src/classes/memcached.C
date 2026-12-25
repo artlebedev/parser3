@@ -16,7 +16,7 @@
 #include "pa_vbool.h"
 #include "pa_vmemcached.h"
 
-volatile const char * IDENT_MEMCACHED_C="$Id: memcached.C,v 1.23 2026/12/16 00:19:54 moko Exp $";
+volatile const char * IDENT_MEMCACHED_C="$Id: memcached.C,v 1.24 2026/12/25 16:49:09 moko Exp $";
 
 class MMemcached: public Methoded {
 public: // VStateless_class
@@ -34,20 +34,24 @@ static void _open(Request& r, MethodParams& params) {
 
 	if(HashStringValue* options=param_value.get_hash()){
 		bool connect=true;
+		bool binary_protocol=false;
 		String result;
 		for(HashStringValue::Iterator i(*options); i; i.next()){
 			if(i.key() == "skip-connect"){
 				connect=!r.process(*i.value()).as_bool();
 			} else if(Value *b=dynamic_cast<VBool*>(i.value())){
-				if(b->as_bool())
+				if(b->as_bool()){
 					result << (result.is_empty() ? "--" : " --") << i.key();
+					if(strcasecmp(i.key().cstr(), "binary-protocol")==0) // the library ignores the case too
+						binary_protocol=true;
+				}
 			} else {
 				const String& value=i.value()->as_string();
 				if(!value.is_empty())
 					result << (result.is_empty() ? "--" : " --") << i.key() << "=" << value;
 			}
 		}
-		self.open(result, ttl, connect);
+		self.open(result, ttl, connect, binary_protocol);
 	} else {
 		const String& connect_string=params.as_string(0, "param must be connection string or options hash");
 		self.open_parse(connect_string, ttl);

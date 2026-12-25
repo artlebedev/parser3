@@ -13,7 +13,7 @@
 #include "pa_vhash.h"
 #include "pa_vvoid.h"
 
-volatile const char * IDENT_PA_VMEMCACHED_C="$Id: pa_vmemcached.C,v 1.29 2026/10/12 21:59:21 moko Exp $" IDENT_PA_VMEMCACHED_H;
+volatile const char * IDENT_PA_VMEMCACHED_C="$Id: pa_vmemcached.C,v 1.30 2026/12/25 16:49:09 moko Exp $" IDENT_PA_VMEMCACHED_H;
 
 const char *memcached_library="libmemcached" LT_MODULE_EXT;
 
@@ -36,11 +36,18 @@ inline void check(const char *action, memcached_st* m, memcached_return rc, memc
 	error(action, m, rc);
 }
 
-inline void check_key(const String& akey) {
+void VMemcached::check_key(const String& akey) {
 	if(akey.is_empty())
 		throw Exception("memcached", 0, "key must not be empty");
 	if(akey.length() > MEMCACHED_MAX_KEY)
 		throw Exception("memcached", &akey, "key length %d exceeds limit (%d bytes)", akey.length(), MEMCACHED_MAX_KEY);
+	// in the text protocol a space starts the next key and a line break starts the next command
+	if(!fbinary_protocol){
+		const char* key=akey.cstr();
+		for(size_t i=0; i<akey.length(); i++)
+			if(key[i]==' ' || key[i]=='\r' || key[i]=='\n')
+				throw Exception("memcached", &akey, "key must not contain spaces or line breaks");
+	}
 }
 
 // serialization helpers
@@ -112,7 +119,7 @@ static void load_memcached(const char *library){
 		throw Exception("memcached", 0, "failed to load memcached library %s: %s", library, memcached_status);
 }
 
-void VMemcached::open(const String& options_string, time_t attl, bool connect){
+void VMemcached::open(const String& options_string, time_t attl, bool connect, bool abinary_protocol){
 	load_memcached(memcached_library);
 	
 	if(f_memcached==NULL)
@@ -122,6 +129,7 @@ void VMemcached::open(const String& options_string, time_t attl, bool connect){
 		throw Exception("memcached", 0, "options hash must not be empty");
 	
 	fttl=attl;
+	fbinary_protocol=abinary_protocol;
 	if(fm) f_memcached_free(fm); // ^m.open[] of an opened object
 	fm=f_memcached(options_string.cstr(), options_string.length());
 	if (connect)
@@ -135,6 +143,7 @@ void VMemcached::open_parse(const String& connect_string, time_t attl){
 		throw Exception("memcached", 0, "connect string must not be empty");
 	
 	fttl=attl;
+	fbinary_protocol=false;
 	if(fm) f_memcached_free(fm); // ^m.open[] of an opened object
 	fm=f_memcached_create(NULL);
 	memcached_server_st* fservers = f_memcached_servers_parse(connect_string.cstr());
@@ -259,7 +268,7 @@ bool VMemcached::add(const String& aname, Value* avalue){
 
 	memcached_return rc=f_memcached_add(fm, aname.cstr(), aname.length(), data.ptr, data.length, ttl, data.flags);
 
-	if(rc == MEMCACHED_NOTSTORED)
+	if(rc == MEMCACHED_NOTSTORED || rc == MEMCACHED_DATA_EXISTS /*binary protocol*/)
 		return false;
 
 	if(rc != MEMCACHED_SUCCESS)
