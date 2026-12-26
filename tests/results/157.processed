@@ -1,9 +1,9 @@
 Content-Type: text/html
-Content-Length: 138
+Content-Length: 134
 
 Copying file: ok.
 <br />
 Appending file: ok.
 <br />
-Copying a directory: file.read, the target file is untouched. <br />
+Copying a directory: error, the target file is untouched. <br />
 Moving file: ok.
