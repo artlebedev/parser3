@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 292
+Content-Length: 344
 
 /tests/270_dir///subdir/270.txt<br />
 /tests/270_dir/270.txt<br />
@@ -9,6 +9,8 @@ file not found (OK)<br />
 file not found (OK)<br />
 /Makefile.in<br />
 /tests/Makefile<br />
+file not found (OK)<br />
+file not found (OK)<br />
 file not found (OK)<br />
 file not found (OK)<br />
 file not found (OK)<br />

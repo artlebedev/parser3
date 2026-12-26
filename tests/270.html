@@ -16,6 +16,9 @@ $dir[/tests/270_dir]
 ^do[///]{file not found (OK)}
 ^do[$dir/subdir//z/]{file not found (OK)}
 
+^do[../270.html]{file not found (OK)}
+^do[$dir/../270.txt]{file not found (OK)}
+
 
 @do[sFileSpec;*hParams]
 ^if($hParams){

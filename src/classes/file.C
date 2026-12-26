@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.332 2026/12/26 13:37:01 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.333 2026/12/26 14:15:55 moko Exp $";
 
 // defines
 
@@ -930,11 +930,25 @@ static void _find(Request& r, MethodParams& params) {
 		const String& dirname=file_spec->mid(0, last_slash!=STRING_NOT_FOUND?last_slash:0);
 		const String& basename=file_spec->mid(last_slash!=STRING_NOT_FOUND?last_slash+1:0, file_spec->length());
 
+		size_t left=0; // directories to pass by, as they are left by ..
 		size_t rpos=dirname.is_empty()?0:dirname.length()-1;
 		while((rpos=dirname.rskipchars("/", 0, rpos))!=STRING_NOT_FOUND){
 			size_t slash=dirname.strrchr('/', rpos);
 			if(slash==STRING_NOT_FOUND)
 				break;
+
+			// /a/b/../x: the next after /a/b/../ is /a/, not /a/b/
+			const String& name=dirname.mid(slash+1, rpos+1);
+			if(name=="..")
+				left++;
+			else if(left && name!=".")
+				left--;
+
+			rpos=slash;
+			bool root=dirname.rskipchars("/", 0, slash)==STRING_NOT_FOUND;
+			if(left && !root) // the document root is always checked
+				continue;
+
 			String test_name;
 			test_name << dirname.mid(0, slash+1);
 			test_name << basename;
@@ -942,7 +956,6 @@ static void _find(Request& r, MethodParams& params) {
 				r.write(test_name);
 				return;
 			}
-			rpos=slash;
 		}
 	}
 
