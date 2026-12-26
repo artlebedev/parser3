@@ -17,7 +17,7 @@
 #include <direct.h>
 #endif
 
-volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.22 2026/12/14 01:06:31 moko Exp $" IDENT_PA_FILE_H;
+volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.23 2026/12/26 01:08:28 moko Exp $" IDENT_PA_FILE_H;
 
 // a tainted path scheme (file://, http:// or parser://) would be accepted
 //#define IGNORE_FILE_PREFIX_LANGUAGES
@@ -34,7 +34,8 @@ volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.22 2026/12/14 01:06:31
 #ifdef WIN32
 
 bool is_os_absolute_path(const String& path) {
-	return is_os_absolute_path(path.cstr());
+	return is_os_absolute_path(path.cstr())
+		&& (pa_path_safety!=PATH_SAFETY_MAX || path.check_lang(String::L_AS_IS, 0, 2 /* C: or \\ */));
 }
 
 bool is_os_absolute_path(const char* path) {

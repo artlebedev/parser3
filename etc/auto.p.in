@@ -1,4 +1,4 @@
-#$Id: auto.p.in,v 1.25 2026/12/25 15:08:19 moko Exp $
+#$Id: auto.p.in,v 1.26 2026/12/26 01:08:28 moko Exp $
 
 @auto[]
 #source/client charsets
@@ -198,7 +198,7 @@ partial
 
 @index[dir][list]
 ^fatal_error[Index of $dir;Index of $dir;
-	$list[^file:list[$dir]]
+	$list[^file:list[^taint[as-is;$dir]]]
 	^list.sort{^if($list.dir)[0;1] $list.name}
 	^list.menu{
 		<a href="$list.name^if($list.dir){/}">^if($list.dir){/}$list.name</a><br/>
@@ -227,7 +227,7 @@ The requested URL was not found on this server.
 @preprocess[return]
 
 
-@main[result][basic]
+@main[result][basic;uri_as_is]
 
 #$request:document-root[/website/folder]
 
@@ -276,12 +276,13 @@ $uri[$request:path]
 
 ^preprocess{^return[]}
 
-^if(def $cfg.index && -f "$uri/$cfg.index"){
-	$result[^file[$uri/$cfg.index]]
-}($cfg.autoindex && -d "$uri"){
+$uri_as_is[^taint[as-is;$uri]]
+^if(def $cfg.index && -f "$uri_as_is/$cfg.index"){
+	$result[^file[$uri_as_is/$cfg.index]]
+}($cfg.autoindex && -d "$uri_as_is"){
 	$result[^index[$uri]]
-}(-f $uri){
-	$result[^file[$uri]]
+}(-f $uri_as_is){
+	$result[^file[$uri_as_is]]
 }{
 	$result[^option[$cfg.404]]
 }

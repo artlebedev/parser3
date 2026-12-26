@@ -8,7 +8,7 @@
 #ifndef PA_COMMON_H
 #define PA_COMMON_H
 
-#define IDENT_PA_COMMON_H "$Id: pa_common.h,v 1.208 2026/12/25 03:26:21 moko Exp $"
+#define IDENT_PA_COMMON_H "$Id: pa_common.h,v 1.209 2026/12/26 01:08:28 moko Exp $"
 
 #include "pa_string.h"
 #include "pa_hash.h"
@@ -102,7 +102,7 @@ inline int pa_strncasecmp(const char* str, const char* substr, size_t count=0) {
 
 // copy of the path with '/' only
 char* backslashes_to_slashes(const char* path);
-// same, keeping the original languages
+// same, keeping the original languages; tainted parts are encoded according to $MAIN:TAINTED-FILE-PATH-SAFETY
 const String& backslashes_to_slashes(const String& path);
 // copy of the absolute path without '//', '/./' and '/../', never above the root
 char* canonical_path(const char* path);

@@ -18,7 +18,7 @@
 #include "pa_base64.h"
 #include "pa_convert_utf.h"
 
-volatile const char * IDENT_PA_COMMON_C="$Id: pa_common.C,v 1.361 2026/12/25 03:26:21 moko Exp $" IDENT_PA_COMMON_H IDENT_PA_HASH_H IDENT_PA_INLINE_HASH_H IDENT_PA_ARRAY_H IDENT_PA_STACK_H;
+volatile const char * IDENT_PA_COMMON_C="$Id: pa_common.C,v 1.362 2026/12/26 01:08:28 moko Exp $" IDENT_PA_COMMON_H IDENT_PA_HASH_H IDENT_PA_INLINE_HASH_H IDENT_PA_ARRAY_H IDENT_PA_STACK_H;
 
 // defines for globals
 
@@ -332,7 +332,56 @@ char* backslashes_to_slashes(const char* path) {
 	return result;
 }
 
-const String& backslashes_to_slashes(const String& path) {
+THREAD_LOCAL Path_safety pa_path_safety=PATH_SAFETY_DEFAULT;
+
+static bool need_path_encode(const char* path, const char* s) {
+	switch(*s) {
+		case '\\':
+#ifdef WIN32
+			return pa_path_safety>=PATH_SAFETY_MAX;
+#else
+			return pa_path_safety>=PATH_SAFETY_MIN;
+#endif
+		case '/':
+			return pa_path_safety>=PATH_SAFETY_MAX;
+		case '.': {
+			if(pa_path_safety<PATH_SAFETY_MAX)
+				return false;
+			if(s>path && s[-1]=='.')
+				s--;
+			return s[1]=='.' && (s==path || strchr("/\\", s[-1])) && strchr("/\\", s[2]); // the whole name is '..', strchr finds the final 0 too
+		}
+		default:
+			return pa_path_safety>=PATH_SAFETY_DEFAULT && (unsigned char)*s<' ';
+	}
+}
+
+static const String& encode_tainted_path(const String& path) {
+	if(pa_path_safety==PATH_SAFETY_NONE || path.check_lang(String::L_AS_IS, 0, path.length()))
+		return path;
+
+	String* result=0;
+	size_t begin=0;
+	const char* cpath=path.cstr();
+	for(const char* s=cpath; *s; s++) {
+		size_t pos=s-cpath;
+		if(need_path_encode(cpath, s) && !path.check_lang(String::L_AS_IS, pos, 1)) {
+			if(!result)
+				result=new String;
+			char* encoded=new(PointerFreeGC) char[4];
+			encoded[0]='_';
+			encoded[1]=hex_digits[((unsigned char)*s) >> 4];
+			encoded[2]=hex_digits[((unsigned char)*s) & 0x0F];
+			encoded[3]=0;
+			*result << path.mid(begin, pos) << encoded;
+			begin=pos+1;
+		}
+	}
+	return result ? *result << path.mid(begin, path.length()) : path;
+}
+
+const String& backslashes_to_slashes(const String& apath) {
+	const String& path=encode_tainted_path(apath);
 	return path.pos('\\')==STRING_NOT_FOUND ? path : path.change_char('\\', '/');
 }
 

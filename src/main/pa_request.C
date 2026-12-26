@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.499 2026/12/24 14:46:17 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.500 2026/12/26 01:08:28 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -107,6 +107,7 @@ static const String charsets_name("CHARSETS");
 static const String strict_vars_name("STRICT-VARS");
 static const String prototype_name("OBJECT-PROTOTYPE");
 static const String getter_protected_name("CLASS-GETTER-PROTECTED");
+static const String path_safety_name("TAINTED-FILE-PATH-SAFETY");
 static const String locals_name("LOCALS");
 static const String limits_name("LIMITS");
 static const String loop_limit_name("max_loop");
@@ -199,8 +200,9 @@ Request::Request(SAPI_Info& asapi_info, Request_info& arequest_info, String::Lan
 	// private mime types
 	mime_types(0)
 {
-	// $json:array of the previous request handled by this thread
+	// defaults for a new request in this thread: $json:array and $MAIN:TAINTED-FILE-PATH-SAFETY
 	handle_array_default=true;
+	pa_path_safety=PATH_SAFETY_DEFAULT;
 
 	// file_no=0 => unknown
 	file_list+=String::Body("UNKNOWN");
@@ -310,6 +312,15 @@ static void load_charset(HashStringValue::key_type akey, HashStringValue::value_
 				throw Exception(PARSER_RUNTIME, 0, "$MAIN:" exception_name, name.cstr()); \
 		}
 
+static Path_safety path_safety(const String& value) {
+	const char* name=value.cstr();
+	if(!strcasecmp(name, "none")) return PATH_SAFETY_NONE;
+	if(!strcasecmp(name, "min")) return PATH_SAFETY_MIN;
+	if(!*name || !strcasecmp(name, "default")) return PATH_SAFETY_DEFAULT;
+	if(!strcasecmp(name, "max")) return PATH_SAFETY_MAX;
+	throw Exception(PARSER_RUNTIME, &value, "$MAIN:%s must be 'none', 'min', 'default' or 'max'", path_safety_name.cstr());
+}
+
 void Request::configure_admin(VStateless_class& conf_class) {
 	if(configure_admin_done)
 		throw Exception(PARSER_RUNTIME, 0, "parser already configured");
@@ -365,6 +376,9 @@ void Request::configure_admin(VStateless_class& conf_class) {
 			main_class.set_all_vars_local();
 	}, "%s must be bool");
 	VStateless_class::gall_vars_local=all_vars_local;
+
+	if(Value* option=conf_class.get_element(path_safety_name))
+		pa_path_safety=path_safety(option->as_string());
 
 	Value* limits=conf_class.get_element(limits_name);
 

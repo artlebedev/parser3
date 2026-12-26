@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.328 2026/12/25 16:20:27 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.329 2026/12/26 01:08:28 moko Exp $";
 
 // defines
 
@@ -877,8 +877,11 @@ static size_t afterlastslash(const String& str, size_t right) {
 
 // absolute web path or null when outside of document_root
 static const String* web_path(Request& r, const String& file_spec, bool fail_on_problem) {
-	if(file_spec.first_char()=='/') // already absolute, just changing backslashes
-		return &backslashes_to_slashes(file_spec);
+	if(file_spec.first_char()=='/') { // already absolute, just changing backslashes
+		const String& path=backslashes_to_slashes(file_spec);
+		if(path.first_char()=='/') // a tainted one can be encoded
+			return &path;
+	}
 
 	// /some/page.html: ^file:fullpath[a.gif] => /some/a.gif
 	const String* disk_path=fail_on_problem ? &r.full_disk_path(file_spec) : r.real_disk_path(file_spec);

@@ -8,7 +8,7 @@
 #ifndef PA_FILE_H
 #define PA_FILE_H
 
-#define IDENT_PA_FILE_H "$Id: pa_file.h,v 1.10 2026/11/27 23:56:54 moko Exp $"
+#define IDENT_PA_FILE_H "$Id: pa_file.h,v 1.11 2026/12/26 01:08:28 moko Exp $"
 
 #include "pa_common.h"
 
@@ -40,6 +40,15 @@ FILE *pa_fopen(const char *pathname, const char *mode);
 #define pa_lseek lseek
 
 #endif
+
+/// $MAIN:TAINTED-FILE-PATH-SAFETY: what is encoded as _XX in tainted parts of file paths, each level adds to the previous one
+enum Path_safety {
+	PATH_SAFETY_NONE,
+	PATH_SAFETY_MIN, ///< '\', except for windows, where it always was a separator
+	PATH_SAFETY_DEFAULT, ///< control characters
+	PATH_SAFETY_MAX ///< '/', '\' everywhere and '..'
+};
+extern THREAD_LOCAL Path_safety pa_path_safety;
 
 /// the path should not be '/'-normalized yet, as \\server would become the web path //server
 #ifdef WIN32
