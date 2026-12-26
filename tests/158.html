@@ -57,6 +57,11 @@ $fAppend[^file::create[text;$sFileAppend;id	price]]
 ^fAppend.save[text;$sFileAppend]
 ^tAppend.save[append;$sFileAppend]
 ^print[Appended to the column names without the line break;^table::load[$sFileAppend]]<br />
+
+$fAppend[^file::base64[77u/]]
+^fAppend.save[binary;$sFileAppend]
+^tAppend.save[append;$sFileAppend]
+^print[Appended to a file with the UTF-8 BOM only;^table::load[$sFileAppend]]<br />
 ^file:delete[$sFileAppend]
 
 @print[sTitle;tTable][tColumn;i]

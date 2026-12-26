@@ -316,8 +316,9 @@ string
     ^string.replace[$table_of_substitutions_string_to_string]
     ^string.replace[$what;$to]
     ^string.save[[append;]path]
-    ^string.save[path[;$.charset[in which encoding save] $.append(true)]]
+    ^string.save[path[;$.charset[in which encoding save] $.append(true) $.bom(true)]]
         saves the string to a file
+        $.bom(true) starts a new or empty file with the UTF-8 BOM
     ^string.trim[start|both|end|left|right[;chars]]
         removes chars from the start/end/or both start and end
         default 'chars' = whitespace chars
@@ -360,8 +361,8 @@ table
         currently implemented only for oracle
         in the query you need to write ":name"
         in the bind parameter pass a hash from which the value is taken (or where it is written)
-    ^table.save[[nameless|append;]path[;options, see load]]
-        saves the table to a file
+    ^table.save[[nameless|append;]path[;options, see load, $.bom(true)]]
+        saves the table to a file, append adds the column names to a new or empty file only
     ^table.menu{body}[[delimiter]]
         executes the body code for each row of the table
     ^table.foreach[position;value]{body}[[delimiter]]
@@ -627,7 +628,7 @@ file
     $uploaded_file_from_post.name
     $uploaded_file_from_post.size
     $uploaded_file_from_post.text
-    ^file.save[text|binary;filename[;$.charset[which charset to save in] $.append(false)]]
+    ^file.save[text|binary;filename[;$.charset[which charset to save in] $.append(false) $.bom(false)]]
     ^file:delete[filename]
     ^file:rmdir[dirname[; $.exception(false) ]]
         removes the empty directory
@@ -1526,4 +1527,4 @@ system error types:
 if the method description explicitly contains the local variable result (there is also an implicit variable),
     then the code for outputting whitespace literals does not get into the final bytecode
 
-$Id: operators.txt,v 1.285 2026/12/25 15:30:46 moko Exp $
+$Id: operators.txt,v 1.286 2026/12/26 19:55:46 moko Exp $

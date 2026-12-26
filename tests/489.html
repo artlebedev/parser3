@@ -98,6 +98,40 @@ $saved[^file::load[binary;489_dir/b.csv]]
 $bj[^file::base64[binary;b.csv;z/P46ujt; $.content-type[text/csv^; charset=windows-1251] ]]
 27. json of a binary keeps the charset in the content-type for restoring: ^json:string[$bj; $.file[base64] ]<br>
 
+$s[Пушкин]
+^s.save[489_dir/bom.txt; $.bom(true) ]
+28. a string saved with the BOM: ^saved[bom.txt]
+^s.save[489_dir/bom.txt; $.bom(true) $.append(true) ]
+29. appended with the BOM, there is one: ^saved[bom.txt]
+^s.save[489_dir/bom.txt]
+^s.save[489_dir/bom.txt; $.bom(true) $.append(true) ]
+30. appended with the BOM to a file without it, there is none: ^saved[bom.txt]
+^s.save[489_dir/bom.txt; $.bom(true) $.charset[UTF-16] ]
+31. in UTF-16 there is one BOM too: ^saved[bom.txt]
+^bom.save[text;489_dir/bom.txt; $.bom(true) ]
+32. a binary with the BOM saved as text with the BOM has one: ^saved[bom.txt]
+
+$t[^table::create{name	price
+Пушкин	100}]
+^t.save[append;489_dir/bom.txt; $.bom(true) $.separator[^;] ]
+33. a table appended to it: ^saved[bom.txt]
+^file:delete[489_dir/bom.txt]
+^t.save[append;489_dir/bom.txt; $.bom(true) $.separator[^;] ]
+^t.save[append;489_dir/bom.txt; $.bom(true) $.separator[^;] ]
+34. a table appended to a new file twice, one BOM and the column names once: ^saved[bom.txt]
+^t.save[nameless;489_dir/bom.txt; $.bom(true) ]
+35. a nameless table with the BOM: ^saved[bom.txt]
+36. not for the other charsets and binaries, the file is kept:
+^try-catch-comment{ ^s.save[489_dir/bom.txt; $.bom(true) $.charset[windows-1251] ] }
+^try-catch-comment{ ^bom.save[binary;489_dir/bom.txt; $.bom(true) ] }
+^saved[bom.txt]
+^file:delete[489_dir/bom.txt]
+
+# the size and the exact content
+@saved[name][f]
+$f[^file::load[binary;489_dir/$name]]
+$result[$f.size bytes, ^f.base64[]<br>]
+
 @show[f]
 $f.content-type, ^if(def $f.charset){$f.charset}{no charset}, $f.size bytes^if($f.mode eq "text"){, text: ^untag[$f.text]}<br>
 

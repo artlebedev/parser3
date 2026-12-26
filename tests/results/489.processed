@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 2488
+Content-Length: 3472
 
 1. text created in windows-1251: text/csv, WINDOWS-1251, 6 bytes, text: Пушкин<br>
 2. saved in UTF-8: 12 bytes<br>
@@ -35,3 +35,15 @@ Content-Length: 2488
 "content-type":"text\/csv; charset=WINDOWS-1251",
 "base64":"z\/P46ujt"
 }<br>
+28. a string saved with the BOM: 15 bytes, 77u/0J/Rg9GI0LrQuNC9<br>
+29. appended with the BOM, there is one: 27 bytes, 77u/0J/Rg9GI0LrQuNC90J/Rg9GI0LrQuNC9<br>
+30. appended with the BOM to a file without it, there is none: 24 bytes, 0J/Rg9GI0LrQuNC90J/Rg9GI0LrQuNC9<br>
+31. in UTF-16 there is one BOM too: 14 bytes, //4fBEMESAQ6BDgEPQQ=<br>
+32. a binary with the BOM saved as text with the BOM has one: 17 bytes, 77u/0J/Rg9GI0LrQuNC9DQo=<br>
+33. a table appended to it: 34 bytes, 77u/0J/Rg9GI0LrQuNC9DQrQn9GD0YjQutC40L07MTAwCg==<br>
+34. a table appended to a new file twice, one BOM and the column names once: 48 bytes, 77u/bmFtZTtwcmljZQrQn9GD0YjQutC40L07MTAwCtCf0YPRiNC60LjQvTsxMDAK<br>
+35. a nameless table with the BOM: 20 bytes, 77u/0J/Rg9GI0LrQuNC9CTEwMAo=<br>
+36. not for the other charsets and binaries, the file is kept:
+Exception: bom option can be used with UTF-8 text only
+Exception: bom option can be used with UTF-8 text only
+20 bytes, 77u/0J/Rg9GI0LrQuNC9CTEwMAo=<br>
