@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 2700
+Content-Length: 2724
 
 uri: /tests/065.html
 path: /tests/065.html
@@ -154,4 +154,4 @@ canonical paths:
 "/.admin/..a/b..c/a%20b?d" => "/.admin/..a/b..c/a%20b?d"
 "/a/.." => "/"
 "" => "/"
-a clean path stays clean: /a/b, a tainted one stays tainted: \/a\/b
+a clean path stays clean: /a/b, an as-is one too: /a/b, a tainted one stays tainted: \/a\/b

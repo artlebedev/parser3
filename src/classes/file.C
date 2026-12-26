@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.330 2026/12/26 01:43:01 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.331 2026/12/26 02:47:23 moko Exp $";
 
 // defines
 
@@ -1042,7 +1042,7 @@ static void _diskpath(Request& r, MethodParams& params) {
 static void _canonical(Request& r, MethodParams& params) {
 	const String& path=params.as_file_spec(0);
 	const char* cpath=path.cstr();
-	r.write(*new String(canonical_path(*cpath=='/' ? cpath : pa_strcat("/", cpath)), path.check_lang(String::L_CLEAN, 0, path.length()) ? String::L_CLEAN : String::L_TAINTED));
+	r.write(*new String(canonical_path(*cpath=='/' ? cpath : pa_strcat("/", cpath)), path.check_lang(String::L_AS_IS, 0, path.length()) ? String::L_AS_IS : String::L_TAINTED));
 }
 
 static void _sql_string(Request& r, MethodParams&) {
