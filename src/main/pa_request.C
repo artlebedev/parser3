@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.501 2026/12/26 01:48:50 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.502 2026/12/26 02:38:32 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -1061,7 +1061,7 @@ static void output_pieces(Request& r, bool header_only, const String& filename, 
 		SAPI::send_headers(r.sapi_info);
 	} else {
 		Send_range_action_info info = { &r, offset, part_length};
-		file_read_action_under_lock(r.full_disk_path(filename), "send", send_range, &info);
+		file_read_action_under_lock(filename, "send", send_range, &info);
 	}
 }
 
@@ -1076,14 +1076,14 @@ void Request::output_result(VFile* body_file, bool header_only, bool as_attachme
 	Value* vfile = body_file->fields().get(response_body_file_name);
 	Value* vname = body_file->fields().get(name_name);
 
-	const String* sfile = vfile ? &vfile->as_string() : NULL;
+	const String* sfile = vfile ? &full_disk_path(vfile->as_string()) : NULL;
 	const String* sname = vname ? &vname->as_string() : NULL;
 
 	if(sname && *sname == NONAME_DAT)
 		sname = NULL;
 
 	// Content-Disposition, use $.name[<empty>] to avoid
-	const String* disposition_name = sname ? sname->is_empty() ? NULL : sname : sfile ? &full_disk_path(*sfile) : NULL;
+	const String* disposition_name = sname ? sname->is_empty() ? NULL : sname : sfile;
 	if(disposition_name) {
 		String& filename = *new String(pa_filename(disposition_name->cstr()), String::L_URI);
 		String& filename_asterisk = *new String(charsets.client().NAME(), String::L_CLEAN) << (*new String("''")) << filename;
@@ -1125,7 +1125,7 @@ void Request::output_result(VFile* body_file, bool header_only, bool as_attachme
 		// $response:[download|body][$.file[filespec]] -- optput specified file
 		uint64_t content_length=0;
 		time_t atime=0, mtime=0, ctime=0;
-		file_stat(full_disk_path(*sfile), content_length, atime, mtime, ctime);
+		file_stat(*sfile, content_length, atime, mtime, ctime);
 
 		VDate* vdate=0;
 		if(Value* v=body_file->fields().get("mdate")) {
