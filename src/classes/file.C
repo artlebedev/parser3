@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.331 2026/12/26 02:47:23 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.332 2026/12/26 13:37:01 moko Exp $";
 
 // defines
 
@@ -912,6 +912,10 @@ static void _find(Request& r, MethodParams& params) {
 	else {
 		const String& name=backslashes_to_slashes(file_name);
 		file_spec=name.first_char()=='/' ? &name : &r.relative(r.uri_path(), name);
+
+		if(file_spec->first_char()!='/') // console mode: no uri to start from
+			if(const String* path=web_path(r, *file_spec, false))
+				file_spec=path;
 	}
 
 	if(file_spec) {

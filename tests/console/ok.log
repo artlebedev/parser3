@@ -54,21 +54,33 @@ auto.p loaded as: <dir>/auto.p
 === 003 -d . from the document root
 auto.p loaded: www
 fullpath: /sub/a.txt
+find next to the page: /sub/page.html
+find in the parent directory: /auto.p
 === 003 -d .. from a subdirectory
 auto.p loaded: www
 fullpath: /sub/a.txt
+find next to the page: /sub/page.html
+find in the parent directory: /auto.p
 === 003 -d ./ and the page with ./ from the document root
 auto.p loaded: www
 fullpath: /sub/a.txt
+find next to the page: /sub/page.html
+find in the parent directory: /auto.p
 === 003 -d ../ and the page with ../ from a subdirectory
 auto.p loaded: www
 fullpath: /sub/a.txt
+find next to the page: /sub/page.html
+find in the parent directory: /auto.p
 === 003 -d and the page with the leading ./ and backslashes
 auto.p loaded: www
 fullpath: /sub/a.txt
+find next to the page: /sub/page.html
+find in the parent directory: /auto.p
 === 003 called from the root directory, the page name is relative to it
 auto.p loaded: www
 fullpath: /sub/a.txt
+find next to the page: /sub/page.html
+find in the parent directory: /auto.p
 === 004 $TAINTED-FILE-PATH-SAFETY[none]
 tainted backslash: /a/b
 tainted in optimized-html with clean text: /c/a/b
