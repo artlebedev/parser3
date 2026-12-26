@@ -13,7 +13,7 @@
 #include "pa_charsets.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.104 2026/12/22 01:14:47 moko Exp $" IDENT_PA_VFILE_H;
+volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.105 2026/12/26 18:09:08 moko Exp $" IDENT_PA_VFILE_H;
 
 // externs
 
@@ -248,7 +248,7 @@ Charset* VFile::detect_binary_charset(Charset *charset, Value* content_type){
 
 void VFile::transcode(Charset* from_charset, Charset* to_charset){
 	Charset& source_charset=pa_thread_request().charsets.source();
-	String::C result=Charset::transcode(String::C(fvalue_ptr, fvalue_size), from_charset ? *from_charset : fcharset ? *fcharset : source_charset, to_charset ? *to_charset : source_charset);
+	String::C result=Charset::transcode(String::C(value_ptr(), fvalue_size), from_charset ? *from_charset : fcharset ? *fcharset : source_charset, to_charset ? *to_charset : source_charset);
 	fvalue_ptr=result.str;
 	fvalue_size=result.length;
 	ffields.put(size_name, new VInt(fvalue_size));

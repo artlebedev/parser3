@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 1801
+Content-Length: 1888
 
 f1 : {
 "name":"247_utf8_bom.txt",
@@ -53,6 +53,9 @@ f text from binary transcode using from-charset : {
 Exception type: parser.runtime,
 Source: create,
 Comment: 'charset' option cannot be used together with 'to-charset' option
+Exception type: parser.runtime,
+Source: create,
+Comment: getting value of stat-ed file
 f text from binary, automatic transcode by UTF-16 preambule : {
 "name":"247_utf16le_bom.txt",
 "size":8,
