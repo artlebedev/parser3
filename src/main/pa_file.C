@@ -17,7 +17,7 @@
 #include <direct.h>
 #endif
 
-volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.23 2026/12/26 01:08:28 moko Exp $" IDENT_PA_FILE_H;
+volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.24 2026/12/26 19:08:54 moko Exp $" IDENT_PA_FILE_H;
 
 // a tainted path scheme (file://, http:// or parser://) would be accepted
 //#define IGNORE_FILE_PREFIX_LANGUAGES
@@ -385,14 +385,14 @@ void create_dir_for_file(const String& file_spec) {
 }
 
 bool file_write_action_under_lock(const String& file_spec, const char* action_name, File_write_action action, void *context,
-				bool as_text, bool do_append, bool do_block, bool fail_on_lock_problem) {
+				uint flags, bool do_block, bool fail_on_lock_problem) {
 
 	const char* fname=file_spec.taint_cstr(String::L_FILE_SPEC);
 	int f;
 	if(access(fname, W_OK)!=0) // no
 		create_dir_for_file(file_spec);
 
-	if((f=pa_open(fname, O_CREAT | O_RDWR | (as_text ? _O_TEXT : _O_BINARY) | (do_append ? O_APPEND : 0), 0664))>=0) { // not O_TRUNC: the file is cut after the action, see below
+	if((f=pa_open(fname, O_CREAT | O_RDWR | (flags & PA_TEXT ? _O_TEXT : _O_BINARY) | (flags & PA_APPEND ? O_APPEND : 0), 0664))>=0) { // not O_TRUNC: the file is cut after the action, see below
 		int pa_errno=do_block ? pa_lock_exclusive_blocking(f) : pa_lock_exclusive_nonblocking(f);
 		if(pa_errno!=0) {
 			Exception e("file.lock", &file_spec, "exclusive lock failed: %s (%d)%s", strerror(pa_errno), pa_errno, actual_filename(file_spec, fname));
@@ -410,13 +410,13 @@ bool file_write_action_under_lock(const String& file_spec, const char* action_na
 #endif
 			action(f, context);
 		} catch(...) {
-			if(!do_append)
+			if(!(flags & PA_APPEND))
 				PA_UNUSED int ignore_result=pa_ftruncate(f, pa_lseek(f, 0, SEEK_CUR)); // one cannot use O_TRUNC, read lower
 			pa_unlock(f);close(f);
 			rethrow;
 		}
 		
-		if(!do_append)
+		if(!(flags & PA_APPEND))
 			PA_UNUSED int ignore_result=pa_ftruncate(f, pa_lseek(f, 0, SEEK_CUR)); // O_TRUNC truncates even exclusevely write-locked file [thanks to Igor Milyakov <virtan@rotabanner.com> for discovering]
 		pa_unlock(f);close(f);
 		return true;
@@ -468,19 +468,18 @@ void file_write(
 				const String& file_spec,
 				const char* data,
 				size_t size,
-				bool as_text,
-				bool do_append,
+				uint flags,
 				Charset* asked_charset) {
 
 	size_t empty_file_bom_length=0;
 
-	if(as_text && asked_charset){
+	if((flags & PA_TEXT) && asked_charset){
 		String::C body=String::C(data, size);
 		if(asked_charset==&pa_UTF16_charset){
 			body=Charsets::encodeUTF16(Charset::transcode(body, charsets.source(), pa_UTF8_charset), true /* with BOM */);
-			if(do_append)
+			if(flags & PA_APPEND)
 				empty_file_bom_length=2; // skipped if the file is not empty
-			as_text=false; // under Windows text mode would add \r
+			flags&=~PA_TEXT; // under Windows text mode would add \r
 		} else
 			body=Charset::transcode(body, charsets.source(), *asked_charset);
 		data=body.str;
@@ -494,8 +493,7 @@ void file_write(
 		"write",
 		file_write_action,
 		&info,
-		as_text,
-		do_append);
+		flags);
 }
 
 static size_t get_dir(char* fname, size_t helper_length){

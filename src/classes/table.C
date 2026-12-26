@@ -26,7 +26,7 @@
 #include "pa_array.h"
 #include "pa_varray.h"
 
-volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.399 2026/12/22 02:14:05 moko Exp $";
+volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.400 2026/12/26 19:08:54 moko Exp $";
 
 // class
 
@@ -627,12 +627,12 @@ static void _save(Request& r, MethodParams& params) {
 	const String& first_arg=params.as_string(0, PARAMETER_MUST_BE_STRING);
 	size_t param_index=1;
 
-	bool do_append=false;
+	uint flags=PA_TEXT;
 	bool output_column_names=true;
 
 	// mode?
 	if(first_arg=="append")
-		do_append=true;
+		flags|=PA_APPEND;
 	else if(first_arg=="nameless")
 		output_column_names=false;
 	else
@@ -649,7 +649,7 @@ static void _save(Request& r, MethodParams& params) {
 	// NOW: the check and the write are separate, concurrent appends can write the column names twice or an extra line break,
 	// use a lock on .csv.lock for them: ^file:lock[file.csv.lock]{ ^t.save[append;file.csv] }
 
-	if(do_append && file_stat(file_spec, size, atime, mtime, ctime, false) && size){ // an empty file gets the column names too
+	if((flags & PA_APPEND) && file_stat(file_spec, size, atime, mtime, ctime, false) && size){ // an empty file gets the column names too
 		output_column_names=false;
 		file_read_binary(file_spec, false, &last, size-1, 1); // a file without the last line break gets it
 	}
@@ -677,7 +677,7 @@ static void _save(Request& r, MethodParams& params) {
 	// write
 		pa_string data=ost.str();
 		const char* data_cstr=data.c_str();
-		file_write(r.charsets, file_spec, data_cstr, data.length(), true /* as text */, do_append);
+		file_write(r.charsets, file_spec, data_cstr, data.length(), flags);
 #else
 	String sdata;
 	if(last != '\n')
@@ -687,7 +687,7 @@ static void _save(Request& r, MethodParams& params) {
 
 	// write
 		const char* data_cstr=sdata.cstr();
-	file_write(r.charsets, file_spec, data_cstr, sdata.length(), true /* as text */, do_append);
+	file_write(r.charsets, file_spec, data_cstr, sdata.length(), flags);
 		if(*data_cstr) // not empty (when empty it's not heap memory)
 			pa_free((void*)data_cstr); // not needed anymore
 #endif

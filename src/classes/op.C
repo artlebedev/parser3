@@ -23,7 +23,7 @@
 #include "syslog.h"
 #endif
 
-volatile const char * IDENT_OP_C="$Id: op.C,v 1.305 2026/12/22 21:07:27 moko Exp $";
+volatile const char * IDENT_OP_C="$Id: op.C,v 1.306 2026/12/26 19:08:54 moko Exp $";
 
 // defines
 
@@ -750,7 +750,7 @@ const String* process_and_cache_put(Request& r, Value& body_code, Value* catch_c
 
 	if(scope.body_from_disk && scope.extend > 0) {
 		// the copy expired no more than scope.extend seconds ago, try to extend it without waiting for a lock
-		file_write_action_under_lock(file_spec, "cache_extend", locked_cache_extend_action, &info, false /* as_text */, false /* do_append */, false /* block */, false /* fail_on_lock_problem */);
+		file_write_action_under_lock(file_spec, "cache_extend", locked_cache_extend_action, &info, 0 /* flags */, false /* block */, false /* fail_on_lock_problem */);
 		if(info.state==CACHE_NOT_LOCKED)
 			return scope.body_from_disk;
 		if(info.state==CACHE_EXTENDED) {
@@ -758,12 +758,12 @@ const String* process_and_cache_put(Request& r, Value& body_code, Value* catch_c
 			// if the code throws or runs longer, the copy expires again, and the next request renews the cache
 			cache_process(info);
 			// in place, under the lock: the readers wait for it for a moment; if the lock failed, the copy stays extended
-			file_write_action_under_lock(file_spec, "cache_put", locked_cache_put_extended_action, &info, false /* as_text */, false /* do_append */, true /* block */, false /* fail_on_lock_problem */);
+			file_write_action_under_lock(file_spec, "cache_put", locked_cache_put_extended_action, &info, 0 /* flags */, true /* block */, false /* fail_on_lock_problem */);
 		}
 	} else {
 		// without the copy to give, the cache is renewed under the lock, the others wait for it:
 		// block == wait till the other one releases the lock, it may renew the cache under it
-		file_write_action_under_lock(file_spec, "cache_put", locked_process_and_cache_put_action, &info, false /* as_text */, false /* do_append */, true /* block */, false /* fail_on_lock_problem */);
+		file_write_action_under_lock(file_spec, "cache_put", locked_process_and_cache_put_action, &info, 0 /* flags */, true /* block */, false /* fail_on_lock_problem */);
 		if(info.state==CACHE_NOT_LOCKED) // the lock wait timeout: the code is run without the cache
 			return 0;
 	}

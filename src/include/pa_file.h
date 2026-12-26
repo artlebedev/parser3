@@ -8,7 +8,7 @@
 #ifndef PA_FILE_H
 #define PA_FILE_H
 
-#define IDENT_PA_FILE_H "$Id: pa_file.h,v 1.11 2026/12/26 01:08:28 moko Exp $"
+#define IDENT_PA_FILE_H "$Id: pa_file.h,v 1.12 2026/12/26 19:08:54 moko Exp $"
 
 #include "pa_common.h"
 
@@ -130,6 +130,9 @@ File_read_result file_load(Request& r, const String& file_spec, bool as_text, Ha
 
 typedef void (*File_write_action)(int f, void *context);
 
+/// file writing flags
+enum { PA_TEXT=1, PA_APPEND=2 };
+
 /**
 	lock specified file exclusively, do actions under lock.
 	throws an exception in case of problems
@@ -142,8 +145,7 @@ bool file_write_action_under_lock(
 				const char* action_name,
 				File_write_action action,
 				void *context,
-				bool as_text=false,
-				bool do_append=false,
+				uint flags=0,
 				bool do_block=true,
 				bool fail_on_lock_problem=true);
 
@@ -153,8 +155,7 @@ void file_write(
 				const String& file_spec,
 				const char* data,
 				size_t size,
-				bool as_text,
-				bool do_append=false,
+				uint flags,
 				Charset* asked_charset=0);
 
 // delete specified file; throws an exception in case of problems

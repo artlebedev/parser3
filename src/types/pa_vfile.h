@@ -8,7 +8,7 @@
 #ifndef PA_VFILE_H
 #define PA_VFILE_H
 
-#define IDENT_PA_VFILE_H "$Id: pa_vfile.h,v 1.100 2026/12/17 23:44:24 moko Exp $"
+#define IDENT_PA_VFILE_H "$Id: pa_vfile.h,v 1.101 2026/12/26 19:08:54 moko Exp $"
 
 // include
 
@@ -81,7 +81,7 @@ public: // usage
 	void set_binary_text(bool atainted, const char* avalue_ptr, size_t avalue_size, const String* afile_name, Value* acontent_type, Charset& acharset);
 	void set_binary_string(bool atainted, const char* avalue_ptr, size_t avalue_size);
 
-	void save(Request_charsets& charsets, const String& file_spec, bool is_text, bool do_append=false, Charset* asked_charset=0);
+	void save(Request_charsets& charsets, const String& file_spec, uint flags, Charset* asked_charset=0);
 
 	static bool is_text_mode(const String& mode);
 	static bool is_valid_mode (const String& mode);

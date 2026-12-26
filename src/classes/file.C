@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.334 2026/12/26 17:59:26 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.335 2026/12/26 19:08:54 moko Exp $";
 
 // defines
 
@@ -133,8 +133,7 @@ static const String::Body cdate_name("cdate");
 // methods
 
 static void _save(Request& r, MethodParams& params) {
-	bool do_append=false;
-	bool is_text=VFile::is_text_mode(params.as_string(0, MODE_MUST_BE_STRING));
+	uint flags=VFile::is_text_mode(params.as_string(0, MODE_MUST_BE_STRING)) ? PA_TEXT : 0;
 	const String& file_name=params.as_file_name(1);
 
 	Charset* asked_charset=0;
@@ -146,7 +145,8 @@ static void _save(Request& r, MethodParams& params) {
 				valid_options++;
 			}
 			if(Value* vappend=options->get(MODE_APPEND)){
-				do_append=r.process(*vappend).as_bool();
+				if(r.process(*vappend).as_bool())
+					flags|=PA_APPEND;
 				valid_options++;
 			}
 			if(valid_options != options->count())
@@ -154,7 +154,7 @@ static void _save(Request& r, MethodParams& params) {
 		}
 
 	// save
-	GET_SELF(r, VFile).save(r.charsets, r.full_disk_path(file_name), is_text, do_append, asked_charset);
+	GET_SELF(r, VFile).save(r.charsets, r.full_disk_path(file_name), flags, asked_charset);
 }
 
 static void _delete(Request& r, MethodParams& params) {
@@ -260,7 +260,7 @@ static void copy_open_target(struct stat& finfo, int from_file, const String& fr
 		throw Exception("file.read", &from_spec, "read failed: %s (%d)", strerror(EISDIR), EISDIR);
 
 	Copy_target_info& info=*static_cast<Copy_target_info *>(context);
-	file_write_action_under_lock(*info.to_spec, "copy", copy_process_target, &from_file, false /*as text*/, info.append);
+	file_write_action_under_lock(*info.to_spec, "copy", copy_process_target, &from_file, info.append ? PA_APPEND : 0);
 }
 
 static void _copy(Request& r, MethodParams& params) {
@@ -864,8 +864,7 @@ static void _lock(Request& r, MethodParams& params) {
 			"lock",
 			lock_execute_body,
 			&info,
-			false /*as text*/,
-			true /*append: nothing is written, the file is not truncated*/);
+			PA_APPEND /*nothing is written, the file is not truncated*/);
 }
 
 static size_t afterlastslash(const String& str) {

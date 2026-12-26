@@ -28,7 +28,7 @@
 #include "xnode.h"
 #include "pa_charsets.h"
 
-volatile const char * IDENT_XDOC_C="$Id: xdoc.C,v 1.212 2026/12/16 21:47:11 moko Exp $";
+volatile const char * IDENT_XDOC_C="$Id: xdoc.C,v 1.213 2026/12/26 19:08:54 moko Exp $";
 
 // defines
 
@@ -495,7 +495,7 @@ String::C xdoc2buf(Request& r, VXdoc& vdoc,
 			*file_spec,
 			gnome_str,
 			gnome_length, 
-			true/*as_text*/);
+			PA_TEXT);
 		return String::C(); // actually, we don't need this output at all
 	} else
 		return String::C(gnome_length ? pa_strdup(gnome_str, gnome_length) : 0, gnome_length);
