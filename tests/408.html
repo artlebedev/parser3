@@ -4,3 +4,8 @@ $s[test]
 1. ^if(-f "b/c/test.txt"){ok}{fail}
 ^file:delete[b/c/test.txt]
 2. ^if(-d "b"){fail}{ok}
+
+^s.save[a/dir/test.txt]
+^file:move[a/dir/;b/c/]
+3. Moving with the trailing slash, the empty source dir is removed: ^if(-f "b/c/test.txt" && !-d "a"){ok}{fail}
+^file:delete[b/c/test.txt]

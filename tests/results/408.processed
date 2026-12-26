@@ -1,5 +1,6 @@
 Content-Type: text/html
-Content-Length: 11
+Content-Length: 83
 
 1. ok
 2. ok
+3. Moving with the trailing slash, the empty source dir is removed: ok

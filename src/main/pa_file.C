@@ -17,7 +17,7 @@
 #include <direct.h>
 #endif
 
-volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.26 2026/12/26 20:11:33 moko Exp $" IDENT_PA_FILE_H;
+volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.27 2026/12/26 23:51:59 moko Exp $" IDENT_PA_FILE_H;
 
 // a tainted path scheme (file://, http:// or parser://) would be accepted
 //#define IGNORE_FILE_PREFIX_LANGUAGES
@@ -647,7 +647,7 @@ void file_move(const String& old_spec, const String& new_spec, bool keep_empty_d
 			&old_spec, "rename to '%s' failed: %s (%d)%s", new_spec_cstr, strerror(errno), errno, actual_filename(old_spec, old_spec_cstr));
 
 	if(!keep_empty_dirs)
-		rmdir(old_spec, 1);
+		rmdir(old_spec.trim(String::TRIM_END, "/"), 1); // a directory can be moved as dir/
 }
 
 
