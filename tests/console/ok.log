@@ -81,6 +81,7 @@ tainted .. between clean slashes: /a/../b /a/..
 other tainted names with dots: /a..b/..././..c
 clean: /a/b/../c
 as-is: /a/b/../c
+the name of a saved file, stat and load: c.txt c.txt
 === 004 $TAINTED-FILE-PATH-SAFETY[Min]
 tainted backslash: /a_5Cb
 tainted by ^taint[file-spec]: /a_5Cb
@@ -93,6 +94,7 @@ tainted .. between clean slashes: /a/../b /a/..
 other tainted names with dots: /a..b/..././..c
 clean: /a/b/../c
 as-is: /a/b/../c
+the name of a saved file, stat and load: b_5Cc.txt b_5Cc.txt
 === 004 $TAINTED-FILE-PATH-SAFETY[]
 tainted backslash: /a_5Cb
 tainted by ^taint[file-spec]: /a_5Cb
@@ -105,6 +107,7 @@ tainted .. between clean slashes: /a/../b /a/..
 other tainted names with dots: /a..b/..././..c
 clean: /a/b/../c
 as-is: /a/b/../c
+the name of a saved file, stat and load: b_5Cc.txt b_5Cc.txt
 === 004 $TAINTED-FILE-PATH-SAFETY[DEFAULT]
 tainted backslash: /a_5Cb
 tainted by ^taint[file-spec]: /a_5Cb
@@ -117,6 +120,7 @@ tainted .. between clean slashes: /a/../b /a/..
 other tainted names with dots: /a..b/..././..c
 clean: /a/b/../c
 as-is: /a/b/../c
+the name of a saved file, stat and load: b_5Cc.txt b_5Cc.txt
 === 004 $TAINTED-FILE-PATH-SAFETY[max]
 tainted backslash: /a_5Cb
 tainted by ^taint[file-spec]: /a_5Cb
@@ -129,5 +133,6 @@ tainted .. between clean slashes: /a/_2E_2E/b /a/_2E_2E
 other tainted names with dots: /a..b/..././..c
 clean: /a/b/../c
 as-is: /a/b/../c
+the name of a saved file, stat and load: a_2Fb_5Cc.txt a_2Fb_5Cc.txt
 === 004 $TAINTED-FILE-PATH-SAFETY[other]
 : 'other' $MAIN:TAINTED-FILE-PATH-SAFETY must be 'none', 'min', 'default' or 'max' [parser.runtime]

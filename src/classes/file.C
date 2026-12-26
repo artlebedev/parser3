@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.329 2026/12/26 01:08:28 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.330 2026/12/26 01:43:01 moko Exp $";
 
 // defines
 
@@ -428,11 +428,11 @@ static void _create(Request& r, MethodParams& params) {
 }
 
 static void _stat(Request& r, MethodParams& params) {
-	const String& lfile_name=params.as_file_name(0);
+	const String& lfile_name=r.full_disk_path(params.as_file_name(0));
 
 	uint64_t size;
 	time_t atime, mtime, ctime;
-	file_stat(r.full_disk_path(lfile_name), size, atime, mtime, ctime);
+	file_stat(lfile_name, size, atime, mtime, ctime);
 	
 	VFile& self=GET_SELF(r, VFile);
 
