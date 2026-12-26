@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 3472
+Content-Length: 3929
 
 1. text created in windows-1251: text/csv, WINDOWS-1251, 6 bytes, text: Пушкин<br>
 2. saved in UTF-8: 12 bytes<br>
@@ -47,3 +47,7 @@ Content-Length: 3472
 Exception: bom option can be used with UTF-8 text only
 Exception: bom option can be used with UTF-8 text only
 20 bytes, 77u/0J/Rg9GI0LrQuNC9CTEwMAo=<br>
+37. a text starting with the BOM, as file::cgi returns it, saved with the BOM has one: 16 bytes, 77u/0J/Rg9GI0LrQuNC9Cg==<br>
+38. a string starting with the BOM appended to it, there is one: 30 bytes, 77u/0J/Rg9GI0LrQuNC9CtCf0YPRiNC60LjQvQ0K<br>
+39. it is saved in UTF-16, there is one: 18 bytes, //4fBEMESAQ6BDgEPQQNAAoA<br>
+40. a table with the BOM in the first column name appended twice, there is one: 25 bytes, 77u/0J/Rg9GI0LrQuNC9DQoxMDAKMTAwCg==<br>

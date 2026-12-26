@@ -17,7 +17,7 @@
 #include <direct.h>
 #endif
 
-volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.25 2026/12/26 19:54:47 moko Exp $" IDENT_PA_FILE_H;
+volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.26 2026/12/26 20:11:33 moko Exp $" IDENT_PA_FILE_H;
 
 // a tainted path scheme (file://, http:// or parser://) would be accepted
 //#define IGNORE_FILE_PREFIX_LANGUAGES
@@ -516,6 +516,16 @@ void file_write(
 		if(!(flags & PA_TEXT) || !(asked_charset ? *asked_charset : charsets.source()).isUTF8())
 			throw Exception(PARSER_RUNTIME, &file_spec, "bom option can be used with UTF-8 text only");
 		bom=UTF8_BOM;
+	}
+
+	if(bom) { // not twice, if the data starts with it
+		size_t length=strlen(bom);
+		if(size>=length && memcmp(data, bom, length)==0) {
+			data+=length;
+			size-=length;
+			if(header_length>=length)
+				header_length-=length;
+		}
 	}
 
 	File_write_action_info info={data, size, (flags & PA_APPEND)!=0, bom, header_length};

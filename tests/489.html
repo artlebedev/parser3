@@ -125,6 +125,20 @@ $t[^table::create{name	price
 ^try-catch-comment{ ^s.save[489_dir/bom.txt; $.bom(true) $.charset[windows-1251] ] }
 ^try-catch-comment{ ^bom.save[binary;489_dir/bom.txt; $.bom(true) ] }
 ^saved[bom.txt]
+
+$s[$bom.text]
+$f[^file::create[text;b.csv;$s]]
+^f.save[text;489_dir/bom.txt; $.bom(true) ]
+37. a text starting with the BOM, as file::cgi returns it, saved with the BOM has one: ^saved[bom.txt]
+^s.save[489_dir/bom.txt; $.bom(true) $.append(true) ]
+38. a string starting with the BOM appended to it, there is one: ^saved[bom.txt]
+^s.save[489_dir/bom.txt; $.charset[UTF-16] ]
+39. it is saved in UTF-16, there is one: ^saved[bom.txt]
+^file:delete[489_dir/bom.txt]
+$t[^table::create{^taint[as-is][$s]100}]
+^t.save[append;489_dir/bom.txt; $.bom(true) ]
+^t.save[append;489_dir/bom.txt; $.bom(true) ]
+40. a table with the BOM in the first column name appended twice, there is one: ^saved[bom.txt]
 ^file:delete[489_dir/bom.txt]
 
 # the size and the exact content

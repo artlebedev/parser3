@@ -13,7 +13,7 @@
 #include "pa_charsets.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.107 2026/12/26 19:54:47 moko Exp $" IDENT_PA_VFILE_H;
+volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.108 2026/12/26 20:11:33 moko Exp $" IDENT_PA_VFILE_H;
 
 // externs
 
@@ -260,7 +260,7 @@ void VFile::save(Request_charsets& charsets, const String& file_spec, uint flags
 		char* ptr=(char*)fvalue_ptr;
 		size_t size=fvalue_size;
 		Charset* charset=fcharset;
-		if((flags & PA_TEXT) && (asked_charset || (flags & PA_BOM)) && !fis_text_content) // transcoded as on loading a text: the BOM is skipped, the file is not changed
+		if((flags & PA_TEXT) && asked_charset && !fis_text_content) // transcoded as on loading a text: the BOM is skipped, the file is not changed
 			charset=pa_charsets.checkBOM(ptr, size, charset);
 		Request_charsets bytes_charsets(charset ? *charset : charsets.source(), charsets.client(), charsets.mail()); // text mode bytes can be not in the source charset
 		file_write(bytes_charsets, file_spec, ptr, size, flags, asked_charset);
