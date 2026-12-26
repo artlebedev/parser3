@@ -26,7 +26,7 @@
 #include "pa_array.h"
 #include "pa_varray.h"
 
-volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.400 2026/12/26 19:08:54 moko Exp $";
+volatile const char * IDENT_TABLE_C="$Id: table.C,v 1.401 2026/12/26 19:54:47 moko Exp $";
 
 // class
 
@@ -485,7 +485,7 @@ static void enclose( pa_stringstream& to, const String* from, char encloser ) {
 	}
 }
 
-static void table_to_csv(pa_stringstream& result, Table& table, TableControlChars& control_chars, bool output_column_names) {
+static size_t table_to_csv(pa_stringstream& result, Table& table, TableControlChars& control_chars, bool output_column_names) {
 	if(output_column_names) {
 		if(table.columns()) { // named table
 			if(control_chars.encloser){
@@ -519,6 +519,8 @@ static void table_to_csv(pa_stringstream& result, Table& table, TableControlChar
 		result<<'\n';
 	}
 
+	size_t header_length=(size_t)result.tellp();
+
 	// process data lines
 	Array_iterator<ArrayString*> i(table);
 	if(control_chars.encloser){
@@ -540,6 +542,8 @@ static void table_to_csv(pa_stringstream& result, Table& table, TableControlChar
 			result<<'\n';
 		}
 	}
+
+	return header_length;
 }
 
 #else
@@ -564,7 +568,7 @@ void enclose( String& to, const String* from, char encloser, const String* sencl
 	}
 }
 
-static void table_to_csv(String& result, Table& table, TableControlChars& control_chars, bool output_column_names) {
+static size_t table_to_csv(String& result, Table& table, TableControlChars& control_chars, bool output_column_names) {
 	if(output_column_names) {
 		if(table.columns()) { // named table
 			if(control_chars.encloser) {
@@ -598,6 +602,8 @@ static void table_to_csv(String& result, Table& table, TableControlChars& contro
 		result.append_know_length("\n", 1, String::L_CLEAN);
 	}
 
+	size_t header_length=result.length();
+
 	// data lines
 	Array_iterator<ArrayString*> i(table);
 	if(control_chars.encloser){
@@ -619,6 +625,8 @@ static void table_to_csv(String& result, Table& table, TableControlChars& contro
 			result.append_know_length("\n", 1, String::L_CLEAN);
 		}
 	}
+
+	return header_length;
 }
 #endif // don't use stringstream
 
@@ -641,23 +649,15 @@ static void _save(Request& r, MethodParams& params) {
 	const String& file_name=params.as_file_name(param_index++);
 	String file_spec=r.full_disk_path(file_name);
 
-	uint64_t size;
-	time_t atime, mtime, ctime;
-	char last='\n';
-
-	// @todo: check the file and write it under one lock: file_write_action_under_lock with own action, csv made before the lock
-	// NOW: the check and the write are separate, concurrent appends can write the column names twice or an extra line break,
-	// use a lock on .csv.lock for them: ^file:lock[file.csv.lock]{ ^t.save[append;file.csv] }
-
-	if((flags & PA_APPEND) && file_stat(file_spec, size, atime, mtime, ctime, false) && size){ // an empty file gets the column names too
-		output_column_names=false;
-		file_read_binary(file_spec, false, &last, size-1, 1); // a file without the last line break gets it
-	}
-
 	TableControlChars control_chars;
 	if(param_index<params.count())
 		if(HashStringValue* options=params.as_hash(param_index++)) {
 			int valid_options=control_chars.load(*options);
+			if(Value* vbom=options->get(PA_BOM_NAME)){
+				if(r.process(*vbom).as_bool())
+					flags|=PA_BOM;
+				valid_options++;
+			}
 			if(valid_options!=options->count())
 				throw Exception(PARSER_RUNTIME, 0, CALLED_WITH_INVALID_OPTION);
 		}
@@ -669,25 +669,19 @@ static void _save(Request& r, MethodParams& params) {
 
 #ifdef USE_STRINGSTREAM
 	pa_stringstream ost(std::stringstream::out);
-	if(last != '\n')
-		ost << '\n';
-
-	table_to_csv(ost, table, control_chars, output_column_names);
+	size_t header_length=table_to_csv(ost, table, control_chars, output_column_names);
 
 	// write
 		pa_string data=ost.str();
 		const char* data_cstr=data.c_str();
-		file_write(r.charsets, file_spec, data_cstr, data.length(), flags);
+		file_write(r.charsets, file_spec, data_cstr, data.length(), flags, 0, header_length);
 #else
 	String sdata;
-	if(last != '\n')
-		sdata << "\n";
-
-	table_to_csv(sdata, table, control_chars, output_column_names);
+	size_t header_length=table_to_csv(sdata, table, control_chars, output_column_names);
 
 	// write
 		const char* data_cstr=sdata.cstr();
-	file_write(r.charsets, file_spec, data_cstr, sdata.length(), flags);
+	file_write(r.charsets, file_spec, data_cstr, sdata.length(), flags, 0, header_length);
 		if(*data_cstr) // not empty (when empty it's not heap memory)
 			pa_free((void*)data_cstr); // not needed anymore
 #endif
@@ -1720,6 +1714,7 @@ MTable::MTable(): Methoded("table") {
 
 	// ^table.save[file]  
 	// ^table.save[nameless;file]
+	// ^table.save[append;file; $.separator[...] $.encloser[...] $.bom(true) ]
 	add_native_method("save", Method::CT_DYNAMIC, _save, 1, 3);
 
 	// add_native_method("save_old", Method::CT_DYNAMIC, _save_old, 1, 3);

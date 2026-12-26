@@ -17,7 +17,7 @@
 #include <direct.h>
 #endif
 
-volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.24 2026/12/26 19:08:54 moko Exp $" IDENT_PA_FILE_H;
+volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.25 2026/12/26 19:54:47 moko Exp $" IDENT_PA_FILE_H;
 
 // a tainted path scheme (file://, http:// or parser://) would be accepted
 //#define IGNORE_FILE_PREFIX_LANGUAGES
@@ -429,7 +429,9 @@ bool file_write_action_under_lock(const String& file_spec, const char* action_na
 struct File_write_action_info {
 	const char* str;
 	size_t length;
-	size_t empty_file_bom_length; // skipped if the file is not empty
+	bool append;
+	const char* bom; // skipped if the file is not empty
+	size_t header_length; // skipped if the file has a text, ends with the line break
 };
 #endif
 
@@ -440,17 +442,22 @@ static const char* bytes_left(size_t rest) {
 	return rest ? pa_strcat(", ", pa_uitoa(rest), " bytes left") : "";
 }
 
-static void file_write_action(int f, void *context) {
-	File_write_action_info& info=*static_cast<File_write_action_info *>(context);
+// no text in the file, only the BOM or nothing
+static bool is_empty_text(int f, uint64_t size) {
+	char buf[3];
+	if(size>sizeof(buf))
+		return false;
+	pa_lseek(f, 0, SEEK_SET);
+	ssize_t result=read(f, buf, sizeof(buf));
+	if(result<0)
+		return false;
+	char* body=buf;
+	size_t length=result;
+	Charsets::checkBOM(body, length, 0);
+	return !length;
+}
 
-	const char* data=info.str;
-	size_t left=info.length;
-
-	if(info.empty_file_bom_length && pa_lseek(f, 0, SEEK_END)>0){ // file is not empty
-		data+=info.empty_file_bom_length;
-		left-=info.empty_file_bom_length;
-	}
-
+static void file_write_data(int f, const char* data, size_t left) {
 	while(left) {
 		size_t portion=min(left, (size_t)FILE_WRITE_CHUNK_SIZE);
 		ssize_t written=write(f, data, portion);
@@ -463,22 +470,41 @@ static void file_write_action(int f, void *context) {
 	}
 }
 
+static void file_write_action(int f, void *context) {
+	File_write_action_info& info=*static_cast<File_write_action_info *>(context);
+
+	size_t skip=0;
+	int64_t size=info.append ? (int64_t)pa_lseek(f, 0, SEEK_END) : 0; // -1 for a pipe
+
+	if(size>0) {
+		if(info.header_length && !is_empty_text(f, size)) {
+			char last='\n';
+			pa_lseek(f, size-1, SEEK_SET);
+			PA_UNUSED ssize_t ignore_result=read(f, &last, 1);
+			skip=info.header_length-(last=='\n' ? 0 : 1); // a file without the last line break gets the one of the header
+		}
+	} else if(info.bom)
+		file_write_data(f, info.bom, strlen(info.bom));
+
+	file_write_data(f, info.str+skip, info.length-skip);
+}
+
 void file_write(
 				Request_charsets& charsets,
 				const String& file_spec,
 				const char* data,
 				size_t size,
 				uint flags,
-				Charset* asked_charset) {
+				Charset* asked_charset,
+				size_t header_length) {
 
-	size_t empty_file_bom_length=0;
+	const char* bom=0;
 
 	if((flags & PA_TEXT) && asked_charset){
 		String::C body=String::C(data, size);
 		if(asked_charset==&pa_UTF16_charset){
-			body=Charsets::encodeUTF16(Charset::transcode(body, charsets.source(), pa_UTF8_charset), true /* with BOM */);
-			if(flags & PA_APPEND)
-				empty_file_bom_length=2; // skipped if the file is not empty
+			body=Charsets::encodeUTF16(Charset::transcode(body, charsets.source(), pa_UTF8_charset));
+			bom=UTF16_BOM;
 			flags&=~PA_TEXT; // under Windows text mode would add \r
 		} else
 			body=Charset::transcode(body, charsets.source(), *asked_charset);
@@ -486,7 +512,13 @@ void file_write(
 		size=body.length;
 	};
 
-	File_write_action_info info={data, size, empty_file_bom_length};
+	if((flags & PA_BOM) && !bom){ // UTF-16 always has it
+		if(!(flags & PA_TEXT) || !(asked_charset ? *asked_charset : charsets.source()).isUTF8())
+			throw Exception(PARSER_RUNTIME, &file_spec, "bom option can be used with UTF-8 text only");
+		bom=UTF8_BOM;
+	}
+
+	File_write_action_info info={data, size, (flags & PA_APPEND)!=0, bom, header_length};
 
 	file_write_action_under_lock(
 		file_spec,

@@ -11,10 +11,13 @@
 #ifndef PA_CHARSETS_H
 #define PA_CHARSETS_H
 
-#define IDENT_PA_CHARSETS_H "$Id: pa_charsets.h,v 1.26 2026/12/17 02:37:34 moko Exp $"
+#define IDENT_PA_CHARSETS_H "$Id: pa_charsets.h,v 1.27 2026/12/26 19:54:47 moko Exp $"
 
 #include "pa_hash.h"
 #include "pa_charset.h"
+
+#define UTF8_BOM "\xEF\xBB\xBF"
+#define UTF16_BOM "\xFF\xFE" // little endian, see encodeUTF16
 
 /// convention: use UPPERCASE keys
 class Charsets: public HashString<Charset*> {
@@ -32,7 +35,7 @@ public:
 	// detects charset if it's not enforced, skips BOM signature if it complies charset
 	static Charset* checkBOM(char *&body,size_t &body_size, Charset* enforced_charset);
 
-	static String::C encodeUTF16(const String::C src, bool bom);
+	static String::C encodeUTF16(const String::C src);
 };
 
 //@{ globals

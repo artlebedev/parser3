@@ -22,7 +22,7 @@
 #include "pa_vregex.h"
 #include "pa_charsets.h"
 
-volatile const char * IDENT_STRING_C="$Id: string.C,v 1.276 2026/12/26 19:08:54 moko Exp $";
+volatile const char * IDENT_STRING_C="$Id: string.C,v 1.277 2026/12/26 19:54:47 moko Exp $";
 
 // class
 
@@ -623,7 +623,7 @@ static void _save(Request& r, MethodParams& params) {
 	size_t file_name_index=0;
 	if(params.count()>1) {
 		if(HashStringValue* options=params.as_no_junction(1, "second parameter should be string or hash").get_hash()){
-			// ^file.save[filespec;$.charset[] $.append(true)]
+			// ^file.save[filespec;$.charset[] $.append(true) $.bom(true)]
 			int valid_options=0;
 			if(Value* vcharset_name=options->get(PA_CHARSET_NAME)){
 				asked_charset=&pa_charsets.get_file_charset(vcharset_name->as_string());
@@ -632,6 +632,11 @@ static void _save(Request& r, MethodParams& params) {
 			if(Value* vappend=options->get(MODE_APPEND)){
 				if(r.process(*vappend).as_bool())
 					flags|=PA_APPEND;
+				valid_options++;
+			}
+			if(Value* vbom=options->get(PA_BOM_NAME)){
+				if(r.process(*vbom).as_bool())
+					flags|=PA_BOM;
 				valid_options++;
 			}
 			if(valid_options != options->count())
@@ -892,7 +897,7 @@ MString::MString(): Methoded("string") {
 
 	// ^string.save[append][file]
 	// ^string.save[file]
-	// ^string.save[file][$.append(true) $.charset[...]]
+	// ^string.save[file][$.append(true) $.charset[...] $.bom(true)]
 	add_native_method("save", Method::CT_DYNAMIC, _save, 1, 2);
 
 	// ^string.normalize[]  

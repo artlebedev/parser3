@@ -8,7 +8,7 @@
 #ifndef PA_FILE_H
 #define PA_FILE_H
 
-#define IDENT_PA_FILE_H "$Id: pa_file.h,v 1.12 2026/12/26 19:08:54 moko Exp $"
+#define IDENT_PA_FILE_H "$Id: pa_file.h,v 1.13 2026/12/26 19:54:47 moko Exp $"
 
 #include "pa_common.h"
 
@@ -131,7 +131,7 @@ File_read_result file_load(Request& r, const String& file_spec, bool as_text, Ha
 typedef void (*File_write_action)(int f, void *context);
 
 /// file writing flags
-enum { PA_TEXT=1, PA_APPEND=2 };
+enum { PA_TEXT=1, PA_APPEND=2, PA_BOM=4 /* UTF-8 BOM, in a new or empty file only */ };
 
 /**
 	lock specified file exclusively, do actions under lock.
@@ -156,7 +156,8 @@ void file_write(
 				const char* data,
 				size_t size,
 				uint flags,
-				Charset* asked_charset=0);
+				Charset* asked_charset=0,
+				size_t header_length=0); // the column names at the start of data, they are appended to a file without a text only
 
 // delete specified file; throws an exception in case of problems
 bool file_delete(const String& file_spec, bool fail_on_problem=true, bool keep_empty_dirs=false);

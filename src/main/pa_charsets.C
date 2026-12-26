@@ -8,7 +8,7 @@
 #include "pa_charsets.h"
 #include "pa_convert_utf.h"
 
-volatile const char * IDENT_PA_CHARSETS_C="$Id: pa_charsets.C,v 1.34 2026/12/18 01:03:16 moko Exp $" IDENT_PA_CHARSETS_H;
+volatile const char * IDENT_PA_CHARSETS_C="$Id: pa_charsets.C,v 1.35 2026/12/26 19:54:47 moko Exp $" IDENT_PA_CHARSETS_H;
 
 // defines for globals
 
@@ -87,7 +87,7 @@ static void utf16_to_utf8(char *&body, size_t &body_size, bool big_endian){
 
 Charset* Charsets::checkBOM(char *&body,size_t &body_size, Charset* enforced_charset){
 	if(!enforced_charset || enforced_charset->isUTF8()){
-		if(body_size>=3 && strncmp(body, "\xEF\xBB\xBF", 3)==0){
+		if(body_size>=3 && strncmp(body, UTF8_BOM, 3)==0){
 			// skip UTF-8 signature (BOM code)
 			body+=3;
 			body_size-=3;
@@ -110,12 +110,10 @@ Charset* Charsets::checkBOM(char *&body,size_t &body_size, Charset* enforced_cha
 	return enforced_charset;
 }
 
-// little endian only
-String::C Charsets::encodeUTF16(const String::C src, bool bom){
-	UTF16* result=(UTF16*)pa_malloc_atomic((src.length+1)*sizeof(UTF16)); // the signature and a code unit at most per UTF-8 byte
+// little endian only, without the BOM
+String::C Charsets::encodeUTF16(const String::C src){
+	UTF16* result=(UTF16*)pa_malloc_atomic((src.length+1)*sizeof(UTF16)); // a code unit at most per UTF-8 byte
 	UTF16* utf16_end=result;
-	if(bom)
-		*utf16_end++=0xFEFF;
 	const UTF8* src_start=(const UTF8*)src.str;
 	int status=pa_convertUTF8toUTF16(&src_start, (const UTF8*)src.str+src.length, &utf16_end, result+src.length+1, lenientConversion);
 	if(status!=conversionOK)

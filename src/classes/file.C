@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.335 2026/12/26 19:08:54 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.336 2026/12/26 19:54:47 moko Exp $";
 
 // defines
 
@@ -147,6 +147,11 @@ static void _save(Request& r, MethodParams& params) {
 			if(Value* vappend=options->get(MODE_APPEND)){
 				if(r.process(*vappend).as_bool())
 					flags|=PA_APPEND;
+				valid_options++;
+			}
+			if(Value* vbom=options->get(PA_BOM_NAME)){
+				if(r.process(*vbom).as_bool())
+					flags|=PA_BOM;
 				valid_options++;
 			}
 			if(valid_options != options->count())
@@ -1341,7 +1346,7 @@ MFile::MFile(): Methoded("file") {
 	add_native_method("create", Method::CT_DYNAMIC, _create, 1, 4);
 
 	// ^file.save[mode;file-name]
-	// ^file.save[mode;file-name; $.charset[...] $.append(false) ]
+	// ^file.save[mode;file-name; $.charset[...] $.append(false) $.bom(false) ]
 	add_native_method("save", Method::CT_DYNAMIC, _save, 2, 3);
 
 	// ^file:delete[file-name]

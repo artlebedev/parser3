@@ -8,7 +8,7 @@
 #ifndef PA_COMMON_H
 #define PA_COMMON_H
 
-#define IDENT_PA_COMMON_H "$Id: pa_common.h,v 1.209 2026/12/26 01:08:28 moko Exp $"
+#define IDENT_PA_COMMON_H "$Id: pa_common.h,v 1.210 2026/12/26 19:54:47 moko Exp $"
 
 #include "pa_string.h"
 #include "pa_hash.h"
@@ -159,6 +159,7 @@ extern const String file_status_name;
 #define PA_COLUMN_SEPARATOR_NAME "separator"
 #define PA_COLUMN_ENCLOSER_NAME "encloser"
 #define PA_CHARSET_NAME "charset"
+#define PA_BOM_NAME "bom"
 #define PA_RESPONSE_CHARSET_NAME "response-charset"
 
 // globals defines for sql options
