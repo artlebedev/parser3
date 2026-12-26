@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.500 2026/12/26 01:08:28 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.501 2026/12/26 01:48:50 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -1083,7 +1083,7 @@ void Request::output_result(VFile* body_file, bool header_only, bool as_attachme
 		sname = NULL;
 
 	// Content-Disposition, use $.name[<empty>] to avoid
-	const String* disposition_name = sname ? sname->is_empty() ? NULL : sname : sfile;
+	const String* disposition_name = sname ? sname->is_empty() ? NULL : sname : sfile ? &full_disk_path(*sfile) : NULL;
 	if(disposition_name) {
 		String& filename = *new String(pa_filename(disposition_name->cstr()), String::L_URI);
 		String& filename_asterisk = *new String(charsets.client().NAME(), String::L_CLEAN) << (*new String("''")) << filename;
