@@ -1,0 +1,18 @@
+# what is encoded in the tainted parts of file paths, called with different $TAINTED-FILE-PATH-SAFETY from run_tests.sh
+@main[]
+tainted backslash: ^path[^taint[a\b]]
+tainted by ^^taint[file-spec]: ^path[^taint[file-spec][a\b]]
+json escapes the slash made of a tainted backslash: ^apply-taint[json][^file:fullpath[^taint[<\script>.gif]]]
+tainted line break and tab: ^path[^taint[a^#0Ab^#09c]]
+tainted slash: ^path[^taint[a/b]]
+tainted web path: ^path[^taint[/page.html]] -f: ^if(-f ^taint[/page.html]){yes}{no} find: ^file:find[^taint[/page.html]]{no}
+tainted .. between clean slashes: ^path[/a/^taint[..]/b] ^path[/a/^taint[..]]
+.. with one tainted dot: ^path[/a/.^taint[.]/b]
+other tainted names with dots: ^path[/^taint[a..b]/^taint[...]/^taint[.]/^taint[..c]]
+clean: ^path[/a\b/../c]
+as-is: ^path[^taint[as-is][/a\b/../c]]
+
+@path[name]
+$result[^file:fullpath[$name]]
+$result[^result.replace[^#0A;<LF>]]
+$result[^result.replace[^#09;<TAB>]]

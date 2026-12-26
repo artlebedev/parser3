@@ -69,3 +69,65 @@ fullpath: /sub/a.txt
 === 003 called from the root directory, the page name is relative to it
 auto.p loaded: www
 fullpath: /sub/a.txt
+=== 004 $TAINTED-FILE-PATH-SAFETY[none]
+tainted backslash: /a/b
+tainted by ^taint[file-spec]: /a/b
+json escapes the slash made of a tainted backslash: /<\/script>.gif
+tainted line break and tab: /a<LF>b<TAB>c
+tainted slash: /a/b
+tainted web path: /page.html -f: yes find: /page.html
+tainted .. between clean slashes: /a/../b /a/..
+.. with one tainted dot: /a/../b
+other tainted names with dots: /a..b/..././..c
+clean: /a/b/../c
+as-is: /a/b/../c
+=== 004 $TAINTED-FILE-PATH-SAFETY[Min]
+tainted backslash: /a_5Cb
+tainted by ^taint[file-spec]: /a_5Cb
+json escapes the slash made of a tainted backslash: /<_5Cscript>.gif
+tainted line break and tab: /a<LF>b<TAB>c
+tainted slash: /a/b
+tainted web path: /page.html -f: yes find: /page.html
+tainted .. between clean slashes: /a/../b /a/..
+.. with one tainted dot: /a/../b
+other tainted names with dots: /a..b/..././..c
+clean: /a/b/../c
+as-is: /a/b/../c
+=== 004 $TAINTED-FILE-PATH-SAFETY[]
+tainted backslash: /a_5Cb
+tainted by ^taint[file-spec]: /a_5Cb
+json escapes the slash made of a tainted backslash: /<_5Cscript>.gif
+tainted line break and tab: /a_0Ab_09c
+tainted slash: /a/b
+tainted web path: /page.html -f: yes find: /page.html
+tainted .. between clean slashes: /a/../b /a/..
+.. with one tainted dot: /a/../b
+other tainted names with dots: /a..b/..././..c
+clean: /a/b/../c
+as-is: /a/b/../c
+=== 004 $TAINTED-FILE-PATH-SAFETY[DEFAULT]
+tainted backslash: /a_5Cb
+tainted by ^taint[file-spec]: /a_5Cb
+json escapes the slash made of a tainted backslash: /<_5Cscript>.gif
+tainted line break and tab: /a_0Ab_09c
+tainted slash: /a/b
+tainted web path: /page.html -f: yes find: /page.html
+tainted .. between clean slashes: /a/../b /a/..
+.. with one tainted dot: /a/../b
+other tainted names with dots: /a..b/..././..c
+clean: /a/b/../c
+as-is: /a/b/../c
+=== 004 $TAINTED-FILE-PATH-SAFETY[max]
+tainted backslash: /a_5Cb
+tainted by ^taint[file-spec]: /a_5Cb
+json escapes the slash made of a tainted backslash: /<_5Cscript>.gif
+tainted line break and tab: /a_0Ab_09c
+tainted slash: /a_2Fb
+tainted web path: /_2Fpage.html -f: no find: no
+tainted .. between clean slashes: /a/_2E_2E/b /a/_2E_2E
+.. with one tainted dot: /a/._2E/b
+other tainted names with dots: /a..b/..././..c
+clean: /a/b/../c
+as-is: /a/b/../c
+=== 004 $TAINTED-FILE-PATH-SAFETY[other]
+: 'other' $MAIN:TAINTED-FILE-PATH-SAFETY must be 'none', 'min', 'default' or 'max' [parser.runtime]

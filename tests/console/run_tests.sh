@@ -57,6 +57,13 @@ $PARSER -d '.\www' '.\www\sub\page.html'
 printf '\n=== 003 called from the root directory, the page name is relative to it\n'
 (cd / && $PARSER -d "$DIR/www" "${DIR#/}/www/sub/page.html")
 cd ..
+
+cd 004
+for mode in none Min '' DEFAULT max other; do
+	printf "\n=== 004 \$TAINTED-FILE-PATH-SAFETY[$mode]\n"
+	SAFETY=$mode $PARSER -f config.p page.html
+done
+cd ..
 } >tests.log 2>&1
 
 diff -u ok.log tests.log
