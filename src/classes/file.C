@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.333 2026/12/26 14:15:55 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.334 2026/12/26 17:59:26 moko Exp $";
 
 // defines
 
@@ -254,8 +254,11 @@ struct Copy_target_info {
 };
 #endif
 
-// the source is opened first: a missing one leaves the target untouched
-static void copy_open_target(struct stat&, int from_file, const String&, void *context) {
+// the source is opened first: a missing one or a directory leaves the target untouched
+static void copy_open_target(struct stat& finfo, int from_file, const String& from_spec, void *context) {
+	if((finfo.st_mode & S_IFMT)==S_IFDIR) // opened, but cannot be read
+		throw Exception("file.read", &from_spec, "read failed: %s (%d)", strerror(EISDIR), EISDIR);
+
 	Copy_target_info& info=*static_cast<Copy_target_info *>(context);
 	file_write_action_under_lock(*info.to_spec, "copy", copy_process_target, &from_file, false /*as text*/, info.append);
 }

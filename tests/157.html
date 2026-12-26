@@ -30,6 +30,11 @@ $sMove[newdir2/157.move]
 }
 <br />
 
+Copying a directory: ^try{ ^file:copy[270_dir;$sCopy] }{ $exception.handled(true) $exception.type, }
+$stCopy[^file::stat[$sCopy]]
+^if($stCopy.size == $stSrc.size*2){ the target file is untouched. }{ the target file size is $stCopy.size }
+<br />
+
 ^try-catch{
 	Moving file: ^file:move[$sCopy;$sMove]
 	^if(-f $sMove){
