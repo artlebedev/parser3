@@ -12,7 +12,7 @@
 #include "pa_charset.h"
 #include "pa_vregex.h"
 
-volatile const char * IDENT_PA_STRING_C="$Id: pa_string.C,v 1.295 2026/12/14 01:46:44 moko Exp $" IDENT_PA_STRING_H;
+volatile const char * IDENT_PA_STRING_C="$Id: pa_string.C,v 1.296 2026/12/26 02:57:07 moko Exp $" IDENT_PA_STRING_H;
 
 const String String::Empty;
 
@@ -34,7 +34,7 @@ static int CORD_range_contains_chr_greater_then_proc(char c, size_t size, void* 
 
 	if (d -> countdown<=0) return(2);
 	d -> countdown -= size;
-	if (c > d -> target) return(1);
+	if (((unsigned char)c & ~String::L_OPTIMIZE_BIT) > d -> target) return(1);
 	return(0);
 }
 

@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 1518
+Content-Length: 1630
 
 backslash:
 	save, the whole name as-is: 460_dir/a.txt
@@ -15,6 +15,9 @@ tainted path scheme:
 	partly tainted: Exception: tainted path scheme
 	tainted after the scheme: /tests/460.html
 	as-is: /tests/460.html
+optimized languages:
+	tainted scheme with clean text: Exception: tainted path scheme
+	clean backslash: /a/x.gif
 tainted file:// without errors:
 	-f of an existing file: no
 	-d of an existing directory: no

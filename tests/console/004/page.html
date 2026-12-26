@@ -1,6 +1,7 @@
 # what is encoded in the tainted parts of file paths, called with different $TAINTED-FILE-PATH-SAFETY from run_tests.sh
 @main[]
 tainted backslash: ^path[^taint[a\b]]
+tainted in optimized-html with clean text: ^path[c/^taint[optimized-html][a\b]]
 tainted by ^^taint[file-spec]: ^path[^taint[file-spec][a\b]]
 json escapes the slash made of a tainted backslash: ^apply-taint[json][^file:fullpath[^taint[<\script>.gif]]]
 tainted line break and tab: ^path[^taint[a^#0Ab^#09c]]

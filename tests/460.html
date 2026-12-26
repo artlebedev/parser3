@@ -23,6 +23,12 @@ $report.[tainted path scheme][
 	$.[as-is][ ^outcome{ ^file:fullpath[^taint[as-is][file://$root/tests/460.html]] }]
 ]
 
+# whitespace optimization does not change what is tainted
+$report.[optimized languages][
+	$.[tainted scheme with clean text][ ^outcome{ ^file:fullpath[^taint[optimized-html][file://]/x.gif] }]
+	$.[clean backslash][ ^outcome{ ^file:fullpath[^taint[optimized-as-is][/a\x.gif]] }]
+]
+
 # no errors from -f, -d, find and delete with exception(false): a tainted file:// names no file
 $report.[tainted file:// without errors][
 	$.[-f of an existing file][ ^if(-f ^taint[file://$root/tests/460.html]){YES}{no}]

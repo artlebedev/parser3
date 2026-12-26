@@ -71,6 +71,7 @@ auto.p loaded: www
 fullpath: /sub/a.txt
 === 004 $TAINTED-FILE-PATH-SAFETY[none]
 tainted backslash: /a/b
+tainted in optimized-html with clean text: /c/a/b
 tainted by ^taint[file-spec]: /a/b
 json escapes the slash made of a tainted backslash: /<\/script>.gif
 tainted line break and tab: /a<LF>b<TAB>c
@@ -84,6 +85,7 @@ as-is: /a/b/../c
 the name of a saved file, stat and load: c.txt c.txt
 === 004 $TAINTED-FILE-PATH-SAFETY[Min]
 tainted backslash: /a_5Cb
+tainted in optimized-html with clean text: /c/a_5Cb
 tainted by ^taint[file-spec]: /a_5Cb
 json escapes the slash made of a tainted backslash: /<_5Cscript>.gif
 tainted line break and tab: /a<LF>b<TAB>c
@@ -97,6 +99,7 @@ as-is: /a/b/../c
 the name of a saved file, stat and load: b_5Cc.txt b_5Cc.txt
 === 004 $TAINTED-FILE-PATH-SAFETY[]
 tainted backslash: /a_5Cb
+tainted in optimized-html with clean text: /c/a_5Cb
 tainted by ^taint[file-spec]: /a_5Cb
 json escapes the slash made of a tainted backslash: /<_5Cscript>.gif
 tainted line break and tab: /a_0Ab_09c
@@ -110,6 +113,7 @@ as-is: /a/b/../c
 the name of a saved file, stat and load: b_5Cc.txt b_5Cc.txt
 === 004 $TAINTED-FILE-PATH-SAFETY[DEFAULT]
 tainted backslash: /a_5Cb
+tainted in optimized-html with clean text: /c/a_5Cb
 tainted by ^taint[file-spec]: /a_5Cb
 json escapes the slash made of a tainted backslash: /<_5Cscript>.gif
 tainted line break and tab: /a_0Ab_09c
@@ -123,6 +127,7 @@ as-is: /a/b/../c
 the name of a saved file, stat and load: b_5Cc.txt b_5Cc.txt
 === 004 $TAINTED-FILE-PATH-SAFETY[max]
 tainted backslash: /a_5Cb
+tainted in optimized-html with clean text: /c/a_5Cb
 tainted by ^taint[file-spec]: /a_5Cb
 json escapes the slash made of a tainted backslash: /<_5Cscript>.gif
 tainted line break and tab: /a_0Ab_09c

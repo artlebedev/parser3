@@ -8,7 +8,7 @@
 #ifndef PA_STRING_H
 #define PA_STRING_H
 
-#define IDENT_PA_STRING_H "$Id: pa_string.h,v 1.246 2026/11/03 12:25:52 moko Exp $"
+#define IDENT_PA_STRING_H "$Id: pa_string.h,v 1.247 2026/12/26 02:57:07 moko Exp $"
 
 // includes
 #include "pa_types.h"
@@ -287,7 +287,7 @@ public:
 					append(current, src.make_langs(aoffset, alength));
 		}
 
-		/// checks if we have lang<=alang all from aoffset to aoffset+alength
+		/// checks if we have lang<=alang all from aoffset to aoffset+alength, ignoring L_OPTIMIZE_BIT
 		bool check_lang(Language alang, size_t aoffset, size_t alength) const {
 			if(alang==L_UNSPECIFIED) // ignore lang?
 				return true;
@@ -295,7 +295,7 @@ public:
 			if(opt.is_not_just_lang)
 				return CORD_range_contains_chr_greater_then(langs, aoffset, alength, (unsigned)alang)==0;
 			else
-				return (unsigned)opt.lang<=(unsigned)alang;
+				return (unsigned)(opt.lang & ~L_OPTIMIZE_BIT)<=(unsigned)alang;
 		}
 
 		/// @returns count of blocks
