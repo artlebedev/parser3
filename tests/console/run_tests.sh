@@ -57,7 +57,7 @@ $PARSER -d '.\www' '.\www\sub\page.html'
 printf '\n=== 003 called from the root directory, the page name is relative to it\n'
 (cd / && $PARSER -d "$DIR/www" "${DIR#/}/www/sub/page.html")
 
-printf '\n=== 003 the page next to the document root, its name starts with the name of the root: auto.p of the root is loaded too\n'
+printf '\n=== 003 the page next to the document root, its name starts with the name of the root\n'
 $PARSER -d www www-cron.html
 
 printf '\n=== 003 the same page as ../ from the document root\n'

@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.503 2026/12/26 16:06:19 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.504 2026/12/26 17:48:59 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -700,11 +700,6 @@ void Request::use_file_directly(const String& file_spec, bool fail_on_file_absen
 		size_t drlen=strlen(request_info.document_root_path);
 		if(path_cmp(after, request_info.document_root_path, drlen)==0 && after[drlen]=='/')
 			after+=drlen; // to start from document_root/auto.p
-		else { // it is loaded for a file outside of document_root too
-			String& root_auto_p=*new String(request_info.document_root_path);
-			root_auto_p << "/" AUTO_FILE_NAME;
-			use_file_directly(root_auto_p, false);
-		}
 
 		while(const char* before=strchr(after, '/')) {
 			String& sfile_spec=*new String;

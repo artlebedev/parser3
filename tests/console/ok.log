@@ -81,11 +81,11 @@ auto.p loaded: www
 fullpath: /sub/a.txt
 find next to the page: /sub/page.html
 find in the parent directory: /auto.p
-=== 003 the page next to the document root, its name starts with the name of the root: auto.p of the root is loaded too
-auto.p loaded: www parent
+=== 003 the page next to the document root, its name starts with the name of the root
+auto.p loaded: parent
 fullpath:   outside of the document root
 === 003 the same page as ../ from the document root
-auto.p loaded: www parent
+auto.p loaded: parent
 fullpath:   outside of the document root
 === 004 $TAINTED-FILE-PATH-SAFETY[none]
 tainted backslash: /a/b
