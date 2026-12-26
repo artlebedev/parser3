@@ -8,7 +8,7 @@
 #ifndef PA_DIR_H
 #define PA_DIR_H
 
-#define IDENT_PA_DIR_H "$Id: pa_dir.h,v 1.38 2026/11/27 21:35:11 moko Exp $"
+#define IDENT_PA_DIR_H "$Id: pa_dir.h,v 1.39 2026/12/26 23:45:23 moko Exp $"
 
 #include "pa_config_includes.h"
 
@@ -38,7 +38,7 @@ struct ffblk {
 
 #else // _MSC_VER
 
-#define MAXPATH 1000 /*NAME_MAX*/
+#define MAXPATH 4096 /*PATH_MAX*/
 
 struct ffblk {
 	/*as if in windows :)*/
