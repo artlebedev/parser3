@@ -101,6 +101,7 @@ $found[^file_uri[$root0/tests/366_dir/test.p]]
 $deep[^file_uri[$root0/tests/366_dir/zz/test.p]]
 $result[
 	$.[document-root is returned as given][ $request:document-root ]
+	$.[-d of the root][ ^if(-d '/'){yes}{NO} ]
 	$.[file:// loads the same file][ ^outcome{ $a[^file::load[text;$uri]] ^if(^a.text.length[]){loaded}{EMPTY} }]
 	$.[fullpath of a relative name][ ^eq[ ^outcome{ ^file:fullpath[x.gif] }; ^if($web){$prefix/tests/x.gif}{Exception: is outside of ^$request:document-root []} ]]
 	$.[fullpath maps file:// to web space][ ^eq[ ^outcome{ ^file:fullpath[$uri] }; ^if($web){$prefix/tests/459.html}{Exception: is outside of ^$request:document-root []} ]]

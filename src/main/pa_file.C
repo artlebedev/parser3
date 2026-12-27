@@ -17,7 +17,7 @@
 #include <direct.h>
 #endif
 
-volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.27 2026/12/26 23:51:59 moko Exp $" IDENT_PA_FILE_H;
+volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.28 2026/12/27 00:14:30 moko Exp $" IDENT_PA_FILE_H;
 
 // a tainted path scheme (file://, http:// or parser://) would be accepted
 //#define IGNORE_FILE_PREFIX_LANGUAGES
@@ -566,7 +566,7 @@ bool entry_exists(const String& file_spec) {
 static bool entry_ifdir(char *fname, bool need_dir) {
 	if(need_dir){
 		size_t size=strlen(fname);
-		while(size) {
+		while(size>1) { // the root is kept
 			char c=fname[size-1];
 			if(c=='/')
 				fname[--size]=0;

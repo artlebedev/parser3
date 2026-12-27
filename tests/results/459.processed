@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 3709
+Content-Length: 3775
 
 schemes:
 	load parser://: Exception: unsupported path scheme
@@ -43,6 +43,7 @@ backslash:
 document-root:
 	plain:
 		document-root is returned as given: <root>
+		-d of the root: yes
 		file:// loads the same file: loaded
 		fullpath of a relative name: ok
 		fullpath maps file:// to web space: ok
@@ -57,6 +58,7 @@ document-root:
 		find outside the root: NOT FOUND
 	with a trailing slash:
 		document-root is returned as given: <root>/
+		-d of the root: yes
 		file:// loads the same file: loaded
 		fullpath of a relative name: ok
 		fullpath maps file:// to web space: ok
@@ -71,6 +73,7 @@ document-root:
 		find outside the root: NOT FOUND
 	empty:
 		document-root is returned as given: 
+		-d of the root: yes
 		file:// loads the same file: loaded
 		fullpath of a relative name: ok
 		fullpath maps file:// to web space: ok
