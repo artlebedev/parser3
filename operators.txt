@@ -689,7 +689,7 @@ file
         encode
     ^file:base64[filename[; $.pad(bool) $.wrap(bool) $.url-safe(bool) ]]
         encode
-    ^file::base64[encoded string[; $.pad(bool) $.strict(bool) $.url-safe(bool) ]]
+    ^file::base64[encoded string[; $.content-type[...] $.pad(bool) $.strict(bool) $.url-safe(bool) ]]
         decode
     ^file::base64[mode;filename;encoded string[; $.content-type[...] $.pad(bool) $.strict(bool) $.url-safe(bool) ]]
         decode
@@ -1527,4 +1527,4 @@ system error types:
 if the method description explicitly contains the local variable result (there is also an implicit variable),
     then the code for outputting whitespace literals does not get into the final bytecode
 
-$Id: operators.txt,v 1.286 2026/12/26 19:55:46 moko Exp $
+$Id: operators.txt,v 1.287 2026/12/27 13:47:40 moko Exp $

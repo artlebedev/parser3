@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 3692
+Content-Length: 3733
 
 code coverage tests:
 1. int
@@ -110,7 +110,7 @@ Comment: unknown mode, must be 'append'
 7. file
 7.1 Exception type: parser.runtime,
 Source: base64,
-Comment: constructor cannot have less than 3 parameters (has 2 parameters)
+Comment: options must have hash representation (parameter #2 is 'string')
 7.2 Exception type: parser.runtime,
 Source: base64,
 Comment: mode must be string (parameter #1 is 'junction')
@@ -127,6 +127,7 @@ Comment: Unexpected end of chars
 "mode":"text",
 "content-type":"strange"
 }
+7.6 encoded string and options only: FBFF
 7.10 /fname.txt
 7.11 /tests/fname.txt
 7.15 Exception type: parser.runtime,

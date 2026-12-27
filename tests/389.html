@@ -69,6 +69,7 @@ code coverage tests:
     7.3 ^try-catch{ ^file::base64[text;fname.text;XXXXXX; $.no-such-option[] ] }
     7.4 ^try-catch{ ^file::base64[text;fname.text;XXXXXX; $.strict(true) ] }
     7.5 $f[^file::base64[text;fname.text;XXXXXX; $.content-type[strange] ]] ^json:string[$f]
+    7.6 encoded string and options only: $f[^file::base64[-_8; $.url-safe(true) $.pad(false) ]] ^math:convert[$f](256)(16)
 
     7.10 ^file:fullpath[/fname.txt]
     7.11 ^file:fullpath[fname.txt]

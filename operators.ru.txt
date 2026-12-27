@@ -689,9 +689,9 @@ file
         encode
     ^file:base64[имя файла[; $.pad(bool) $.wrap(bool) $.url-safe(bool) ]]
         encode
-    ^file::base64[encoded string[; $.pad(bool) $.strict(bool) url-safe(bool) ]]
+    ^file::base64[encoded string[; $.content-type[...] $.pad(bool) $.strict(bool) $.url-safe(bool) ]]
         decode
-    ^file::base64[mode;имя файла;encoded string[; $.content-type[...] $.pad(bool) $.strict(bool) url-safe(bool) ]]
+    ^file::base64[mode;имя файла;encoded string[; $.content-type[...] $.pad(bool) $.strict(bool) $.url-safe(bool) ]]
         decode
     ^file:crc32[имя файла]
         вычисляет crc32 файла с указанным именем
@@ -1527,4 +1527,4 @@ MAIN
 если описание метода содержит локальную переменную result в явном виде (есть и неявная переменная)
     то код вывода пробельных литералов не попадает в конечный байт-код
 
-$Id: operators.ru.txt,v 1.282 2026/12/26 19:55:46 moko Exp $
+$Id: operators.ru.txt,v 1.283 2026/12/27 13:47:40 moko Exp $

@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.338 2026/12/27 00:44:36 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.339 2026/12/27 13:47:40 moko Exp $";
 
 // defines
 
@@ -1209,7 +1209,7 @@ static void _base64(Request& r, MethodParams& params) {
 		VFile& self=GET_SELF(r, VFile);
 		if(params.count()>1 || params.count()==1 && params[0].is_string()) {
 			// decode: 
-			//	^file::base64[encoded] // backward
+			//	^file::base64[encoded[;$.content-type[...] $.strict(true|false)]]
 			//	^file::base64[mode;user-file-name;encoded[;$.content-type[...] $.strict(true|false)]]
 			bool is_text=false;
 			const String* user_file_name=0;
@@ -1218,10 +1218,9 @@ static void _base64(Request& r, MethodParams& params) {
 
 			size_t param_index=0;
 
-			if(params.count() > 1) {
-				if(params.count() < 3)
-					throw Exception(PARSER_RUNTIME, 0, "constructor cannot have less than 3 parameters (has %d parameters)", params.count()); // actually it accepts 1 parameter (backward)
-
+			if(params.count() == 2)
+				options=base64_decode_options(r, params.as_hash(1), &vcontent_type);
+			else if(params.count() > 2) {
 				is_text=VFile::is_text_mode(params.as_string(0, MODE_MUST_BE_STRING));
 				user_file_name=&params.as_string(1, FILE_NAME_MUST_BE_STRING);
 
@@ -1416,7 +1415,8 @@ MFile::MFile(): Methoded("file") {
 	//   ^file.base64[]
 	//   ^file:base64[file-name]
 	// decode:
-	//   ^file::base64[encoded] // backward
+	//   ^file::base64[encoded]
+	//   ^file::base64[encoded; $.content-type[...] ]
 	//   ^file::base64[mode;user-file-name;encoded]
 	//   ^file::base64[mode;user-file-name;encoded; $.content-type[...] ]
 	add_native_method("base64", Method::CT_ANY, _base64, 0, 4);
