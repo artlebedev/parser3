@@ -37,7 +37,7 @@
 #include "pa_varray.h"
 #include "pa_code_cache.h"
 
-volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.504 2026/12/26 17:48:59 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
+volatile const char * IDENT_PA_REQUEST_C="$Id: pa_request.C,v 1.505 2026/12/27 00:52:22 moko Exp $" IDENT_PA_REQUEST_H IDENT_PA_REQUEST_CHARSETS_H IDENT_PA_REQUEST_INFO_H IDENT_PA_VCONSOLE_H;
 
 // consts
 
@@ -1125,7 +1125,8 @@ void Request::output_result(VFile* body_file, bool header_only, bool as_attachme
 		// $response:[download|body][$.file[filespec]] -- optput specified file
 		uint64_t content_length=0;
 		time_t atime=0, mtime=0, ctime=0;
-		file_stat(*sfile, content_length, atime, mtime, ctime);
+		if((file_stat(*sfile, content_length, atime, mtime, ctime) & S_IFMT)==S_IFDIR) // HEAD does not open the file
+			throw Exception("file.read", sfile, "read failed: %s (%d)", strerror(EISDIR), EISDIR);
 
 		VDate* vdate=0;
 		if(Value* v=body_file->fields().get("mdate")) {

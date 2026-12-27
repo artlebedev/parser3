@@ -17,7 +17,7 @@
 #include <direct.h>
 #endif
 
-volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.29 2026/12/27 00:44:36 moko Exp $" IDENT_PA_FILE_H;
+volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.30 2026/12/27 00:52:22 moko Exp $" IDENT_PA_FILE_H;
 
 // a tainted path scheme (file://, http:// or parser://) would be accepted
 //#define IGNORE_FILE_PREFIX_LANGUAGES
@@ -690,20 +690,20 @@ bool file_executable(const String& file_spec) {
 	return access(file_spec.taint_cstr(String::L_FILE_SPEC), X_OK)==0;
 }
 
-bool file_stat(const String& file_spec, uint64_t& rsize, time_t& ratime, time_t& rmtime, time_t& rctime, bool fail_on_read_problem) {
+uint file_stat(const String& file_spec, uint64_t& rsize, time_t& ratime, time_t& rmtime, time_t& rctime, bool fail_on_read_problem) {
 	const char* fname=file_spec.taint_cstr(String::L_FILE_SPEC);
 	struct stat finfo;
 	if(pa_stat(fname, &finfo)!=0) {
 		if(fail_on_read_problem)
 			throw Exception("file.missing", &file_spec, "getting file size failed: %s (%d)%s", strerror(errno), errno, actual_filename(file_spec, fname));
 		else
-			return false;
+			return 0;
 	}
 	rsize=finfo.st_size;
 	ratime=(time_t)finfo.st_atime;
 	rmtime=(time_t)finfo.st_mtime;
 	rctime=(time_t)finfo.st_ctime;
-	return true;
+	return finfo.st_mode;
 }
 
 size_t check_file_size(uint64_t size, const String* file_spec){

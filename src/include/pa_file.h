@@ -8,7 +8,7 @@
 #ifndef PA_FILE_H
 #define PA_FILE_H
 
-#define IDENT_PA_FILE_H "$Id: pa_file.h,v 1.13 2026/12/26 19:54:47 moko Exp $"
+#define IDENT_PA_FILE_H "$Id: pa_file.h,v 1.14 2026/12/27 00:52:22 moko Exp $"
 
 #include "pa_common.h"
 
@@ -176,7 +176,7 @@ bool symlink_exists(const String& file_spec);
 const String* file_exist(const String& path, const String& name);
 bool file_executable(const String& file_spec);
 
-bool file_stat(const String& file_spec, uint64_t& rsize, time_t& ratime, time_t& rmtime, time_t& rctime, bool fail_on_read_problem=true);
+uint file_stat(const String& file_spec, uint64_t& rsize, time_t& ratime, time_t& rmtime, time_t& rctime, bool fail_on_read_problem=true); // st_mode, 0 on a problem
 size_t check_file_size(uint64_t size, const String* file_spec);
 
 size_t stdout_write(const void *buf, size_t size);
