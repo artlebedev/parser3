@@ -8,12 +8,14 @@
 #ifndef PA_TYPES_H
 #define PA_TYPES_H
 
-#define IDENT_PA_TYPES_H "$Id: pa_types.h,v 1.61 2026/04/25 13:38:46 moko Exp $"
+#define IDENT_PA_TYPES_H "$Id: pa_types.h,v 1.62 2026/12/27 01:19:20 moko Exp $"
 
 #include "pa_config_includes.h"
 
 /// for rare cases of undefined length using this-sized strings
 #define MAX_STRING 0x400
+/// buffer size for a file path
+#define MAXPATH 4096 /*PATH_MAX*/
 /// buffer size for parser.log
 #define MAX_LOG_STRING 0x400*4
 /// for snprintf(buf, MAX_NUMBER, "%.2f")

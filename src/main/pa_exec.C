@@ -13,7 +13,7 @@
 #include "pa_exception.h"
 #include "pa_common.h"
 
-volatile const char * IDENT_PA_EXEC_C="$Id: pa_exec.C,v 1.117 2026/12/10 21:18:57 moko Exp $" IDENT_PA_EXEC_H;
+volatile const char * IDENT_PA_EXEC_C="$Id: pa_exec.C,v 1.118 2026/12/27 01:19:20 moko Exp $" IDENT_PA_EXEC_H;
 
 THREAD_LOCAL int pa_exec_active_pid=0;
 
@@ -419,8 +419,8 @@ static pid_t execve_piped(const char* file_spec_cstr,
 		signal(SIGCHLD, SIG_DFL);	/* Was that it? */
 	
 		// chdir to script's directory
-		char dir[MAX_STRING];
-		pa_strncpy(dir, file_spec_cstr, MAX_STRING);
+		char dir[MAXPATH];
+		pa_strncpy(dir, file_spec_cstr, MAXPATH);
 		rsplit(dir,'/'); // trim filename
 		PA_UNUSED int ignore_result=chdir(dir);
 

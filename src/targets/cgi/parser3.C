@@ -5,7 +5,7 @@
 	Authors: Konstantin Morshnev <moko@design.ru>, Alexandr Petrosian <paf@design.ru>
 */
 
-volatile const char * IDENT_PARSER3_C="$Id: parser3.C,v 1.400 2026/12/25 21:21:11 moko Exp $";
+volatile const char * IDENT_PARSER3_C="$Id: parser3.C,v 1.401 2026/12/27 01:19:20 moko Exp $";
 
 #include "pa_config_includes.h"
 
@@ -74,8 +74,8 @@ const char *parser3_log_filespec() { // $status:log-filename
 	const char* slog=log_filespec;
 
 	if(!slog) {
-		static THREAD_LOCAL char log_spec[MAX_STRING + 12 /* '/parser3.log' */];
-		pa_strncpy(log_spec, filespec_4log, MAX_STRING);
+		static THREAD_LOCAL char log_spec[MAXPATH + 12 /* '/parser3.log' */];
+		pa_strncpy(log_spec, filespec_4log, MAXPATH);
 
 		if(char* log_dir_pos=strrchr(log_spec, '/')){
 			strcpy(log_dir_pos, "/parser3.log");
@@ -207,8 +207,8 @@ static const char* full_disk_path(const char* file_name = "") {
 	const char* path=backslashes_to_slashes(file_name);
 	if(path[0]=='/' || is_os_absolute_path(path)) // '/' includes the UNC path //server, as there are no web paths here; C: is left for is_os_absolute_path
 		return path;
-	char cwd[MAX_STRING];
-	char* dir=backslashes_to_slashes(getcwd(cwd, MAX_STRING) ? cwd : "");
+	char cwd[MAXPATH];
+	char* dir=backslashes_to_slashes(getcwd(cwd, MAXPATH) ? cwd : "");
 	size_t length=strlen(dir);
 	if(length && dir[length-1]=='/') // the root directory: C:\ or /
 		dir[length-1]=0;

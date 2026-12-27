@@ -8,7 +8,7 @@
 #ifndef PA_DIR_H
 #define PA_DIR_H
 
-#define IDENT_PA_DIR_H "$Id: pa_dir.h,v 1.39 2026/12/26 23:45:23 moko Exp $"
+#define IDENT_PA_DIR_H "$Id: pa_dir.h,v 1.40 2026/12/27 01:19:20 moko Exp $"
 
 #include "pa_config_includes.h"
 
@@ -20,8 +20,6 @@
 #ifdef _MSC_VER
 
 #include <windows.h>
-
-#define MAXPATH ((MAX_PATH)*2) /*UTF-16*/
 
 struct ffblk {
 	struct _WIN32_FIND_DATAW stat;
@@ -37,8 +35,6 @@ struct ffblk {
 };
 
 #else // _MSC_VER
-
-#define MAXPATH 4096 /*PATH_MAX*/
 
 struct ffblk {
 	/*as if in windows :)*/
