@@ -27,7 +27,7 @@
 extern "C" char *crypt(const char* , const char* );
 #endif
 
-volatile const char * IDENT_MATH_C="$Id: math.C,v 1.119 2026/12/15 22:18:01 moko Exp $";
+volatile const char * IDENT_MATH_C="$Id: math.C,v 1.120 2026/12/27 02:12:08 moko Exp $";
 
 // defines
 
@@ -645,8 +645,10 @@ static void _convert(Request& r, MethodParams& params) {
 	}
 
 	if(src==src_end) {
-		if(result_file)
+		if(result_file) {
+			result_file->set_binary(true /*tainted*/, "", 0);
 			r.write(*result_file);
+		}
 		return;
 	}
 
@@ -681,7 +683,7 @@ static void _convert(Request& r, MethodParams& params) {
 	result_str[result_length]='\0';
 
 	if(result_file) {
-		result_file->set(true /*tainted*/, 0 /*binary*/, result_str, result_length, 0, 0, &r);
+		result_file->set_binary(true /*tainted*/, result_str, result_length);
 		r.write(*result_file);
 	} else {
 		if(memchr(result_str, 0, result_length))
