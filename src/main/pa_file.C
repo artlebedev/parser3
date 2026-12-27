@@ -17,7 +17,7 @@
 #include <direct.h>
 #endif
 
-volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.28 2026/12/27 00:14:30 moko Exp $" IDENT_PA_FILE_H;
+volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.29 2026/12/27 00:44:36 moko Exp $" IDENT_PA_FILE_H;
 
 // a tainted path scheme (file://, http:// or parser://) would be accepted
 //#define IGNORE_FILE_PREFIX_LANGUAGES
@@ -354,6 +354,9 @@ bool file_read_action_under_lock(const String& file_spec, const char* action_nam
 					&file_spec, "stat failed: %s (%d)%s", strerror(errno), errno, actual_filename(file_spec, fname));
 
 			check_safe_mode(finfo, file_spec, fname);
+
+			if((finfo.st_mode & S_IFMT)==S_IFDIR) // opened, but cannot be read
+				throw Exception("file.read", &file_spec, "read failed: %s (%d)", strerror(EISDIR), EISDIR);
 
 			action(finfo, f, file_spec, context);
 		} catch(...) {
