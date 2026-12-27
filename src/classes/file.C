@@ -25,7 +25,7 @@
 #include "pa_vregex.h"
 #include "pa_version.h"
 
-volatile const char * IDENT_FILE_C="$Id: file.C,v 1.336 2026/12/26 19:54:47 moko Exp $";
+volatile const char * IDENT_FILE_C="$Id: file.C,v 1.337 2026/12/27 00:01:25 moko Exp $";
 
 // defines
 
@@ -209,8 +209,8 @@ static void _rmdir(Request& r, MethodParams& params) {
 }
 
 static void _move(Request& r, MethodParams& params) {
-	Value& vfrom_file_name=params.as_no_junction(0, "from file name must not be code");
-	Value& vto_file_name=params.as_no_junction(1, "to file name must not be code");
+	const String& from_file_name=params.as_file_name(0);
+	const String& to_file_name=params.as_file_name(1);
 	bool keep_empty_dirs=false;
 
 	if(params.count()>2)
@@ -226,8 +226,8 @@ static void _move(Request& r, MethodParams& params) {
 
 	// move
 	file_move(
-		r.full_disk_path(vfrom_file_name.as_string()),
-		r.full_disk_path(vto_file_name.as_string()),
+		r.full_disk_path(from_file_name),
+		r.full_disk_path(to_file_name),
 		keep_empty_dirs);
 }
 
@@ -269,8 +269,8 @@ static void copy_open_target(struct stat& finfo, int from_file, const String& fr
 }
 
 static void _copy(Request& r, MethodParams& params) {
-	Value& vfrom_file_name=params.as_no_junction(0, "from file name must not be code");
-	Value& vto_file_name=params.as_no_junction(1, "to file name must not be code");
+	const String& from_file_name=params.as_file_name(0);
+	const String& to_file_name=params.as_file_name(1);
 
 	bool append=false;
 	if(params.count()>2)
@@ -284,8 +284,8 @@ static void _copy(Request& r, MethodParams& params) {
 				throw Exception(PARSER_RUNTIME, 0, CALLED_WITH_INVALID_OPTION);
 		}
 
-	String from_spec = r.full_disk_path(vfrom_file_name.as_string());
-	const String& to_spec = r.full_disk_path(vto_file_name.as_string());
+	String from_spec = r.full_disk_path(from_file_name);
+	const String& to_spec = r.full_disk_path(to_file_name);
 
 	Copy_target_info info={&to_spec, append};
 	file_read_action_under_lock(from_spec, "copy", copy_open_target, &info);

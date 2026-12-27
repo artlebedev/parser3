@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 1914
+Content-Length: 2394
 
 1. Exception type: parser.runtime,
 Source: use,
@@ -49,3 +49,15 @@ Comment: file name must be not empty string (parameter #2 is 'string')
 15. Exception type: parser.runtime,
 Source: load,
 Comment: file name must be not empty string (parameter #1 is 'string')
+16. Exception type: parser.runtime,
+Source: move,
+Comment: file name must be not empty string (parameter #1 is 'void')
+17. Exception type: parser.runtime,
+Source: move,
+Comment: file name must be not empty string (parameter #2 is 'string')
+18. Exception type: parser.runtime,
+Source: copy,
+Comment: file name must be not empty string (parameter #1 is 'void')
+19. Exception type: parser.runtime,
+Source: copy,
+Comment: file name must be not empty string (parameter #2 is 'string')
