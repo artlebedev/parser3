@@ -17,7 +17,7 @@
 #include <direct.h>
 #endif
 
-volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.30 2026/12/27 00:52:22 moko Exp $" IDENT_PA_FILE_H;
+volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.31 2026/12/27 01:04:27 moko Exp $" IDENT_PA_FILE_H;
 
 // a tainted path scheme (file://, http:// or parser://) would be accepted
 //#define IGNORE_FILE_PREFIX_LANGUAGES
@@ -580,7 +580,7 @@ static bool entry_ifdir(char *fname, bool need_dir) {
 
 	struct stat finfo;
 	if(entry_exists(fname, &finfo)) {
-		bool is_dir=(finfo.st_mode&S_IFDIR) != 0;
+		bool is_dir=(finfo.st_mode & S_IFMT)==S_IFDIR;
 		return is_dir==need_dir;
 	}
 	return false;
