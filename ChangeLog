@@ -1,4 +1,425 @@
+2026-12-27  moko
+
+	* operators.ru.txt, operators.txt, src/classes/file.C,
+	  tests/389.html, tests/results/389.processed: ^file::base64
+	  accepts the options without the mode and the file name, as
+	  documented
+
+	* src/classes/math.C, tests/results/397.processed: ^math:convert[;
+	  $.format[file] ] with an empty input no longer stated file
+
+	* src/: include/pa_dir.h, include/pa_types.h, main/pa_exec.C,
+	  targets/cgi/parser3.C: paths longer than 1023 bytes: MAXPATH used
+
+	* src/main/pa_file.C: -d: a Unix socket or a block device is not a
+	  directory, -f is true for them as for the other special files
+
+	* src/: include/pa_file.h, main/pa_file.C, main/pa_request.C:
+	  $response:download, $response:body: a directory is an error for
+	  HEAD too
+
+	* src/: classes/file.C, main/pa_file.C: reading a directory is an
+	  error before any action
+
+	* src/main/pa_file.C, tests/459.html, tests/results/459.processed:
+	  -d "/" fixed.
+
+	* src/classes/file.C, tests/442.html, tests/results/442.processed:
+	  ^file:move, ^file:copy: params.as_file_name(N) to avoid empty
+	  args
+
+	* src/main/pa_file.C, tests/408.html, tests/results/408.processed:
+	  ^file:move: the empty source directory is removed if the moved
+	  directory has trailing slash
+
+	* src/include/pa_dir.h: MAXPATH now 4096, Linux default
+
+2026-12-26  moko
+
+	* src/main/pa_file.C, src/types/pa_vfile.C, tests/489.html,
+	  tests/results/489.processed: save: the BOM is not written twice
+	  if the text starts with it (^file::cgi text, strings and tables
+	  from it)
+
+	* operators.ru.txt, operators.txt, tests/158.html, tests/489.html,
+	  tests/results/158.processed, tests/results/489.processed: tests
+	  and documentation for save: $.bom(true) option for string, file
+	  and table (related to feature #1331)
+
+	* src/: classes/file.C, classes/string.C, classes/table.C,
+	  include/pa_charsets.h, include/pa_common.h, include/pa_file.h,
+	  main/pa_charsets.C, main/pa_file.C, types/pa_vfile.C: save:
+	  $.bom(true) option for string, file and table starts a new or
+	  empty file with the UTF-8 BOM; ^table.save[append]: the file is
+	  checked and written under one lock, a file with the BOM only gets
+	  the column names too (implements feature #1331)
+
+	* src/: classes/file.C, classes/op.C, classes/string.C,
+	  classes/table.C, classes/xdoc.C, include/pa_file.h,
+	  main/pa_file.C, types/pa_vfile.C, types/pa_vfile.h: file writing
+	  functions take flags PA_TEXT and PA_APPEND instead of the boolean
+	  parameters
+
+	* src/types/pa_vfile.C, tests/344.html,
+	  tests/results/344.processed: ^file::create with a charset of a
+	  stat-ed file is an error
+
+	* tests/: 157.html, results/157.processed: test 157: the exception
+	  type is not shown, it depends on the OS
+
+	* src/classes/file.C, tests/157.html, tests/results/157.processed:
+	  ^file:copy: a directory as the source does not truncate the
+	  target file
+
+	* src/main/pa_request.C, tests/console/ok.log,
+	  tests/console/run_tests.sh: auto.p of the document root is not
+	  loaded for a file outside of it, as before: with a relative or a
+	  not normalized root it was loaded twice
+
+	* src/main/pa_request.C, tests/console/ok.log,
+	  tests/console/run_tests.sh: auto.p of the document root is always
+	  loaded, for a file outside of it too; a directory with the same
+	  name prefix (www and www-cron) is not taken
+
+	* src/classes/file.C, tests/270.html, tests/results/270.processed:
+	  ^file:find: the search in the parent directories does not return
+	  to the directory left by ..
+
+	* src/classes/file.C, tests/console/ok.log: ^file:find in console
+	  mode works as in CGI mode
+
+	* src/include/pa_string.h, src/main/pa_string.C, tests/460.html,
+	  tests/console/ok.log, tests/results/460.processed: taint checks
+	  ignore the whitespace optimization flag
+
+	* src/classes/file.C, tests/065.html, tests/results/065.processed:
+	  ^file:canonical: an as-is path stays as-is, not only a clean one
+
+	* src/main/pa_request.C: $response:download[$.file[...]]: the disk
+	  path is calculated once (no functional changes)
+
+	* src/main/pa_request.C: $response:download[$.file[...]]: the
+	  default name is taken from the path of the file on disk, as in
+	  ^file::load
+
+	* src/classes/file.C, tests/console/ok.log: ^file::stat: .name is
+	  the name of the file on disk, as in ^file::load, for tainted
+	  names with encoded characters
+
+	* src/lib/memcached/constants.h: memcached: the key length limit is
+	  250 bytes, not 251
+
+	* tests/: 460.html, console/ok.log, console/run_tests.sh,
+	  results/460.processed: tests for
+	  $TAINTED-FILE-PATH-SAFETY[none|min|default|max]: tainted \ in
+	  file paths is encoded as in 3.5.1, control characters too; max
+	  adds / and .. (related to feature #1330)
+
+	* etc/auto.p.in, src/classes/file.C, src/include/pa_common.h,
+	  src/include/pa_file.h, src/main/pa_common.C, src/main/pa_file.C,
+	  src/main/pa_request.C:
+	  $TAINTED-FILE-PATH-SAFETY[none|min|default|max]: tainted \ in
+	  file paths is encoded as in 3.5.1, control characters too; max
+	  adds / and .. (implements feature #1330)
+
+	* src/targets/cgi/parser3.C: extra hardening for Apache
+
+2026-12-25  moko
+
+	* src/targets/cgi/pa_sapi_info.h, tests/httpd/063.txt,
+	  tests/httpd/064.txt, tests/httpd/065.txt, tests/httpd/ok.log:
+	  httpd: 400 for Host with .., slashes or a leading dot - similar
+	  to apache and nginx
+
+	* src/main/execute.C: in "/path/": the raw uri is taken into
+	  account only when the canonical path matches too
+
+	* tests/memcached/: 001.html, ok.log: tests for memcached keys with
+	  spaces or line breaks are rejected in the text protocol
+
+	* src/: classes/memcached.C, types/pa_vmemcached.C,
+	  types/pa_vmemcached.h: memcached: keys with spaces or line breaks
+	  are rejected in the text protocol
+
+	* src/classes/file.C: ^file:canonical optimization: / is added only
+	  when the path does not start with it
+
+	* operators.ru.txt, operators.txt, src/main/pa_http.C:
+	  ^file:canonical: works with a web path
+
+	* etc/auto.p.in: default $.deny also covers .log files and Windows
+	  short names
+
+	* src/main/pa_dir.C: Windows: ^file:list with a name that is not
+	  UTF-8 fixed
+
+	* operators.ru.txt, operators.txt, src/classes/file.C,
+	  src/include/pa_common.h, src/main/pa_common.C, tests/065.html,
+	  tests/results/065.processed: ^file:canonical[path] added, the
+	  same form as $request:path; on Windows trailing dots, spaces and
+	  NTFS streams are removed
+
+	* src/main/untaint.C: Windows: colons in tainted file names are
+	  escaped as on other systems, except for the drive name
+
+2026-12-24  moko
+
+	* etc/auto.p.in, tests/httpd/023.txt: httpd: case-insensitively for
+	  regex, mainly for Windows version
+
+	* src/main/pa_request.C, tests/httpd/059.txt: Range: the bytes unit
+	  is case-insensitive
+
+2026-12-23  moko
+
+	* src/main/pa_request.C: CGI: one Status header for a file range
+
+	* src/main/pa_request.C, tests/httpd/062.txt, tests/httpd/ok.log,
+	  tests/httpd/site/range.html: Range is ignored if $response:status
+	  is set and is not 200
+
+	* src/targets/cgi/pa_sapi_info.h, tests/httpd/061.txt,
+	  tests/httpd/ok.log: no body and Content-Length in 204 and 304
+	  responses
+
+	* src/targets/cgi/pa_sapi_info.h, tests/httpd/060.txt,
+	  tests/httpd/ok.log, tests/httpd/site/404.html: $response:location
+	  does not replace the explicit status with 302, more status
+	  messages added
+
+	* src/targets/cgi/pa_sapi_info.h, tests/httpd/001.txt,
+	  tests/httpd/ok.log: repeated request headers are joined with ", "
+	  (Cookie with "; ")
+
+	* src/include/pa_hash.h: HashString::get(K) compiles for a hash of
+	  String::Body too
+
+	* src/targets/cgi/pa_sapi_info.h, tests/httpd/001.txt,
+	  tests/httpd/ok.log: $env:HTTP_HOST and $request:headers.HOST keep
+	  the port of the Host header, only $env:SERVER_NAME is without it
+
+	* src/: include/pa_common.h, include/pa_request.h,
+	  main/pa_common.C, main/pa_request.C, targets/cgi/parser3.C:
+	  uri_path moved to common uri_to_path with normalization added
+
+	* src/: include/pa_request_info.h, targets/cgi/parser3.C:
+	  REQUEST_URI must start with /, otherwise (an empty one too)
+	  PATH_INFO is used
+
+	* src/targets/cgi/parser3.C: CGI without DOCUMENT_ROOT: PATH_INFO
+	  must start with /
+
+	* src/targets/: cgi/parser3.C, isapi/parser3isapi.C: CGI without
+	  REQUEST_URI and ISAPI: PATH_INFO used as $request:uri is encoded,
+	  as REQUEST_URI always is
+
+	* src/main/execute.C, tests/httpd/ok.log,
+	  tests/httpd/site/404.html: in "/dir/" checks the decoded request
+	  path as well as the raw uri
+
+	* src/classes/string.C, src/include/pa_common.h,
+	  src/main/pa_common.C, src/main/pa_http.C, src/main/pa_request.C,
+	  src/types/pa_vcookie.C, src/types/pa_vform.C,
+	  tests/httpd/site/httpd.p: in the request path '+' is not a space:
+	  for $request:path, ^file:find and files served by httpd
+
+	* src/: classes/file.C, include/pa_request.h, main/pa_request.C,
+	  types/pa_vrequest.C, types/pa_vrequest.h: ^file:find: a relative
+	  name is searched from the decoded request path
+
+	* src/: main/pa_request.C, types/pa_vrequest.C,
+	  types/pa_vrequest.h: Request reference instead of separate
+	  request_info, charsets, form and sapi_info ones (refactoring
+	  only)
+
+	* src/classes/op.C, tests/httpd/response-timeout/ok.log,
+	  tests/httpd/response-timeout/run_tests.sh,
+	  tests/httpd/response-timeout/site/config.p: $response:timeout:
+	  catch code of ^try and ^cache is not executed when a native
+	  method failed after the timeout with its own exception
+
+2026-12-22  moko
+
+	* src/main/pa_request.C, tests/httpd/response-timeout/ok.log,
+	  tests/httpd/response-timeout/run_tests.sh,
+	  tests/httpd/response-timeout/site/config.p: $response:timeout:
+	  parser.interrupted is reported when a native method (file::cgi,
+	  curl:load) failed after the timeout with its own exception
+
+	* tests/: 467.html, results/467.processed: sse example: the last
+	  line break of the data is kept
+
+	* src/main/pa_request.C, tests/465.html,
+	  tests/results/465.processed: @unhandled_exception:
+	  $response:untaint, fields and headers are not reset if the
+	  response is already started by ^response:stream or websocket
+
+	* src/classes/websocket.C, src/main/pa_request.C, tests/467.html:
+	  ^response:stream and ^websocket:send don't optimize whitespace: a
+	  space at the part boundary and the empty line between SSE events
+	  were lost
+
+	* src/classes/op.C, tests/457.html, tests/results/457.processed:
+	  endless recursion: the recovery reserve is taken back at the
+	  beginning and the end of ^try too, after an exception caught deep
+	  in the recursion the next endless recursion could not be caught
+
+	* src/classes/op.C, tests/377.html, tests/results/377.processed:
+	  ^while: ^break in the condition ends this cycle only, ^continue
+	  starts the next iteration
+
+	* src/classes/image.C, tests/463.html, tests/results/463.processed:
+	  image.text and image.length in UTF-8: a letter absent in the font
+	  is a space, as in other charsets
+
+	* tests/: 388-sql.html, results/388-sql.processed: sqlite:
+	  whitespace, comments and ; after the last statement are not one
+	  more statement
+
+	* src/classes/hash.C: ^hash.select and ^hash.reverse: the result is
+	  filled directly, it was created twice
+
+	* src/include/pa_hash.h: when adding and removing of keys no
+	  longer, removed pairs no longer counted as used
+
+	* src/main/pa_table.C, tests/041.html, tests/results/041.processed:
+	  a negative column number of a nameless table is "column not
+	  found" as of a named one
+
+	* src/classes/amqp.C: amqp: $.priority, $.delivery_mode and
+	  $.timestamp of publish given as code are processed as the other
+	  options
+
+	* tests/: 463.html, results/463.processed: tests for a failed
+	  create or roll keeps the timezone
+
+	* src/: classes/date.C, types/pa_vdate.C, types/pa_vdate.h: a
+	  failed create or roll[TZ] does not change the timezone of the
+	  date
+
+	* src/classes/json.C, tests/287.html, tests/results/287.processed:
+	  json: a handler can change the array being serialized
+
+	* src/classes/array.C, tests/431.html, tests/results/431.processed:
+	  ^array.sort: a key-maker can replace the element it is called for
+
+	* src/types/pa_vmail.C, tests/480.html,
+	  tests/results/480.processed: Content-ID of a file part is found
+	  in any case
+
+	* src/types/pa_vmail.C, tests/480.html,
+	  tests/results/480.processed: Content-Transfer-Encoding of a
+	  single part message is used for its text as Content-Type is
+
+	* src/types/pa_vmail.C, tests/480.html,
+	  tests/results/480.processed: Content-Transfer-Encoding of a text
+	  part is found in any case, $.Content-Transfer-Encoding got the
+	  default 8bit one too
+
+	* src/main/pa_base64.C, tests/398.html,
+	  tests/results/398.processed: whitespace between the two padding
+	  '=' is skipped as anywhere
+
+	* src/: classes/array.C, types/pa_varray.h: ^array.compact[undef]:
+	  the elements are moved in place, a copy checked the array limit
+
+	* tests/: 439.html, results/439.processed: hash.foreach deleting
+	  the current and the next element visits the deleted next one, the
+	  deletion order matters
+
+	* src/include/pa_array.h, tests/439.html,
+	  tests/results/439.processed: ^array.select with $.reverse:
+	  deleting the last elements no longer ends the iteration
+
+	* src/classes/table.C, tests/200.html, tests/results/200.processed:
+	  ^table.sort: a key-maker changing the table is an exception
+
+	* tests/: 431.html, results/431.processed: @GET deleting an element
+	  in ^array.compact[undef] does not break the array
+
+	* src/classes/array.C, tests/431.html, tests/results/431.processed:
+	  ^array.sort: a key-maker changing the array is an exception,
+	  remove and insert shifted the elements so some were lost or
+	  doubled
+
+	* src/classes/hash.C, tests/027.html, tests/results/027.processed:
+	  ^hash.sort: a key-maker changing the hash is an exception
+
+	* src/types/pa_varray.h, tests/431.html,
+	  tests/results/431.processed: ^array.compact[undef]: the elements
+	  are moved after all the checks to avoid an exception in @GET
+	  during move
+
+	* src/classes/json.C, tests/256.html, tests/results/256.processed,
+	  tests/results/339-curl.processed, tests/results/339.processed:
+	  json:string of a file: its fields and their nested values are one
+	  level deeper, the text goes through the user handlers as the
+	  fields
+
+	* src/: classes/json.C, types/pa_vfile.C: VFile::get_json_string
+	  moved to json.C, requires value_json_string and the json levels
+
+	* src/types/pa_value.C, tests/287.html,
+	  tests/results/287.processed: json:string: the _default handler
+	  gets the current indent in $options.indent as the class handlers
+	  do
+
+	* src/classes/amqp.C, src/classes/date.C, src/types/pa_vdate.C,
+	  src/types/pa_vdate.h, src/types/pa_vimage.C, tests/463.html,
+	  tests/results/463.processed: a constructor called as a method
+	  does not leave the object in an invalid state: date, image, amqp
+
+	* src/types/pa_vregex.C, tests/463.html,
+	  tests/results/463.processed: ^regex.create with an invalid option
+	  keeps the regex: the new pattern and options were stored before
+	  the options were checked, so the object showed the new pattern,
+	  searched by the old one and already used the new options
+
+	* src/main/pa_table.C, tests/041.html, tests/341.html,
+	  tests/results/041.processed, tests/results/341.processed:
+	  ^table.locate[column;value] finds an absent cell as an empty one,
+	  as $t.column reads it
+
+	* src/classes/table.C, tests/262.html, tests/results/262.processed:
+	  ^table.select with a negative $.offset counts the matching rows
+	  from the end (related to feature #810)
+
+	* src/classes/op.C, tests/063.html, tests/results/063.processed:
+	  ^return(number) returns a copy of the numeric literal (related to
+	  bug #1328)
+
 2026-12-21  moko
+
+	* src/classes/reflection.C: ^reflection:stack: numeric literal
+	  arguments are copies now, changing them changed the method
+	  parameter instead (related to bug #1328)
+
+	* src/classes/double.C, src/classes/int.C, src/classes/xnode.C,
+	  src/types/pa_vdouble.h, src/types/pa_vint.h,
+	  src/types/pa_vmath.C, tests/063.html,
+	  tests/results/063.processed: math and xnode constants cannot be
+	  changed now (related to bug #1328)
+
+	* src/classes/table.C, tests/158.html, tests/results/158.processed:
+	  table.save[append]: a file without the last line break gets it
+	  before the appended rows
+
+	* src/classes/array.C, tests/431.html, tests/results/431.processed:
+	  ^array.pop: the elements count was wrong when writing the popped
+	  value threw an exception
+
+	* src/classes/array.C, tests/431.html, tests/results/431.processed:
+	  ^array.add with an object whose @GET counts the array: the
+	  elements count was wrong
+
+	* tests/: 435.html, results/435.processed: tests for array and hash
+	  at/set take the count after their parameters are processed, the
+	  processing could change the container
+
+	* src/: classes/array.C, classes/hash.C, classes/table.C,
+	  types/pa_vmethod_frame.h: array and hash at/set take the count
+	  after their parameters are processed, the processing could change
+	  the container
 
 	* src/classes/hash.C, tests/014.html, tests/results/014.processed:
 	  ^hash.intersects: a hash with only _default doesn't intersect
