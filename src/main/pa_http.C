@@ -18,7 +18,7 @@
 #include <netinet/tcp.h> // for TCP_NODELAY
 #endif
 
-volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.161 2026/12/31 18:10:26 moko Exp $" IDENT_PA_HTTP_H; 
+volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.162 2026/12/31 18:24:52 moko Exp $" IDENT_PA_HTTP_H; 
 
 // defines
 
@@ -163,7 +163,7 @@ public:
 	size_t length;
 	size_t buf_size;
 	size_t body_offset;
-	bool no_body; // response to HEAD
+	bool no_body; // response to HEAD or by the status
 
 	HTTP_Headers headers;
 
@@ -278,6 +278,8 @@ int HTTP_response::read_response(SOCKET sock, bool fail_on_status_ne_200) {
 				if(!result || fail_on_status_ne_200 && result!=200)
 					throw Exception("http.status", status ? new String(status) : &String::Empty, "invalid HTTP response status");
 
+				no_body|=result==304 || result==204 || (result>=100 && result<200);
+
 				state=HTTP_HEADERS;
 			}
 
@@ -310,6 +312,9 @@ int HTTP_response::read_response(SOCKET sock, bool fail_on_status_ne_200) {
 		parse_headers();
 		body_offset=length;
 	}
+
+	if(headers.content_length > length-body_offset && !no_body)
+		throw Exception("http.response", 0, "incomplete response: received %s of %s bytes", pa_uitoa(length-body_offset), pa_uitoa(headers.content_length));
 
 	return result;
 }
