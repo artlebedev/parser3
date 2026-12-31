@@ -8,7 +8,7 @@
 #include "pa_base64.h"
 #include "pa_common.h"
 
-volatile const char * IDENT_PA_BASE64_C="$Id: pa_base64.C,v 1.16 2026/12/22 03:57:53 moko Exp $" IDENT_PA_BASE64_H;
+volatile const char * IDENT_PA_BASE64_C="$Id: pa_base64.C,v 1.17 2026/12/31 15:27:04 moko Exp $" IDENT_PA_BASE64_H;
 
 /*
  *  BASE64 part inspired by g_mime_utils
@@ -33,8 +33,8 @@ volatile const char * IDENT_PA_BASE64_C="$Id: pa_base64.C,v 1.16 2026/12/22 03:5
  *
  */
 
-static const char *base64_alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-static const char *base64_alphabet_url_safe = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+static const char base64_alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+static const char base64_alphabet_url_safe[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
 Base64Options::Base64Options(bool awrap): strict(false), wrap(awrap), pad(true), abc(base64_alphabet) {}
 
@@ -144,7 +144,7 @@ size_t pa_base64_decode(const uchar *in, size_t inlen, uchar *out, Base64Options
 	uchar *outptr = out;
 	const uchar *inend = in + inlen;
 
-	int saved = 0;
+	uint saved = 0;
 	int state = 0;
 	
 	uchar *abc_rank = options.abc == base64_alphabet ? gmime_base64_rank : gmime_base64_rank_url_safe;
