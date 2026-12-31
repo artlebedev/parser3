@@ -8,3 +8,6 @@ $f[^file::load[binary;$name; $.offset(20000) $.limit(1000) ]]
 ^try-catch-comment{
     $f[^file::load[binary;$name]]
 }
+
+$f[^file::load[binary;http://www.parser.ru/_/tests/394.dat; $.method[HEAD] ]]
+HEAD of a file over the limit: $f.size vs $f.CONTENT-LENGTH

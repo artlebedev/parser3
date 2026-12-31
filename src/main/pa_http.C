@@ -18,7 +18,7 @@
 #include <netinet/tcp.h> // for TCP_NODELAY
 #endif
 
-volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.160 2026/12/31 17:44:48 moko Exp $" IDENT_PA_HTTP_H; 
+volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.161 2026/12/31 18:10:26 moko Exp $" IDENT_PA_HTTP_H; 
 
 // defines
 
@@ -163,10 +163,11 @@ public:
 	size_t length;
 	size_t buf_size;
 	size_t body_offset;
+	bool no_body; // response to HEAD
 
 	HTTP_Headers headers;
 
-	HTTP_response() : buf(NULL), length(0), buf_size(0), body_offset(0){}
+	HTTP_response(bool ano_body=false) : buf(NULL), length(0), buf_size(0), body_offset(0), no_body(ano_body){}
 
 	void resize(size_t size){
 		buf_size=size;
@@ -286,7 +287,7 @@ int HTTP_response::read_response(SOCKET sock, bool fail_on_status_ne_200) {
 
 				parse_headers();
 
-				size_t content_length=check_file_size(headers.content_length, 0);
+				size_t content_length=no_body ? 0 : check_file_size(headers.content_length, 0);
 				if(content_length>0 && (content_length + body_offset) > length){
 					resize(content_length + body_offset + 0x400*64);
 				}
@@ -949,7 +950,7 @@ File_read_http_result pa_internal_file_read_http(Request& r, const String& file_
 	}
 	
 
-	HTTP_response response;
+	HTTP_response response(strcmp(method, "HEAD")==0);
 
 	// sending request
 	int status_code;
