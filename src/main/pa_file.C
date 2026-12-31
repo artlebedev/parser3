@@ -17,7 +17,7 @@
 #include <direct.h>
 #endif
 
-volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.31 2026/12/27 01:04:27 moko Exp $" IDENT_PA_FILE_H;
+volatile const char * IDENT_PA_FILE_C="$Id: pa_file.C,v 1.32 2026/12/31 20:08:45 moko Exp $" IDENT_PA_FILE_H;
 
 // a tainted path scheme (file://, http:// or parser://) would be accepted
 //#define IGNORE_FILE_PREFIX_LANGUAGES
@@ -194,9 +194,12 @@ int pa_get_valid_file_options_count(HashStringValue& options) {
 #ifndef DOXYGEN
 struct File_read_action_info {
 	char **data; size_t *data_size;
-	char* buf; uint64_t offset; size_t limit;
+	char* buf; uint64_t offset; uint64_t limit;
 };
 #endif
+
+// a single read() or write() must stay below INT_MAX: windows reports the bytes as int, linux reads 2 GB at most
+#define FILE_IO_CHUNK_SIZE (256*1024*1024)
 
 static void file_read_action(struct stat& finfo, int f, const String& file_spec, void *context) {
 	File_read_action_info& info = *static_cast<File_read_action_info *>(context);
@@ -206,9 +209,16 @@ static void file_read_action(struct stat& finfo, int f, const String& file_spec,
 		if(info.offset)
 			 pa_lseek(f, info.offset, SEEK_SET); // seek never fails as POSIX allows the file offset to be set beyond the EOF
 		*info.data = info.buf ? info.buf : (char *)pa_malloc_atomic(to_read_size+1);
-		ssize_t result = read(f, *info.data, to_read_size);
-		if(result<0)
-			throw Exception("file.read", &file_spec, "read failed: %s (%d)", strerror(errno), errno);
+		size_t result=0;
+		while(result<to_read_size) {
+			size_t portion=min(to_read_size-result, (size_t)FILE_IO_CHUNK_SIZE);
+			ssize_t received=read(f, *info.data+result, portion);
+			if(received<0)
+				throw Exception("file.read", &file_spec, "read failed: %s (%d)", strerror(errno), errno);
+			if(!received) // less data than the file size: truncated meanwhile or virtual
+				break;
+			result+=received;
+		}
 		if(!info.buf)
 			(*info.data)[result]=0; // for text, as for an empty file below
 		*info.data_size = result;
@@ -232,7 +242,7 @@ File_read_result file_read_binary(const String& file_spec, bool fail_on_read_pro
 File_read_result file_read(Request_charsets& charsets, const String& file_spec,
 			bool as_text, HashStringValue *options,
 			bool fail_on_read_problem,
-			uint64_t offset = 0, size_t limit = 0, bool transcode_text_result = true) {
+			uint64_t offset = 0, uint64_t limit = 0, bool transcode_text_result = true) {
 	File_read_result result = {false, 0, 0, 0};
 	if(options){
 		int valid_options = pa_get_valid_file_options_count(*options);
@@ -276,13 +286,13 @@ File_read_result file_load(Request& r, const String& file_spec,
 			bool transcode_text_result) {
 
 	uint64_t offset = 0;
-	size_t limit = 0;
+	uint64_t limit = 0;
 
 	if(options){
 		if(Value *voffset = (Value *)options->get(sql_offset_name))
 			offset = r.process(*voffset).as_wint(); // beyond 2 GiB
 		if(Value *vlimit = (Value *)options->get(sql_limit_name))
-			limit = r.process(*vlimit).as_int();
+			limit = r.process(*vlimit).as_wint();
 		// no check on options count here
 	}
 
@@ -438,9 +448,6 @@ struct File_write_action_info {
 };
 #endif
 
-// a single write() must stay below INT_MAX as windows _write() reports written bytes as int
-#define FILE_WRITE_CHUNK_SIZE (256*0x100000)
-
 static const char* bytes_left(size_t rest) {
 	return rest ? pa_strcat(", ", pa_uitoa(rest), " bytes left") : "";
 }
@@ -462,7 +469,7 @@ static bool is_empty_text(int f, uint64_t size) {
 
 static void file_write_data(int f, const char* data, size_t left) {
 	while(left) {
-		size_t portion=min(left, (size_t)FILE_WRITE_CHUNK_SIZE);
+		size_t portion=min(left, (size_t)FILE_IO_CHUNK_SIZE);
 		ssize_t written=write(f, data, portion);
 		if(written<0)
 			throw Exception("file.write", 0, "error writing %s bytes: %s (%d)%s", pa_uitoa(portion), strerror(errno), errno, bytes_left(left-portion));
