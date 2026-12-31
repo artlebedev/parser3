@@ -18,7 +18,7 @@
 #include <netinet/tcp.h> // for TCP_NODELAY
 #endif
 
-volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.159 2026/12/25 15:30:46 moko Exp $" IDENT_PA_HTTP_H; 
+volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.160 2026/12/31 17:44:48 moko Exp $" IDENT_PA_HTTP_H; 
 
 // defines
 
@@ -889,6 +889,10 @@ File_read_http_result pa_internal_file_read_http(Request& r, const String& file_
 				post_size=strlen(request_body);
 			}
 			head << CRLF;
+		} else if(VFile* vfile=dynamic_cast<VFile *>(vbody)) {
+			// $.body is a file, sent as is
+			request_body=vfile->value_ptr();
+			post_size=vfile->value_size();
 		} else if(vbody) {
 			// $.body was specified
 			if(content_type_url_encoded){

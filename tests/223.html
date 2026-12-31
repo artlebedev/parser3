@@ -56,6 +56,8 @@ value
 	$.file[^file::create[binary;;Пушкин]]
 ]
 
+^do[POST of a file as the body;WINDOWS-1251;^file::load[binary;223_win1251.txt]]
+
 @do[sTitle;sCharset;hForm;sUserAgent;bOmmitPostCharset][f;text;t;post]
 <h2>$sTitle</h2>
 # a line break in a header name must not add a header: HTTP_X_PASSED would show it [the header with the replaced name is dropped by Apache 2.4]
@@ -65,7 +67,7 @@ $f[^file::load[text;http://www.parser.ru/_/tests/223.pl;
 	$.any-status(true)
 
 	$.cookies[$hCookie]
-	$.form[$hForm]
+	^if($hForm is file){ $.body[$hForm] }{ $.form[$hForm] }
 	$.headers[
 		^hash::create[$hHeader]
 		$.[X-Test: 0^#0D^#0AX-Passed][1]
