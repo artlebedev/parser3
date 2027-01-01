@@ -5,7 +5,7 @@ Parser: apache 1.3/2.X module, part, compiled by parser3project.
 	Authors: Konstantin Morshnev <moko@design.ru>, Alexandr Petrosian <paf@design.ru>
 */
 
-volatile const char * IDENT_MOD_PARSER3_CORE_C="$Id: mod_parser3_core.C,v 1.50 2026/10/27 23:05:00 moko Exp $";
+volatile const char * IDENT_MOD_PARSER3_CORE_C="$Id: mod_parser3_core.C,v 1.51 2027/01/01 00:50:14 moko Exp $";
 
 #include "pa_config_includes.h"
 
@@ -130,12 +130,12 @@ size_t SAPI::read_post(SAPI_Info& SAPI_info, char *buf, size_t max_bytes) {
 	if(!pa_ap_should_client_block(SAPI_info.r))
 		return 0;
 	
-	uint total_read_bytes=0;
+	size_t total_read_bytes=0;
 	void (*handler)(int)=pa_signal(PA_SIGPIPE, PA_SIG_IGN);
 	while (total_read_bytes<max_bytes) {
 		pa_ap_hard_timeout("Read POST information", SAPI_info.r); /* start timeout timer */
-		uint read_bytes=
-			pa_ap_get_client_block(SAPI_info.r, buf+total_read_bytes, max_bytes-total_read_bytes);
+		long read_bytes=
+			pa_ap_get_client_block(SAPI_info.r, buf+total_read_bytes, (int)min(max_bytes-total_read_bytes, (size_t)INT_MAX));
 		pa_ap_reset_timeout(SAPI_info.r);
 		if (read_bytes<=0)
 			break;
@@ -176,9 +176,15 @@ void SAPI::clear_headers(SAPI_Info&) {
 
 size_t SAPI::send_body(SAPI_Info& SAPI_info, const void *buf, size_t size) {
 	pa_ap_hard_timeout("Send body", SAPI_info.r);
-	size = (size_t)pa_ap_rwrite(buf, size, SAPI_info.r);
+	size_t sent=0;
+	while(sent<size) {
+		int written=pa_ap_rwrite((const char*)buf+sent, (int)min(size-sent, (size_t)INT_MAX), SAPI_info.r);
+		if(written<=0)
+			break;
+		sent+=written;
+	}
 	pa_ap_kill_timeout(SAPI_info.r);
-	return size;
+	return sent;
 }
 
 //@}
