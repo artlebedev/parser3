@@ -5,7 +5,7 @@
 	Authors: Konstantin Morshnev <moko@design.ru>, Alexandr Petrosian <paf@design.ru>
 */
 
-volatile const char * IDENT_PA_SOCKS_C="$Id: pa_socks.C,v 1.41 2026/10/29 19:51:53 moko Exp $";
+volatile const char * IDENT_PA_SOCKS_C="$Id: pa_socks.C,v 1.42 2027/01/01 03:43:40 moko Exp $";
 
 #include "pa_config_includes.h"
 #include "pa_socks.h"
@@ -185,16 +185,17 @@ int pa_sock_connect(SOCKET sock, const struct sockaddr *addr, socklen_t addrlen)
 
 #endif
 
+// winsock takes the length as int, callers handle partial transfers
 ssize_t pa_sock_recv(SOCKET sock, char *buf, size_t len) {
 	sock_time start=sock_now();
 	ssize_t result;
-	while((result=recv(sock, buf, len, 0)) < 0 && pa_socks_is_interrupted(pa_socks_errno()) && sock_ready_within_remaining_timeout(sock, false, start));
+	while((result=recv(sock, buf, (int)min(len, (size_t)INT_MAX), 0)) < 0 && pa_socks_is_interrupted(pa_socks_errno()) && sock_ready_within_remaining_timeout(sock, false, start));
 	return result;
 }
 
 ssize_t pa_sock_send(SOCKET sock, const char *buf, size_t len) {
 	sock_time start=sock_now();
 	ssize_t result;
-	while((result=send(sock, buf, len, 0)) < 0 && pa_socks_is_interrupted(pa_socks_errno()) && sock_ready_within_remaining_timeout(sock, true, start));
+	while((result=send(sock, buf, (int)min(len, (size_t)INT_MAX), 0)) < 0 && pa_socks_is_interrupted(pa_socks_errno()) && sock_ready_within_remaining_timeout(sock, true, start));
 	return result;
 }
