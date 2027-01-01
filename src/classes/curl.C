@@ -18,7 +18,7 @@
 #include "pa_http.h"
 #include "ltdl.h"
 
-volatile const char * IDENT_CURL_C="$Id: curl.C,v 1.92 2026/12/18 00:21:53 moko Exp $";
+volatile const char * IDENT_CURL_C="$Id: curl.C,v 1.93 2027/01/01 12:42:16 moko Exp $";
 
 class MCurl: public Methoded {
 public:
@@ -435,6 +435,8 @@ static bool curl_form_element(struct curl_httppost **f_last, const char *key, Ha
 			CURLFORM_PTRCONTENTS, curl_transcode(String(svalue->cstr()), r),
 			CURLFORM_END);
 	} else if(VFile* fvalue = dynamic_cast<VFile *>(value)){
+		if(fvalue->value_size() > (size_t)LONG_MAX) // 2 GB on Windows
+			throw Exception("curl", new String(key, String::L_TAINTED), "file size of %s bytes exceeds the form field limit (%s bytes)", pa_uitoa(fvalue->value_size()), pa_uitoa((size_t)LONG_MAX));
 		Value* content_type=fvalue->output_content_type(r.charsets.source());
 		f_curl_formadd(&options().f_post, f_last,
 			CURLFORM_PTRNAME, key,
@@ -570,7 +572,7 @@ static void curl_setopt(HashStringValue::key_type key, HashStringValue::value_ty
 					res=f_curl_easy_setopt(curl(), opt->id, curl_urlencode(v.as_string(), r));
 			} else {
 				VFile *file=v.as_vfile();
-				if( (res=f_curl_easy_setopt(curl(), CURLOPT_POSTFIELDSIZE, (long)file->value_size())) == CURLE_OK )
+				if( (res=f_curl_easy_setopt(curl(), CURLOPT_POSTFIELDSIZE_LARGE, (int64_t)file->value_size())) == CURLE_OK )
 					res=f_curl_easy_setopt(curl(), opt->id, file->value_ptr());
 			}
 			options().has_content_length=true;
