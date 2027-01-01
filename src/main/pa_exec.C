@@ -13,7 +13,7 @@
 #include "pa_exception.h"
 #include "pa_common.h"
 
-volatile const char * IDENT_PA_EXEC_C="$Id: pa_exec.C,v 1.118 2026/12/27 01:19:20 moko Exp $" IDENT_PA_EXEC_H;
+volatile const char * IDENT_PA_EXEC_C="$Id: pa_exec.C,v 1.119 2027/01/01 13:52:21 moko Exp $" IDENT_PA_EXEC_H;
 
 THREAD_LOCAL int pa_exec_active_pid=0;
 
@@ -142,6 +142,16 @@ static int get_exit_status(HANDLE hProcess) {
 	return dwExitCode;
 }
 
+static void write_pipe(HANDLE hInWrite, const char *str, size_t length) {
+	while(length>0) {
+		DWORD size=0;
+		if(!WriteFile(hInWrite, str, (DWORD)min(length, (size_t)INT_MAX), &size, NULL) || !size)
+			break;
+		str+=size;
+		length-=size;
+	}
+}
+
 static void read_pipe(String& result, HANDLE hOutRead, String::Language lang) {
 	while(true) {
 		char *buf=new(PointerFreeGC) char[MAX_STRING+1];
@@ -156,7 +166,7 @@ static void read_pipe(String& result, HANDLE hOutRead, String::Language lang) {
 static void read_pipe(File_read_result& result, HANDLE hOutRead) {
 
 	char *buf=(char*)pa_malloc(MAX_STRING+1);
-	DWORD bufsize = MAX_STRING;
+	size_t bufsize = MAX_STRING;
 
 	result.headers = 0;
 	result.length = 0;
@@ -165,7 +175,7 @@ static void read_pipe(File_read_result& result, HANDLE hOutRead) {
 
 	while(true) {
 		DWORD size=0;
-		if(!ReadFile(hOutRead, buf + result.length, bufsize - result.length, &size, NULL) || !size)
+		if(!ReadFile(hOutRead, buf + result.length, (DWORD)min(bufsize - result.length, (size_t)INT_MAX), &size, NULL) || !size)
 			break;
 		result.length += size;
 		if(result.length >= bufsize){
@@ -470,6 +480,17 @@ static int get_exit_status(int pid) {
 		WEXITSTATUS(status) : -2;
 }
 
+static void write_pipe(int file, const char *str, size_t length){
+	// one write() can be partial: GC stops the threads with signals, linux writes 2 GB at most
+	while(length>0) {
+		ssize_t size=write(file, str, length);
+		if(size<=0)
+			break;
+		str+=size;
+		length-=size;
+	}
+}
+
 static void read_pipe(String& result, int file, String::Language lang){
 	while(true) {
 		char *buf=new(PointerFreeGC) char[MAX_STRING+1];
@@ -530,6 +551,8 @@ static void append_env_pair(HashStringString::key_type key, HashStringString::va
 #endif
 }
 
+// NOTE: pipes are processed one by one, to avoid io deadlock the executed program should read the whole stdin first, then write to stdout, then to stderr
+
 PA_exec_result pa_exec(bool forced_allow, const String& file_spec, const HashStringString* env, const ArrayString& argv, String::C in) {
 	PA_exec_result result;
 
@@ -575,9 +598,7 @@ PA_exec_result pa_exec(bool forced_allow, const String& file_spec, const HashStr
 
 		throw Exception("file.execute", &file_spec, "exec failed - %s (%u). Consider adding shbang line (#!x:\\interpreter\\command line)", error_size ? szErrorDesc : "<unknown>", error);
 	} else {
-		DWORD written_size;
-		if(in.length>0)
-			WriteFile(hInWrite, in.str, in.length, &written_size, NULL);
+		write_pipe(hInWrite, in.str, in.length);
 		CloseHandle(hInWrite);
 		read_pipe(result.out, hOutRead);
 		CloseHandle(hOutRead);
@@ -630,8 +651,7 @@ PA_exec_result pa_exec(bool forced_allow, const String& file_spec, const HashStr
 	if(pid>0) {
 		// child running
 		Temp_exec_pid temp(pid);
-		if(in.length>0) // there is some in data
-			PA_UNUSED int ignore_result=write(pipe_write, in.str, in.length);
+		write_pipe(pipe_write, in.str, in.length);
 		close(pipe_write);
 		read_pipe(result.out, pipe_read);
 		close(pipe_read);
