@@ -18,7 +18,7 @@
 #include "pa_http.h"
 #include "ltdl.h"
 
-volatile const char * IDENT_CURL_C="$Id: curl.C,v 1.93 2027/01/01 12:42:16 moko Exp $";
+volatile const char * IDENT_CURL_C="$Id: curl.C,v 1.94 2027/01/01 13:27:47 moko Exp $";
 
 class MCurl: public Methoded {
 public:
@@ -107,14 +107,12 @@ struct ParserOptions : public PA_Allocated {
 	long resolve_family;
 	long port;
 
-	// if response content-length check required
-	bool no_body;
 	// stuff to walkaround curl request content-length bugs
 	bool is_post;
 	bool has_content_length;
 
 	ParserOptions() : filename(0), content_type(0), is_text(true), charset(0), response_charset(0), url(0), source_url(0), f_post(0), headers(0), f_stderr(0), resolve(0),
-			  parser_resolve(curl_parser_resolve), resolve_family(CURL_IPRESOLVE_V4), port(0), no_body(false), is_post(false), has_content_length(false){}
+			  parser_resolve(curl_parser_resolve), resolve_family(CURL_IPRESOLVE_V4), port(0), is_post(false), has_content_length(false){}
 	~ParserOptions() {
 		f_curl_formfree(f_post);
 		f_curl_slist_free_all(headers);
@@ -205,7 +203,6 @@ struct CurlOption : public PA_Allocated{
 		CURL_URLENCODE, // url-encoded string
 		CURL_URL,
 		CURL_INT,
-		CURL_NO_BODY,
 		CURL_POST,
 		CURL_POSTFIELDS,
 		CURL_FORM,
@@ -261,7 +258,7 @@ public:
 
 		CURL_OPT(CURL_POST, POST);
 		CURL_OPT(CURL_INT, HTTPGET);
-		CURL_OPT(CURL_NO_BODY, NOBODY);
+		CURL_OPT(CURL_INT, NOBODY);
 		CURL_OPT(CURL_STRING, CUSTOMREQUEST);
 
 		CURL_OPT(CURL_POSTFIELDS, POSTFIELDS); // hopefully is safe too
@@ -551,13 +548,6 @@ static void curl_setopt(HashStringValue::key_type key, HashStringValue::value_ty
 				options().resolve_family=value_int;
 			break;
 		}
-		case CurlOption::CURL_NO_BODY:{
-			// integer curl option
-			long value_int=(long)v.as_double();
-			res=f_curl_easy_setopt(curl(), opt->id, value_int);
-			options().no_body=value_int != 0;
-			break;
-		}
 		case CurlOption::CURL_POST:{
 			// integer curl option
 			long value_int=(long)v.as_double();
@@ -778,6 +768,11 @@ static int curl_writer(char *data, size_t size, size_t nmemb, Curl_buffer *resul
 	size=size*nmemb;
 	if(size>0){
 		size_t buf_required = result->length + size;
+		// not in curl_header: HEAD and 304 have no body, a response can be chunked, compressed or without Content-Length
+		if(result->headers.content_length>pa_file_size_limit || buf_required>pa_file_size_limit){
+			result->length=buf_required; // for the error message
+			return 0;
+		}
 		if(buf_required > result->buf_size)
 			result->resize(buf_required <= result->headers.content_length ? (size_t)result->headers.content_length : result->buf_size*2 + size);
 		memcpy(result->buf+result->length, data, size);
@@ -798,8 +793,6 @@ static int curl_header(char *data, size_t size, size_t nmemb, HTTP_Headers *resu
 			result->clear();
 		} else {
 			result->add_header(header);
-			if(result->content_length>pa_file_size_limit && !options().no_body)
-				return 0;
 		}
 	}
 	return size;
@@ -911,7 +904,8 @@ static void _curl_load_action(Request& r, MethodParams& params){
 			case CURLE_SSL_ENGINE_INITFAILED:
 				ex_type = "curl.ssl"; break;
 			case CURLE_WRITE_ERROR:
-				check_file_size(response.content_length, new String(options().url)); break;
+				check_file_size(response.content_length, new String(options().url));
+				check_file_size(body.length, new String(options().url)); break; // no Content-Length or the body is compressed
 			default: break;
 		}
 		throw Exception( PA_DEFAULT(ex_type, "curl.fail"), new String(options().url), "%s", error[0] ? error : f_curl_easy_strerror(res));
