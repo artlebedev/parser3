@@ -1316,10 +1316,17 @@ xdoc(xnode)
     ::create[file] can be usable:
         $f[^file::load[binary;http://;some HTTP options here...]]
         $x[^xdoc::create[$f]]
-    ::load[file.xml[;опции]]
-    .transform[rules.xsl|xdoc][[params hash]] выдаёт dom
+    ::create[опции]{<?xml?><string/>} или [опции][file]
+        $.uri[URI] то же, что ::create[URI]
+        доступ из документа (сущности, DTD), локальные файлы и http://localhost доступны всегда:
+        $.parser-calls(false) parser://method
+        $.external(false) http://, без этой опции внешний DTD пропускается, внешняя сущность - ошибка
+    ::load[file.xml[;опции]] опции - см. ::create
+    .transform[rules.xsl|xdoc][[params hash]][[опции]] выдаёт dom
         шаблон кешируется, кеш обновляется при изменении даты файла шаблона,
         или изменении даты файла "имя шаблона.stamp"[проверка даты stamp приоритетнее]
+        опции: третий параметр, [$.parser-calls(true) $.external(true) $.file-write(false)]
+            $.file-write(true) разрешает шаблону запись файлов (exsl:document), остальные - см. ::create
         <xsl:output
         method = "xml" | "html" | "text"
         version = nmtoken
@@ -1527,4 +1534,4 @@ MAIN
 если описание метода содержит локальную переменную result в явном виде (есть и неявная переменная)
     то код вывода пробельных литералов не попадает в конечный байт-код
 
-$Id: operators.ru.txt,v 1.283 2026/12/27 13:47:40 moko Exp $
+$Id: operators.ru.txt,v 1.284 2027/01/01 20:39:32 moko Exp $

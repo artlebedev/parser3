@@ -9,8 +9,9 @@
 
 #ifdef XML
 
-volatile const char * IDENT_PA_XML_IO_C="$Id: pa_xml_io.C,v 1.50 2026/10/28 22:01:36 moko Exp $" IDENT_PA_XML_IO_H;
+volatile const char * IDENT_PA_XML_IO_C="$Id: pa_xml_io.C,v 1.51 2027/01/01 20:39:32 moko Exp $" IDENT_PA_XML_IO_H;
 
+#include "libxml/uri.h"
 #include "libxslt/extensions.h"
 
 #include "pa_threads.h"
@@ -18,6 +19,9 @@ volatile const char * IDENT_PA_XML_IO_C="$Id: pa_xml_io.C,v 1.50 2026/10/28 22:0
 #include "pa_request.h"
 
 THREAD_LOCAL HashStringBool* xml_dependencies = NULL; // every TLS should be referenced elsewhere, or GC will collect it
+
+THREAD_LOCAL uint pa_xml_deny = XML_PARSER_CALLS | XML_EXTERNAL | XML_FILE_WRITE;
+static THREAD_LOCAL bool loading_dtd = false; // set by pa_xmlLoader before each load, so needs no restoring
 
 static void add_dependency(const char *url) { 
 	if(xml_dependencies) // do we need to monitor now?
@@ -60,6 +64,44 @@ struct MemoryStream : public PA_Allocated {
 };
 #endif
 
+static void* access_denied(const char* message) {
+	if(!xmlHaveGenericErrors()) // xmlFileOpenWrite is called twice, with unescaped and original name
+		xmlGenericError(xmlGenericErrorContext, "%s\n", message);
+	return 0;
+}
+
+static xmlExternalEntityLoader default_loader;
+
+static xmlParserInput* pa_xmlLoader(const char* url, const char* id, xmlParserCtxt* ctxt) {
+	loading_dtd=ctxt && ctxt->inSubset==2;
+
+	uint deny=pa_xml_deny;
+	if(deny & XML_ALLOW_ONCE)
+		pa_xml_deny=0;
+	xmlParserInput* result=default_loader(url, id, ctxt);
+	pa_xml_deny=deny & ~XML_ALLOW_ONCE;
+	return result;
+}
+
+static bool is_external(const char* afilename) {
+#ifdef WIN32
+	if((afilename[0]=='/' || afilename[0]=='\\') && (afilename[1]=='/' || afilename[1]=='\\')) // \\server\share
+		return true;
+#endif
+	return afilename[0] && afilename[1]!=':' && strstr(afilename, "://");
+}
+
+/// file:/path, file:///path, file://localhost/path -> /path
+static const char* skip_file_scheme(const char* afilename) {
+	if(!strncmp(afilename, "file://", 7)) {
+		const String* path=file_uri_to_path(*new String(afilename));
+		return path ? path->cstr() : afilename+7;
+	}
+	if(!strncmp(afilename, "file:/", 6))
+		return is_os_absolute_path(afilename+6) ? afilename+6 : afilename+5;
+	return afilename;
+}
+
 static int xmlFileMatchMonitor(const char* /*file_spec_cstr*/) {
 	return 1; // always intercept, causing xmlFileOpenMonitor to be called
 }
@@ -89,15 +131,17 @@ static void *xmlFileOpenMonitor(const char* afilename) {
 		afilename=pa_strcat(document_root, &afilename[16]);
 	} else {
 		if(strncmp(afilename, "http://", 7)) {
-			if(!strncmp(afilename, "file://", 7)) {
-				afilename+=7 /*strlen("file://")*/;
-#ifdef WIN32
-				if(afilename[0]=='/' && afilename[1] && afilename[2]==':' && afilename[3]=='/') {
-					// skip leading slash for absolute path file:///C:/path/to/file
-					afilename++;
-				}
-#endif
-			} else if(afilename[0] && afilename[1]!=':' && strstr(afilename, "://")) {
+			afilename=skip_file_scheme(afilename);
+			if(strchr(afilename, '%') && !entry_exists(afilename)) // relative URIs are escaped by the library
+				afilename=xmlURIUnescapeString(afilename, 0, 0);
+		}
+		if(is_external(afilename)) {
+			if(pa_xml_deny & XML_EXTERNAL) {
+				if(loading_dtd) // the document usually can be parsed without it
+					return new MemoryStream("");
+				return access_denied("external resources are disabled, use $.external(true) option to enable");
+			}
+			if(strncmp(afilename, "http://", 7)) {
 				pa_xmlStopMonitoringDependencies();
 				return 0; // plug out [do not handle other prefixes]
 			}
@@ -115,7 +159,7 @@ static void *xmlFileOpenMonitor(const char* afilename) {
 			false /*don't transcode result because it must be fit with @encoding value!*/);
 	} catch(const Exception& e) {
 		if(strcmp(e.type(), "file.missing")==0)
-			return 0; // let the library try that and report an error properly
+			return 0; // let the library report an error properly
 
 		buf=e.comment();
 	} catch(...) {
@@ -130,6 +174,9 @@ static int xmlFileMatchMethod(const char* filename) {
 
 /// parser://method/param/here -> ^MAIN:method[/params/here]
 static void *xmlFileOpenMethod (const char* afilename) {
+	if(pa_xml_deny & XML_PARSER_CALLS)
+		return access_denied("parser:// calls are disabled, use $.parser-calls(true) option to enable");
+
 	const char* buf;
 	try {
 		Request& r=pa_thread_request();
@@ -175,7 +222,36 @@ static int pa_xmlFileCloseMethod (void* /*context*/) {
 	return 0;
 }
 
+static int xmlFileMatchWrite(const char* /*file_spec_cstr*/) {
+	return 1; // always intercept, causing xmlFileOpenWrite to be called
+}
+
+/// exsl:document and others
+static void *xmlFileOpenWrite(const char* afilename) {
+	if(pa_xml_deny & XML_FILE_WRITE)
+		return access_denied("writing files is disabled, use $.file-write(true) option to enable");
+	FILE* result=pa_fopen(skip_file_scheme(afilename), "wb");
+	return result ? result : access_denied(strerror(errno));
+}
+
+static int pa_xmlFileWriteMethod(void* context, const char* buffer, int len) {
+	return fwrite(buffer, 1, len, (FILE*)context);
+}
+
+static int pa_xmlFileCloseWriteMethod(void* context) {
+	return fclose((FILE*)context);
+}
+
 void pa_xml_io_init() {
+	// remove default callbacks to prevent the library from opening files by itself, bypassing safe mode
+	xmlCleanupInputCallbacks();
+	xmlCleanupOutputCallbacks();
+
+	default_loader=xmlGetExternalEntityLoader();
+	xmlSetExternalEntityLoader(pa_xmlLoader);
+
+	xmlRegisterOutputCallbacks(xmlFileMatchWrite, xmlFileOpenWrite, pa_xmlFileWriteMethod, pa_xmlFileCloseWriteMethod);
+
 	// file open monitorer [for xslt cacher]
 	// safe mode checker, always fail match, but checks non-"://" there
 	xmlRegisterInputCallbacks(xmlFileMatchMonitor, xmlFileOpenMonitor, pa_xmlFileReadMethod, pa_xmlFileCloseMethod);

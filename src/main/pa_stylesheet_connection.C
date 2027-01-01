@@ -11,7 +11,7 @@
 #include "pa_stylesheet_connection.h"
 #include "pa_xml_exception.h"
 
-volatile const char * IDENT_PA_STYLESHEET_CONNECTION_C="$Id: pa_stylesheet_connection.C,v 1.16 2026/04/25 13:38:46 moko Exp $" IDENT_PA_STYLESHEET_CONNECTION_H;
+volatile const char * IDENT_PA_STYLESHEET_CONNECTION_C="$Id: pa_stylesheet_connection.C,v 1.17 2027/01/01 20:39:32 moko Exp $" IDENT_PA_STYLESHEET_CONNECTION_H;
 
 void Stylesheet_connection::load(time_t new_disk_time) {
 	xsltStylesheet *nstylesheet;
@@ -20,6 +20,7 @@ void Stylesheet_connection::load(time_t new_disk_time) {
 		{
 			int saved=xmlDoValidityCheckingDefaultValue;
 			xmlDoValidityCheckingDefaultValue=0;
+			Temp_xml_deny temp(pa_xml_deny | XML_ALLOW_ONCE);
 			nstylesheet=xsltParseStylesheetFile(BAD_CAST ffile_spec.cstr());
 			xmlDoValidityCheckingDefaultValue = saved;
 		}

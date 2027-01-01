@@ -25,10 +25,11 @@
 #include "pa_charset.h"
 #include "pa_vfile.h"
 #include "pa_xml_exception.h"
+#include "pa_xml_io.h"
 #include "xnode.h"
 #include "pa_charsets.h"
 
-volatile const char * IDENT_XDOC_C="$Id: xdoc.C,v 1.213 2026/12/26 19:08:54 moko Exp $";
+volatile const char * IDENT_XDOC_C="$Id: xdoc.C,v 1.214 2027/01/01 20:39:32 moko Exp $";
 
 // defines
 
@@ -331,6 +332,29 @@ static void _importNode(Request& r, MethodParams& params) {
 	writeNode(r, vdoc, node);
 }
 
+static uint xml_deny(Request& r, HashStringValue* options, bool is_transform=false, const String** uri=0) {
+	uint deny=is_transform ? XML_FILE_WRITE : XML_PARSER_CALLS | XML_EXTERNAL;
+	if(options) {
+		for(HashStringValue::Iterator i(*options); i; i.next() ) {
+			String::Body key=i.key();
+			uint flag;
+			if(key == "parser-calls") {
+				flag=XML_PARSER_CALLS;
+			} else if(key == "external") {
+				flag=XML_EXTERNAL;
+			} else if(key == "file-write" && is_transform) {
+				flag=XML_FILE_WRITE;
+			} else if(key == "uri" && uri) {
+				*uri=&r.process(*i.value()).as_string();
+				continue;
+			} else
+				throw Exception(PARSER_RUNTIME, 0, CALLED_WITH_INVALID_OPTION);
+			deny=r.process(*i.value()).as_bool() ? deny & ~flag : deny | flag;
+		}
+	}
+	return deny;
+}
+
 #define XML_PARSE_OPTIONS (XML_PARSE_DTDLOAD | XML_PARSE_NOENT | XML_PARSE_HUGE)
 
 static void _create(Request& r, MethodParams& params) {
@@ -338,6 +362,12 @@ static void _create(Request& r, MethodParams& params) {
 	VXdoc& vdoc=GET_SELF(r, VXdoc);
 
 	Value& param=params[params.count()-1];
+	const String* uri=0;
+	HashStringValue* options=0;
+	if(params.count()>1) // [options] or [URI]
+		if(!(options=params[0].get_hash()))
+			uri=&params.as_string(0, "URI must be string");
+	uint deny=xml_deny(r, options, false /*is_transform*/, &uri);
 	xmlDoc* xmldoc;
 	bool set_encoding=false;
 	if(param.get_junction()) { // {<?xml?>...}
@@ -345,6 +375,7 @@ static void _create(Request& r, MethodParams& params) {
 		const String& xml=r.process_to_string(param);
 		String::Body sbody=xml.cstr_to_string_body_untaint(String::L_XML, r.connection(false), &r.charsets);
 
+		Temp_xml_deny temp(deny);
 		xmldoc=xmlReadMemory(sbody.cstr(), sbody.length(), NULL, NULL, XML_PARSE_OPTIONS);
 
 		if(!xmldoc || xmlHaveGenericErrors())
@@ -369,6 +400,7 @@ static void _create(Request& r, MethodParams& params) {
 			// must be last action in if, see after if}
 		} else {
 			VFile* vfile=param.as_vfile();
+			Temp_xml_deny temp(deny);
 			xmldoc=xmlReadMemory(vfile->value_ptr(), vfile->value_size(), NULL, NULL, XML_PARSE_OPTIONS);
 			if(!xmldoc || xmlHaveGenericErrors())
 				throw XmlException(0, r);
@@ -380,10 +412,9 @@ static void _create(Request& r, MethodParams& params) {
 	
 	// URI 
 	const char* URI_cstr;
-	if(params.count()>1) { // absolute(param)
-		const String& URI=params.as_string(0, "URI must be string");
-		URI_cstr=r.full_disk_path(URI, PA_ALLOW_ALL).cstr();
-	} else // default = disk path to requested document
+	if(uri) // absolute(param)
+		URI_cstr=r.full_disk_path(*uri, PA_ALLOW_ALL).cstr();
+	else // default = disk path to requested document
 		URI_cstr=r.request_info.path_translated;
 	if(URI_cstr)
 		xmldoc->URL=source_charset.transcode_buf2xchar(URI_cstr, strlen(URI_cstr));
@@ -408,7 +439,8 @@ static void _load(Request& r, MethodParams& params) {
 		uri_cstr=uri->taint_cstr(String::L_AS_IS); // leave as-is for xmlParseFile to handle
 	}
 
-	/// @todo!! add SAFE MODE!!
+	uint deny=xml_deny(r, params.count()>1 ? params.as_hash(1) : 0);
+	Temp_xml_deny temp(deny | XML_ALLOW_ONCE);
 	xmlDoc* xmldoc=xmlReadFile(uri_cstr, NULL, XML_PARSE_OPTIONS);
 	if(!xmldoc || xmlHaveGenericErrors())
 		throw XmlException(uri, r);
@@ -629,6 +661,9 @@ static void _transform(Request& r, MethodParams& params) {
 			transform_params[hash->count()*2]=0;
 		}
 
+	uint deny=xml_deny(r, params.count()>2 ? params.as_hash(2) : 0, true /*is_transform*/);
+	Temp_xml_deny temp(deny);
+
 	VXdoc* result;
 	if(VXdoc *vxdoc=dynamic_cast<VXdoc*>(&params[0])) { // stylesheet (xdoc)
 		xmlDoc& stylesheetdoc=vxdoc->get_xmldoc();
@@ -700,12 +735,14 @@ MXdoc::MXdoc(): MXnode(XDOC_CLASS_NAME) {
 	// ^xdoc::create{qualifiedName}
 	// ^xdoc::create[<some>xml</some>]
 	// ^xdoc::create[URI][<some>xml</some>]
+	// ^xdoc::create[ $.uri[URI] $.parser-calls(false) $.external(false) ][<some>xml</some>]
 	add_native_method("create", Method::CT_DYNAMIC, _create, 1, 2);	
 	// for backward compatibility with <=v 1.82 2002/01/31 11:51:46 paf
 	add_native_method("set", Method::CT_DYNAMIC, _create, 1, 1);
 
 	// ^xdoc::load[some.xml]
-	add_native_method("load", Method::CT_DYNAMIC, _load, 1, 1);
+	// ^xdoc::load[some.xml; $.parser-calls(false) $.external(false) ]
+	add_native_method("load", Method::CT_DYNAMIC, _load, 1, 2);
 
 	// ^xdoc.save[some.xml]
 	// ^xdoc.save[some.xml;options hash]
@@ -721,7 +758,8 @@ MXdoc::MXdoc(): MXnode(XDOC_CLASS_NAME) {
 
 	// ^xdoc.transform[stylesheet file_name/xdoc]
 	// ^xdoc.transform[stylesheet file_name/xdoc;params hash]
-	add_native_method("transform", Method::CT_DYNAMIC, _transform, 1, 2);
+	// ^xdoc.transform[stylesheet file_name/xdoc;params hash; $.parser-calls(true) $.external(true) $.file-write(false) ]
+	add_native_method("transform", Method::CT_DYNAMIC, _transform, 1, 3);
 
 }
 
