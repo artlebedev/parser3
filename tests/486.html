@@ -25,3 +25,33 @@ $d[^xdoc::create{<?xml version="1.0"?>
 $y[^d.documentElement.appendChild[^d.createElementNS[urn:n;y]]]
 $z[^d.documentElement.appendChild[^d.createElementNS[;z]]]
 5. $y.namespaceURI [$z.namespaceURI] ^eval(^d.getElementsByTagNameNS[urn:n;*])
+
+6. nodes freed by the library can still be used
+
+$d[^xdoc::create{<r a="1" b="2"><e/> <e/>text</r>}]
+$r[$d.documentElement]
+$new[^d.createTextNode[new]]
+$joined[^r.insertBefore[$new;$r.lastChild]]
+text joined with the next one: $new.nodeValue, $joined.nodeValue
+
+$end[^d.createTextNode[end]]
+$joined[^r.appendChild[$end]]
+text joined with the previous one: $end.nodeValue, $joined.nodeValue
+
+$a[^r.getAttributeNode[a]]
+^r.removeAttribute[a]
+removed attribute: $a.nodeName=$a.nodeValue
+
+$b[$r.attributes.b.firstChild]
+^r.setAttribute[b;3]
+replaced attribute value: $b.nodeValue, $r.attributes.b.nodeValue
+
+$space[$r.firstChild.nextSibling]
+$html[^d.transform[^xdoc::create{<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0"><xsl:strip-space elements="*"/></xsl:stylesheet>}]]
+space stripped by the stylesheet: "$space.nodeValue"
+
+$e[$r.firstChild]
+$r.nodeValue[content]
+replaced element content: $e.nodeName
+$back[^r.appendChild[$e]]
+and appended back: ^taint[as-is][^d.string[ $.omit-xml-declaration[yes] ]]

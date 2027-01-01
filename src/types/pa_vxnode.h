@@ -8,7 +8,7 @@
 #ifndef PA_VXNODE_H
 #define PA_VXNODE_H
 
-#define IDENT_PA_VXNODE_H "$Id: pa_vxnode.h,v 1.52 2026/04/25 13:38:46 moko Exp $"
+#define IDENT_PA_VXNODE_H "$Id: pa_vxnode.h,v 1.53 2027/01/01 21:44:46 moko Exp $"
 
 #include "classes.h"
 #include "pa_common.h"
@@ -50,17 +50,20 @@ public: // Value
 public: // usage
 
 	VXnode(xmlNode& anode) : 
-		fnode(anode) {}
+		fnode(&anode) {}
 
 public: // VXnode
 
 	virtual xmlNode& get_xmlnode() { 
-		return fnode; 
+		return *fnode; 
 	}
 
+	/// called before the library frees the node: $node gets its own copy
+	void node_freed();
+
 	virtual VXdoc& get_vxdoc() {
-		assert(fnode.doc);
-		VXdoc* result=static_cast<VXdoc*>(fnode.doc->_private);
+		assert(fnode->doc);
+		VXdoc* result=static_cast<VXdoc*>(fnode->doc->_private);
 		assert(result);
 		return *result;
 	}
@@ -69,7 +72,7 @@ public: // VXnode
 
 private:
 
-	xmlNode& fnode;
+	xmlNode* fnode;
 };
 
 #endif

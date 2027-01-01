@@ -16,7 +16,7 @@
 #include "pa_charset.h"
 #include "pa_xml_exception.h"
 
-volatile const char * IDENT_PA_VXNODE_C="$Id: pa_vxnode.C,v 1.66 2026/12/14 05:05:45 moko Exp $" IDENT_PA_VXNODE_H;
+volatile const char * IDENT_PA_VXNODE_C="$Id: pa_vxnode.C,v 1.67 2027/01/01 21:44:46 moko Exp $" IDENT_PA_VXNODE_H;
 
 Request_charsets& VXnode::charsets() { 
 	return get_vxdoc().charsets();
@@ -161,6 +161,12 @@ Value* VXnode::get_element(const String& aname) {
 	}
 	
 	return bark("%s field not found", &aname);
+}
+
+void VXnode::node_freed() {
+	xmlNode* copy=xmlDocCopyNode(fnode, fnode->doc, 1 /*recursive*/);
+	copy->_private=this;
+	fnode=copy;
 }
 
 const VJunction* VXnode::put_element(const String& aname, Value* avalue)

@@ -1,8 +1,16 @@
 Content-Type: text/html
-Content-Length: 96
+Content-Length: 404
 
 1. document 3, node 2
 2. a:k removed, b:k removed
 3. plain plain, xl xl
 4. a&b c<d
 5. urn:n [] 2
+6. nodes freed by the library can still be used
+text joined with the next one: new, newtext
+text joined with the previous one: end, newtextend
+removed attribute: a=1
+replaced attribute value: 2, 3
+space stripped by the stylesheet: " "
+replaced element content: e
+and appended back: <r b="3">content<e/></r>

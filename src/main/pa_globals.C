@@ -20,6 +20,7 @@ extern "C" {
 #include "pa_socks.h"
 #include "pa_sapi.h"
 #include "pa_xml_io.h"
+#include "pa_vxnode.h"
 #include "pa_common.h"
 #include "pa_symbols.h"
 
@@ -28,7 +29,7 @@ extern "C" {
 #include "ltdl.h"
 #include "pa_vregex.h"
 
-volatile const char * IDENT_PA_GLOBALS_C="$Id: pa_globals.C,v 1.224 2026/10/30 00:58:04 moko Exp $" IDENT_PA_GLOBALS_H IDENT_PA_SAPI_H;
+volatile const char * IDENT_PA_GLOBALS_C="$Id: pa_globals.C,v 1.225 2027/01/01 21:44:46 moko Exp $" IDENT_PA_GLOBALS_H IDENT_PA_SAPI_H;
 
 // defines
 
@@ -162,6 +163,13 @@ static void* pa_gc_malloc_atomic_nonull(size_t size) {
 
 static void* pa_gc_realloc_nonull(void* ptr, size_t size) { 
 	return check(GC_REALLOC(ptr, size), "reallocate XML memory", size);
+}
+
+// the library frees nodes when it joins texts, replaces attribute value, strips spaces, etc.
+static void xml_node_freed(xmlNode* node) {
+	// _private is set in VXdoc::wrap, in documents libxslt stores its own data there
+	if(node->_private && node->type!=XML_DOCUMENT_NODE && node->type!=XML_HTML_DOCUMENT_NODE)
+		static_cast<VXnode*>(node->_private)->node_freed();
 }
 
 static void pa_gc_free_maybeignore(void* ptr) {
@@ -298,9 +306,13 @@ void pa_globals_init() {
 	// regretfully this not only replaces entities on parse, but also on generate	xmlSubstituteEntitiesDefault(1);
 	// never switched this on xmlIndentTreeOutput=1;
 
+	xsltSetGenericErrorFunc(0, xmlParserGenericErrorFunc);      // global in libxslt, for all threads
+
 	xmlSetGenericErrorFunc(0, xmlParserGenericErrorFunc);       // for the main thread
 	xmlThrDefSetGenericErrorFunc(0, xmlParserGenericErrorFunc); // for the future threads
-	xsltSetGenericErrorFunc(0, xmlParserGenericErrorFunc);      // global in libxslt, for all threads
+
+	xmlDeregisterNodeDefault(xml_node_freed);       // for the main thread
+	xmlThrDefDeregisterNodeDefault(xml_node_freed); // for the future threads
 
 //	FILE *f=fopen("xslt.log", "wt");
 //	xsltSetGenericDebugFunc(f/*stderr*/, 0);
