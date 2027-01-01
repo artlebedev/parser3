@@ -15,7 +15,7 @@
 
 #include "pa_httpd.h"
 
-volatile const char * IDENT_MOD_PARSER3_C="$Id: mod_parser3.c,v 1.26 2026/04/25 13:38:46 moko Exp $" IDENT_PA_HTTPD_H;
+volatile const char * IDENT_MOD_PARSER3_C="$Id: mod_parser3.c,v 1.27 2027/01/01 00:50:34 moko Exp $" IDENT_PA_HTTPD_H;
 
 #define PARSER3_HANDLER "parser3-handler"
 
@@ -247,7 +247,7 @@ void pa_ap_log_rerror(const char *file, int line, int level, const pa_request_re
 #if (AP_SERVER_MAJORVERSION_NUMBER == 2) && (AP_SERVER_MINORVERSION_NUMBER >= 4)
 			APLOG_MODULE_INDEX,
 #endif
-			level,
+			level & PA_APLOG_LEVELMASK, // PA_APLOG_NOERRNO is a part of the level for Apache 2.4
 #ifdef STANDARD20_MODULE_STUFF
 			0,
 #endif
