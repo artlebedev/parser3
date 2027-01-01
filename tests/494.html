@@ -1,0 +1,75 @@
+@main[]
+$document[^xdoc::create{<r>test</r>}]
+
+Parser method called by the document:
+by default - ^show{^xdoc::create{^entity[parser://method/param]}}
+parser-calls(true) - ^show{^xdoc::create[ $.parser-calls(true) ]{^entity[parser://method/param]}}
+address in the code - ^show{^xdoc::load[parser://method/param]}
+
+External resource in the document:
+by default - ^show{^xdoc::create{^entity[http://127.0.0.1:1/]}}
+external(true) - ^show{^xdoc::create[ $.external(true) ]{^entity[http://127.0.0.1:1/]}}(22)
+external DTD is skipped - ^show{^xdoc::create{<!DOCTYPE r SYSTEM "http://127.0.0.1:1/"><r>text</r>}}
+
+Parser method called by the stylesheet:
+by default - ^show{^document.transform[^read[parser://method/param]]}
+parser-calls(false) - ^show{^document.transform[^read[parser://method/param];; $.parser-calls(false) ]}
+address in the code - ^show{^document.transform[parser://style;; $.parser-calls(false) ]}
+
+relative to the URI - ^show{^document.transform[^xdoc::create[ $.uri[parser://styles/dir/] ]{^stylesheet[;<xsl:import href="some.xsl"/>]}]}
+
+External resource in the stylesheet:
+external(false) - ^show{^document.transform[^read[http://127.0.0.1:1/];; $.external(false) ]}
+
+File written by the stylesheet:
+by default - ^show{^document.transform[^write[494.tmp]]}^if(-f "494.tmp"){written}
+file-write(true) - ^write-file[494.tmp]
+with the scheme - ^write-file[file://$request:document-root/tests/494.tmp]
+escaped name - ^write-file[4%394.tmp]
+
+File read by the document:
+file:/ - ^show{^xdoc::create{^entity[file:$request:document-root/tests/161_utf8.txt]}}
+file://localhost/ - ^show{^xdoc::create{^entity[file://localhost$request:document-root/tests/161_utf8.txt]}}
+escaped name - ^show{^xdoc::create{^entity[$request:document-root/tests/1%361_utf8.txt]}}
+system file in safe mode - ^if(^env:PARSER_VERSION.pos[safe-mode]<0){parser is in safe mode}{^show{^xdoc::create{^entity[file:/etc/group]}}(22)}
+
+@entity[uri]
+<!DOCTYPE r [ <!ENTITY x SYSTEM "$uri"> ]><r>&x^;</r>
+
+@method[param]
+<r>called with $param</r>
+
+@style[param]
+^stylesheet[<out>address in the code</out>]
+
+@styles[param]
+^stylesheet[<out>import of $param</out>]
+
+@read[uri]
+$result[^xdoc::create{^stylesheet[<out><xsl:value-of select="document('$uri')"/></out>]}]
+
+@write[uri]
+$result[^xdoc::create{^stylesheet[<exsl:document href="$uri" omit-xml-declaration="yes"><r><xsl:value-of select="."/></r></exsl:document>]}]
+
+@stylesheet[body;import]
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:exsl="http://exslt.org/common" extension-element-prefixes="exsl" version="1.0">
+$import
+^if(def $body){<xsl:template match="/">$body</xsl:template>}
+</xsl:stylesheet>
+
+@write-file[uri]
+$new[^document.transform[^write[$uri];; $.file-write(true) ]]
+$file[^file::load[text;494.tmp]] ^taint[as-is;$file.text]
+^file:delete[494.tmp]
+
+@show[code;limit]
+^try{
+	$x[$code]
+	$text[^x.transform[^xdoc::create{^stylesheet[<t><xsl:value-of select="."/></t>]}]]
+	$text[$text.documentElement.firstChild.nodeValue]
+	^text.left(^if($limit){$limit}{80})
+}{
+	$exception.handled(1)
+	$lines[^exception.comment.split[^#0A;h]]
+	^lines.0.left(80)
+}

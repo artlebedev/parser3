@@ -1,0 +1,31 @@
+Content-Type: text/html
+Content-Length: 1149
+
+Parser method called by the document:
+by default - parser:// calls are disabled, use $.parser-calls(true) option to enable
+parser-calls(true) - called with /param
+address in the code - called with /param
+External resource in the document:
+by default - external resources are disabled, use $.external(true) option to enable
+external(true) - cannot connect to host
+external DTD is skipped - text
+Parser method called by the stylesheet:
+by default - called with /param
+parser-calls(false) - parser:// calls are disabled, use $.parser-calls(true) option to enable
+address in the code - address in the code
+relative to the URI - import of /dir/some.xsl
+External resource in the stylesheet:
+external(false) - external resources are disabled, use $.external(true) option to enable
+File written by the stylesheet:
+by default - writing files is disabled, use $.file-write(true) option to enable
+file-write(true) - <r>test</r>
+
+with the scheme - <r>test</r>
+
+escaped name - <r>test</r>
+
+File read by the document:
+file:/ - проверка
+file://localhost/ - проверка
+escaped name - проверка
+system file in safe mode - parser is in safe mode
