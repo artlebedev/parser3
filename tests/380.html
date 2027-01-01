@@ -11,3 +11,5 @@ $f[^file::load[binary;$name; $.offset(20000) $.limit(1000) ]]
 
 $f[^file::load[binary;http://www.parser.ru/_/tests/394.dat; $.method[HEAD] ]]
 HEAD of a file over the limit: $f.size vs $f.CONTENT-LENGTH
+
+A page without Content-Length over the limit: ^try{ $f[^file::load[text;http://www.parser.ru/]] $f.size }{ $exception.handled(1) ^exception.comment.match[size of \d+][]{size of N} }
