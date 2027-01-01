@@ -18,7 +18,7 @@
 #include <netinet/tcp.h> // for TCP_NODELAY
 #endif
 
-volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.162 2026/12/31 18:24:52 moko Exp $" IDENT_PA_HTTP_H; 
+volatile const char * IDENT_PA_HTTP_C="$Id: pa_http.C,v 1.163 2027/01/01 13:38:05 moko Exp $" IDENT_PA_HTTP_H; 
 
 // defines
 
@@ -303,6 +303,9 @@ int HTTP_response::read_response(SOCKET sock, bool fail_on_status_ne_200) {
 				break;
 			}
 		}
+
+		if(state==HTTP_BODY)
+			check_file_size(length-body_offset, 0); // can be without Content-Length or longer
 	}
 
 	if(state==HTTP_STATUS_CODE)
