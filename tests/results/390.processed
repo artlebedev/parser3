@@ -1,5 +1,5 @@
 Content-Type: text/html
-Content-Length: 2296
+Content-Length: 2481
 
 image code coverage tests:
 1. 2. 3. 4. 5. Exception type: ,
@@ -44,3 +44,8 @@ Comment: cannot open '/-real-path-was-here-/no-such-file.gif'
 19. Exception type: image.format,
 Source: 390.html,
 Comment: is not in GIF format
+20. outside of the copied image: 255
+and resampled: 255
+21. Exception type: parser.runtime,
+Source: create,
+Comment: content size of 900000000 bytes exceeds the limit (536870912 bytes)

@@ -26,7 +26,7 @@
 #include "pa_table.h"
 #include "pa_charsets.h"
 
-volatile const char * IDENT_IMAGE_C="$Id: image.C,v 1.203 2026/12/22 19:24:29 moko Exp $";
+volatile const char * IDENT_IMAGE_C="$Id: image.C,v 1.204 2027/01/02 02:44:24 moko Exp $";
 
 // defines
 
@@ -1130,12 +1130,17 @@ static void _html(Request& r, MethodParams& params) {
 	r.write(tag);
 }
 
-/// @test wrap FILE to auto-object
 static gdImage* load(Request& r, const String& file_name){
 	const char* file_name_cstr=r.full_disk_path(file_name).taint_cstr(String::L_FILE_SPEC);
 	if(FILE *f=pa_fopen(file_name_cstr, "rb")) {
 		gdImage* image=new gdImage;
-		bool ok=image->CreateFromGif(f);
+		bool ok;
+		try {
+			ok=image->CreateFromGif(f);
+		} catch(...) { // too big
+			fclose(f);
+			rethrow;
+		}
 		fclose(f);
 		if(!ok)
 			throw Exception(IMAGE_FORMAT, &file_name, "is not in GIF format");

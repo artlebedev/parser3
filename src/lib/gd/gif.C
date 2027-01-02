@@ -16,13 +16,16 @@
 
 #include "gif.h"
 #include "mtables.h"
+#include "pa_file.h"
 
-volatile const char * IDENT_GIF_C="$Id: gif.C,v 1.15 2026/12/10 21:18:57 moko Exp $" IDENT_GIF_H;
+volatile const char * IDENT_GIF_C="$Id: gif.C,v 1.16 2027/01/02 02:44:24 moko Exp $" IDENT_GIF_H;
 
 //static void BrushApply(int x, int y);
 //static void TileApply(int x, int y);
 
 void gdImage::Create(int asx, int asy) {
+	check_file_size((uint64_t)asx*asy, 0); // a byte per pixel
+
 	sx = asx;
 	sy = asy;
 
@@ -616,7 +619,7 @@ void gdImage::Copy(gdImage& dst, int dstX, int dstY, int srcX, int srcY, int w, 
 			int nc;
 			c = GetPixel(x, y);
 			/* Added 7/24/95: support transparent copies */
-			if (GetTransparent() == c) {
+			if (c < 0 /* outside of the source */ || c == GetTransparent()) {
 				tox++;
 				continue;
 			}
@@ -734,7 +737,7 @@ void gdImage::CopyResampled(gdImage& dst,
 						(int) sx,
 						(int) sy);
 					// fix added 20020116 by paf to support transparent src
-					if (p!=srcTransparent) {
+					if (p >= 0 && p!=srcTransparent) {
 						transparent = false;
 						red += Red (p) * pcontribution;
 						green += Green (p) * pcontribution;

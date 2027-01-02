@@ -47,6 +47,11 @@ $i[^image::create(100;100)]
 18. $s[^try-catch{ ^image::load[no-such-file.gif] }] ^s.match[[^^']+/][]{/-real-path-was-here-/}]
 19. ^try-catch{ ^image::load[390.html] }
 
+20. $mark[^image::load[103mark.gif]]
+    $ii[^image::create(40;40)] ^ii.bar(0;0;40;40;255) ^ii.copy[$mark](0;0;40;40;0;0) outside of the copied image: ^ii.pixel(39;39)
+    $ii[^image::create(40;40)] ^ii.bar(0;0;40;40;255) ^ii.copy[$mark](0;0;40;40;0;0;40;40) and resampled: ^ii.pixel(39;39)
+21. ^try-catch{ ^image::create(30000;30000) }
+
 @replace_region[]
 ^table::create{x	y
 60	5
