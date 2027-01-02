@@ -29,7 +29,7 @@
 #include "xnode.h"
 #include "pa_charsets.h"
 
-volatile const char * IDENT_XDOC_C="$Id: xdoc.C,v 1.214 2027/01/01 20:39:32 moko Exp $";
+volatile const char * IDENT_XDOC_C="$Id: xdoc.C,v 1.215 2027/01/02 00:44:57 moko Exp $";
 
 // defines
 
@@ -368,6 +368,7 @@ static void _create(Request& r, MethodParams& params) {
 		if(!(options=params[0].get_hash()))
 			uri=&params.as_string(0, "URI must be string");
 	uint deny=xml_deny(r, options, false /*is_transform*/, &uri);
+	xmlChar* URL=uri ? r.transcode(String::Body(r.full_disk_path(*uri, PA_ALLOW_ALL).cstr())) : 0;
 	xmlDoc* xmldoc;
 	bool set_encoding=false;
 	if(param.get_junction()) { // {<?xml?>...}
@@ -376,7 +377,7 @@ static void _create(Request& r, MethodParams& params) {
 		String::Body sbody=xml.cstr_to_string_body_untaint(String::L_XML, r.connection(false), &r.charsets);
 
 		Temp_xml_deny temp(deny);
-		xmldoc=xmlReadMemory(sbody.cstr(), sbody.length(), NULL, NULL, XML_PARSE_OPTIONS);
+		xmldoc=xmlReadMemory(sbody.cstr(), sbody.length(), (const char*)URL, NULL, XML_PARSE_OPTIONS);
 
 		if(!xmldoc || xmlHaveGenericErrors())
 			throw XmlException(0, r);
@@ -401,7 +402,7 @@ static void _create(Request& r, MethodParams& params) {
 		} else {
 			VFile* vfile=param.as_vfile();
 			Temp_xml_deny temp(deny);
-			xmldoc=xmlReadMemory(vfile->value_ptr(), vfile->value_size(), NULL, NULL, XML_PARSE_OPTIONS);
+			xmldoc=xmlReadMemory(vfile->value_ptr(), vfile->value_size(), (const char*)URL, NULL, XML_PARSE_OPTIONS);
 			if(!xmldoc || xmlHaveGenericErrors())
 				throw XmlException(0, r);
 		}
@@ -411,13 +412,10 @@ static void _create(Request& r, MethodParams& params) {
 	vdoc.set_xmldoc(r.charsets, *xmldoc); 
 	
 	// URI 
-	const char* URI_cstr;
-	if(uri) // absolute(param)
-		URI_cstr=r.full_disk_path(*uri, PA_ALLOW_ALL).cstr();
-	else // default = disk path to requested document
-		URI_cstr=r.request_info.path_translated;
-	if(URI_cstr)
-		xmldoc->URL=source_charset.transcode_buf2xchar(URI_cstr, strlen(URI_cstr));
+	if(URL) // absolute(param)
+		xmldoc->URL=URL;
+	else if(r.request_info.path_translated) // default = disk path to requested document, set after parsing to avoid displaying in errors
+		xmldoc->URL=r.transcode(String::Body(r.request_info.path_translated));
 
 	if(set_encoding) {
 		const char* source_charset_name=source_charset.NAME().cstr();

@@ -5,6 +5,7 @@ Parser method called by the document:
 by default - ^show{^xdoc::create{^entity[parser://method/param]}}
 parser-calls(true) - ^show{^xdoc::create[ $.parser-calls(true) ]{^entity[parser://method/param]}}
 address in the code - ^show{^xdoc::load[parser://method/param]}
+DTD relative to the URI - ^show{^xdoc::create[ $.uri[parser://dtd/dir/] $.parser-calls(true) ]{<!DOCTYPE r SYSTEM "some.dtd"><r>&name^;</r>}}
 
 External resource in the document:
 by default - ^show{^xdoc::create{^entity[http://127.0.0.1:1/]}}
@@ -14,9 +15,10 @@ external DTD is skipped - ^show{^xdoc::create{<!DOCTYPE r SYSTEM "http://127.0.0
 Parser method called by the stylesheet:
 by default - ^show{^document.transform[^read[parser://method/param]]}
 parser-calls(false) - ^show{^document.transform[^read[parser://method/param];; $.parser-calls(false) ]}
-address in the code - ^show{^document.transform[parser://style;; $.parser-calls(false) ]}
+address in the code - $version[first]^show{^document.transform[parser://style;; $.parser-calls(false) ]}
 
 relative to the URI - ^show{^document.transform[^xdoc::create[ $.uri[parser://styles/dir/] ]{^stylesheet[;<xsl:import href="some.xsl"/>]}]}
+the result is not cached - $version[second]^show{^document.transform[parser://style]}
 
 External resource in the stylesheet:
 external(false) - ^show{^document.transform[^read[http://127.0.0.1:1/];; $.external(false) ]}
@@ -39,8 +41,11 @@ system file in safe mode - ^if(^env:PARSER_VERSION.pos[safe-mode]<0){parser is i
 @method[param]
 <r>called with $param</r>
 
+@dtd[param]
+<!ENTITY name "DTD of $param">
+
 @style[param]
-^stylesheet[<out>address in the code</out>]
+^stylesheet[<out>$version stylesheet</out>]
 
 @styles[param]
 ^stylesheet[<out>import of $param</out>]

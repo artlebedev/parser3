@@ -1,10 +1,11 @@
 Content-Type: text/html
-Content-Length: 1149
+Content-Length: 1238
 
 Parser method called by the document:
 by default - parser:// calls are disabled, use $.parser-calls(true) option to enable
 parser-calls(true) - called with /param
 address in the code - called with /param
+DTD relative to the URI - DTD of /dir/some.dtd
 External resource in the document:
 by default - external resources are disabled, use $.external(true) option to enable
 external(true) - cannot connect to host
@@ -12,8 +13,9 @@ external DTD is skipped - text
 Parser method called by the stylesheet:
 by default - called with /param
 parser-calls(false) - parser:// calls are disabled, use $.parser-calls(true) option to enable
-address in the code - address in the code
+address in the code - first stylesheet
 relative to the URI - import of /dir/some.xsl
+the result is not cached - second stylesheet
 External resource in the stylesheet:
 external(false) - external resources are disabled, use $.external(true) option to enable
 File written by the stylesheet:

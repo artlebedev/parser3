@@ -9,7 +9,7 @@
 
 #ifdef XML
 
-volatile const char * IDENT_PA_XML_IO_C="$Id: pa_xml_io.C,v 1.51 2027/01/01 20:39:32 moko Exp $" IDENT_PA_XML_IO_H;
+volatile const char * IDENT_PA_XML_IO_C="$Id: pa_xml_io.C,v 1.52 2027/01/02 00:44:57 moko Exp $" IDENT_PA_XML_IO_H;
 
 #include "libxml/uri.h"
 #include "libxslt/extensions.h"
@@ -141,10 +141,9 @@ static void *xmlFileOpenMonitor(const char* afilename) {
 					return new MemoryStream("");
 				return access_denied("external resources are disabled, use $.external(true) option to enable");
 			}
-			if(strncmp(afilename, "http://", 7)) {
-				pa_xmlStopMonitoringDependencies();
+			pa_xmlStopMonitoringDependencies(); // external stylesheet should not be cached
+			if(strstr(afilename, "://") && strncmp(afilename, "http://", 7))
 				return 0; // plug out [do not handle other prefixes]
-			}
 		}
 		afilename=pa_strdup(afilename);
 	}
@@ -176,6 +175,8 @@ static int xmlFileMatchMethod(const char* filename) {
 static void *xmlFileOpenMethod (const char* afilename) {
 	if(pa_xml_deny & XML_PARSER_CALLS)
 		return access_denied("parser:// calls are disabled, use $.parser-calls(true) option to enable");
+
+	pa_xmlStopMonitoringDependencies(); // stylesheet will not be cached
 
 	const char* buf;
 	try {
