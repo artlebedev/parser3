@@ -12,7 +12,7 @@
 // we are using some pcre_internal.h stuff as well
 #include "../lib/pcre/pa_pcre_internal.h"
 
-volatile const char * IDENT_PA_CHARSET_C="$Id: pa_charset.C,v 1.125 2026/12/14 22:25:05 moko Exp $" IDENT_PA_CHARSET_H;
+volatile const char * IDENT_PA_CHARSET_C="$Id: pa_charset.C,v 1.126 2027/01/02 00:57:08 moko Exp $" IDENT_PA_CHARSET_H;
 
 #ifdef XML
 #include "libxml/xmlmemory.h"
@@ -327,12 +327,8 @@ static int transcodeToUTF8(const XMLByte* srcData, int& srcLen, XMLByte *toFill,
 
 	while(srcPtr<srcEnd) {
 		uint curVal = tables.fromTable[*srcPtr];
-		if(!curVal) {
-			// use the replacement character
-			*outPtr++= '?';
-			srcPtr++;
-			continue;
-		}
+		if(!curVal)
+			curVal='?'; // no such character in the charset
 
 		// Figure out how many bytes we need
 		unsigned int encodedBytes;
