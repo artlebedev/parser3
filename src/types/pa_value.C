@@ -13,7 +13,7 @@
 #include "pa_request.h"
 
 
-volatile const char * IDENT_PA_VALUE_C="$Id: pa_value.C,v 1.54 2026/12/22 00:57:01 moko Exp $" IDENT_PA_VALUE_H IDENT_PA_PROPERTY_H;
+volatile const char * IDENT_PA_VALUE_C="$Id: pa_value.C,v 1.55 2027/01/02 01:14:10 moko Exp $" IDENT_PA_VALUE_H IDENT_PA_PROPERTY_H;
 
 // globals
 
@@ -72,7 +72,7 @@ const String* Value::default_method_2_json_string(Value& default_method, Json_op
 			return options.hash_json_string(get_hash());
 		}
 
-		Value *params[]={new VString(*new String(options.key, String::L_JSON)), options.params ? options.params : VVoid::get()};
+		Value *params[]={new VString(options.key) /*tainted*/, options.params ? options.params : VVoid::get()};
 
 		METHOD_FRAME_ACTION(*method, options.r->method_frame, *this,{
 			frame.store_params(params, 2);
@@ -83,7 +83,7 @@ const String* Value::default_method_2_json_string(Value& default_method, Json_op
 		// specified as method-junction
 		Junction* junction=default_method.get_junction();
 
-		Value *params[]={new VString(*new String(options.key, String::L_JSON)), this, options.params ? options.params : VVoid::get()};
+		Value *params[]={new VString(options.key) /*tainted*/, this, options.params ? options.params : VVoid::get()};
 
 		METHOD_FRAME_ACTION(*junction->method, options.r->method_frame, junction->self,{
 			frame.store_params(params, 3);

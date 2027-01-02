@@ -22,7 +22,7 @@
 #include "pa_vxdoc.h"
 #endif
 
-volatile const char * IDENT_JSON_C="$Id: json.C,v 1.77 2026/12/22 15:49:49 moko Exp $";
+volatile const char * IDENT_JSON_C="$Id: json.C,v 1.78 2027/01/02 01:14:10 moko Exp $";
 
 // class
 
@@ -689,7 +689,7 @@ const String& value_json_string(String::Body key, Value& v, Json_options& option
 			HashStringValue* params_hash=options.params && options.indent ? options.params->get_hash() : NULL;
 			Temp_hash_value<HashStringValue, Value*> indent(params_hash, sindent, new VString(*new String(options.indent, String::L_AS_IS)));
 
-			Value *params[]={new VString(*new String(key, String::L_JSON)), &v, options.params ? options.params : VVoid::get()};
+			Value *params[]={new VString(key) /*tainted*/, &v, options.params ? options.params : VVoid::get()};
 
 			METHOD_FRAME_ACTION(*junction->method, options.r->method_frame, junction->self, {
 				frame.store_params(params, 3);

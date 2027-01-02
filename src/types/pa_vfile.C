@@ -13,7 +13,7 @@
 #include "pa_charsets.h"
 #include "pa_request.h"
 
-volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.108 2026/12/26 20:11:33 moko Exp $" IDENT_PA_VFILE_H;
+volatile const char * IDENT_PA_VFILE_C="$Id: pa_vfile.C,v 1.109 2027/01/02 01:14:10 moko Exp $" IDENT_PA_VFILE_H;
 
 // externs
 
@@ -165,7 +165,7 @@ void VFile::set_name(const String* afile_name){
 	} else
 		lfile_name=NONAME_DAT;
 
-	ffields.put(name_name, new VString(*new String(lfile_name, String::L_FILE_SPEC)));
+	ffields.put(name_name, new VString(lfile_name)); // tainted
 }
 
 // the position of the charset parameter with its leading ';', or 0
